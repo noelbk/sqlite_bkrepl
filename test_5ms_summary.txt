@@ -1,0 +1,6 @@
+
+SUMMARY
+  raft        22/22 passed
+  raft-spec   23/23 passed
+  bcast       22/22 passed
+  bcast-spec  23/23 passed
