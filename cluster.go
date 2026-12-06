@@ -2,196 +2,57 @@ package main
 
 import (
 	"bufio"
-	"context"
 	"crypto/sha256"
-	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"log"
 	"net"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
-	"sync"
-	"syscall"
 	"time"
 
-	"dqbench/godqlite/client"
-	"dqbench/godqlite/driver"
 	"dqbench/proto"
 	"dqbench/sqlite"
 )
 
+// Cluster is the prototype-only cluster used by the `test` command (test.go). It runs on the
+// same per-node addresses and delay setup as the cross-system harness.
 type Cluster struct {
-	Kind  string // "proto" or "dq"
 	N     int
 	Dir   string
 	Delay time.Duration
-	Flags []string // extra proto flags: -bcast
-	procs map[int]*exec.Cmd
-	proxy *exec.Cmd
+	sys   *protoSys
+	up    map[int]bool
 }
 
 func self() string { p, _ := os.Executable(); return p }
 
 func NewCluster(kind string, n int, dir string, delay time.Duration, flags ...string) *Cluster {
-	if !strings.HasPrefix(dir, "/tmp/dqbench/") {
-		log.Fatalf("refusing to use data dir outside /tmp/dqbench/: %s", dir)
+	if kind != "proto" {
+		log.Fatalf("Cluster supports only the prototype; use the System adapters for %s", kind)
 	}
-	os.RemoveAll(dir)
-	os.MkdirAll(dir, 0o755)
-	return &Cluster{Kind: kind, N: n, Dir: dir, Delay: delay, Flags: flags, procs: map[int]*exec.Cmd{}}
-}
-
-func (c *Cluster) base() int {
-	if c.Kind == "dq" {
-		return dqBase
+	if !strings.HasPrefix(dir, dataRoot) {
+		log.Fatalf("refusing to use data dir outside %s: %s", dataRoot, dir)
 	}
-	return protoPeerBase
+	name := strings.TrimPrefix(dir, dataRoot)
+	return &Cluster{N: n, Dir: dir, Delay: delay, up: map[int]bool{},
+		sys: &protoSys{name: name, n: n, flags: flags}}
 }
 
 func (c *Cluster) Start() {
-	var m []string
-	for i := 0; i < c.N; i++ {
-		for j := 0; j < c.N; j++ {
-			if i != j {
-				m = append(m, fmt.Sprintf("%d=%d", proxyPort(i, j), c.base()+j))
-			}
-		}
-	}
-	c.proxy = c.spawn(filepath.Join(c.Dir, "proxy.log"), "proxy", "-delay", c.Delay.String(), "-map", strings.Join(m, ","))
+	SetupNet(c.N, c.Delay)
+	c.sys.dir = freshDir(strings.TrimPrefix(c.Dir, dataRoot))
 	for i := 0; i < c.N; i++ {
 		c.StartNode(i)
 	}
-	if c.Kind == "dq" {
-		c.formDQ()
-	}
 }
 
-func (c *Cluster) spawn(logf string, args ...string) *exec.Cmd {
-	f, _ := os.OpenFile(logf, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
-	cmd := exec.Command(self(), args...)
-	cmd.Stdout, cmd.Stderr = f, f
-	if err := cmd.Start(); err != nil {
-		log.Fatal(err)
-	}
-	return cmd
-}
-
-func (c *Cluster) StartNode(i int) {
-	dir := filepath.Join(c.Dir, fmt.Sprintf("n%d", i))
-	logf := filepath.Join(c.Dir, fmt.Sprintf("n%d.log", i))
-	if c.Kind == "dq" {
-		c.procs[i] = c.spawn(logf, "dqnode", "-i", fmt.Sprint(i), "-n", fmt.Sprint(c.N), "-dir", dir)
-	} else {
-		args := append([]string{"proto", "-i", fmt.Sprint(i), "-n", fmt.Sprint(c.N), "-dir", dir}, c.Flags...)
-		c.procs[i] = c.spawn(logf, args...)
-	}
-}
-
-func (c *Cluster) Kill(i int) {
-	if p := c.procs[i]; p != nil {
-		p.Process.Signal(syscall.SIGKILL)
-		p.Wait()
-		delete(c.procs, i)
-	}
-}
-
-func (c *Cluster) Alive(i int) bool { return c.procs[i] != nil }
-
-func (c *Cluster) Stop() {
-	for i := range c.procs {
-		c.Kill(i)
-	}
-	if c.proxy != nil {
-		c.proxy.Process.Signal(syscall.SIGKILL)
-		c.proxy.Wait()
-	}
-}
-
-// ---------------------------------------------------------------- dqlite cluster formation
-
-func (c *Cluster) dqStore() client.NodeStore {
-	st := client.NewInmemNodeStore()
-	var infos []client.NodeInfo
-	for i := 0; i < c.N; i++ {
-		infos = append(infos, client.NodeInfo{ID: dqID(i), Address: addr(dqBase + i), Role: client.Voter})
-	}
-	st.Set(context.Background(), infos)
-	return st
-}
-
-func (c *Cluster) formDQ() {
-	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
-	defer cancel()
-	var cli *client.Client
-	var err error
-	for {
-		if cli, err = client.New(ctx, addr(dqBase)); err == nil {
-			if _, err = cli.Leader(ctx); err == nil {
-				break
-			}
-			cli.Close()
-		}
-		if ctx.Err() != nil {
-			log.Fatalf("dqlite bootstrap: %v", err)
-		}
-		time.Sleep(100 * time.Millisecond)
-	}
-	cli.Close()
-	for i := 1; i < c.N; i++ {
-		for {
-			lc, err := client.FindLeader(ctx, c.dqStore())
-			if err == nil {
-				err = lc.Add(ctx, client.NodeInfo{ID: dqID(i), Address: addr(dqBase + i), Role: client.Voter})
-				lc.Close()
-			}
-			if err == nil {
-				break
-			}
-			if ctx.Err() != nil {
-				log.Fatalf("dqlite add node %d: %v", i, err)
-			}
-			time.Sleep(200 * time.Millisecond)
-		}
-	}
-	lc, err := client.FindLeader(ctx, c.dqStore())
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer lc.Close()
-	nodes, _ := lc.Cluster(ctx)
-	voters := 0
-	for _, nd := range nodes {
-		if nd.Role == client.Voter {
-			voters++
-		}
-	}
-	log.Printf("dqlite cluster formed: %d nodes, %d voters", len(nodes), voters)
-}
-
-var dqDrivers sync.Map
-
-// DQDB opens a database/sql handle whose connections originate "at" node i: connections to
-// other nodes go through the delay proxy, exactly like the prototype's client traffic.
-func (c *Cluster) DQDB(i int) *sql.DB {
-	name := fmt.Sprintf("dqlite-%d", i)
-	if _, loaded := dqDrivers.LoadOrStore(name, true); !loaded {
-		drv, err := driver.New(c.dqStore(), driver.WithDialFunc(dqDial(i, c.N)),
-			driver.WithConnectionTimeout(5*time.Second), driver.WithContextTimeout(10*time.Second))
-		if err != nil {
-			log.Fatal(err)
-		}
-		sql.Register(name, drv)
-	}
-	db, err := sql.Open(name, "bench.db")
-	if err != nil {
-		log.Fatal(err)
-	}
-	return db
-}
+func (c *Cluster) StartNode(i int)  { c.sys.Restart(i); c.up[i] = true }
+func (c *Cluster) Kill(i int)       { c.sys.Kill(i); delete(c.up, i) }
+func (c *Cluster) Alive(i int) bool { return c.up[i] }
+func (c *Cluster) Stop()            { c.sys.Stop(); c.up = map[int]bool{} }
 
 // ---------------------------------------------------------------- prototype client
 
@@ -201,14 +62,19 @@ type PClient struct {
 	enc *json.Encoder
 }
 
+// DialProto connects a client located on node i to node i.
 func DialProto(i int) (*PClient, error) {
-	c, err := net.DialTimeout("tcp", addr(protoClientBase+i), time.Second)
+	c, err := dialFrom(host(i), hostport(i, protoClientPort))
 	if err != nil {
 		return nil, err
 	}
+	return newPClient(c), nil
+}
+
+func newPClient(c net.Conn) *PClient {
 	sc := bufio.NewScanner(c)
 	sc.Buffer(make([]byte, 1<<20), 1<<24)
-	return &PClient{c, sc, json.NewEncoder(c)}, nil
+	return &PClient{c, sc, json.NewEncoder(c)}
 }
 
 func (p *PClient) Close() { p.c.Close() }

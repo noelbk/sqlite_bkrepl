@@ -7,11 +7,35 @@ package sqlite
 #include <sqlite3.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <string.h>
 
 extern void goFunc(sqlite3_context*, int, sqlite3_value**);
 
 static int create_fn(sqlite3 *db, const char *name, int nargs, uintptr_t id) {
 	return sqlite3_create_function_v2(db, name, nargs, SQLITE_UTF8, (void*)id, goFunc, 0, 0, 0);
+}
+// Restrict the public SQL surface; internal Raft bookkeeping uses no authorizer.
+static int user_auth(void *unused, int action, const char *a, const char *b,
+                     const char *db, const char *trigger) {
+    switch (action) {
+    case SQLITE_TRANSACTION: case SQLITE_SAVEPOINT: case SQLITE_PRAGMA:
+    case SQLITE_ATTACH: case SQLITE_DETACH: case SQLITE_CREATE_VTABLE:
+    case SQLITE_DROP_VTABLE: case SQLITE_CREATE_TEMP_TABLE:
+    case SQLITE_CREATE_TEMP_INDEX: case SQLITE_CREATE_TEMP_TRIGGER:
+    case SQLITE_CREATE_TEMP_VIEW:
+        return SQLITE_DENY;
+    case SQLITE_FUNCTION:
+        if (b && (!sqlite3_stricmp(b, "last_insert_rowid") ||
+                  !sqlite3_stricmp(b, "changes") || !sqlite3_stricmp(b, "total_changes") ||
+                  !sqlite3_stricmp(b, "load_extension"))) return SQLITE_DENY;
+        break;
+    }
+    if (a && (!sqlite3_stricmp(a, "_raft") || !sqlite3_strnicmp(a, "_dg_", 4)))
+        return SQLITE_DENY;
+    return SQLITE_OK;
+}
+static void user_policy(sqlite3 *db, int enabled) {
+    sqlite3_set_authorizer(db, enabled ? user_auth : 0, 0);
 }
 static uintptr_t user_data(sqlite3_context *c) { return (uintptr_t)sqlite3_user_data(c); }
 static sqlite3_value *arg_at(sqlite3_value **v, int i) { return v[i]; }
@@ -36,7 +60,7 @@ type Func func(args []any) any
 
 var (
 	fnMu   sync.RWMutex
-	fns    = map[uintptr]Func{}
+	fns            = map[uintptr]Func{}
 	fnNext uintptr = 1
 )
 
@@ -221,4 +245,17 @@ func goFunc(ctx *C.sqlite3_context, argc C.int, argv **C.sqlite3_value) {
 		C.sqlite3_result_error(ctx, ce, -1)
 		C.free(unsafe.Pointer(ce))
 	}
+}
+
+// UserQuery and UserReadOnly apply the same policy during preparation and execution.
+func (d *DB) UserQuery(sql string) ([][]any, error) {
+	C.user_policy(d.db, 1)
+	defer C.user_policy(d.db, 0)
+	return d.Query(sql)
+}
+
+func (d *DB) UserReadOnly(sql string) (bool, error) {
+	C.user_policy(d.db, 1)
+	defer C.user_policy(d.db, 0)
+	return d.IsReadOnly(sql)
 }

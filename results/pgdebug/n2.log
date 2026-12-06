@@ -1,0 +1,273 @@
+2026-12-06 01:26:47,105 DEBUG: New etcd client created for http://127.0.0.1:4001
+2026-12-06 01:26:47,105 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:47,105 DEBUG: Starting new HTTP connection (1): 127.0.1.3:2379
+2026-12-06 01:26:49,418 DEBUG: http://127.0.1.3:2379 "GET /version HTTP/1.1" 200 51
+2026-12-06 01:26:49,419 ERROR: Failed to get list of machines from http://127.0.1.3:2379/v3beta: ValueError("invalid literal for int() with base 10: 'not_decided'")
+2026-12-06 01:26:49,419 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:49,419 DEBUG: Starting new HTTP connection (1): 127.0.1.1:2379
+2026-12-06 01:26:49,425 DEBUG: http://127.0.1.1:2379 "GET /version HTTP/1.1" 200 51
+2026-12-06 01:26:49,426 ERROR: Failed to get list of machines from http://127.0.1.1:2379/v3beta: ValueError("invalid literal for int() with base 10: 'not_decided'")
+2026-12-06 01:26:49,427 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:49,427 DEBUG: Starting new HTTP connection (1): 127.0.1.2:2379
+2026-12-06 01:26:49,433 DEBUG: http://127.0.1.2:2379 "GET /version HTTP/1.1" 200 45
+2026-12-06 01:26:49,433 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:49,482 DEBUG: http://127.0.1.2:2379 "POST /v3/cluster/member/list HTTP/1.1" 200 463
+2026-12-06 01:26:49,483 DEBUG: Retrieved list of machines: ['http://127.0.1.3:2379', 'http://127.0.1.1:2379', 'http://127.0.1.2:2379']
+2026-12-06 01:26:49,483 INFO: Selected new etcd server http://127.0.1.3:2379
+2026-12-06 01:26:49,484 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:49,484 DEBUG: Starting new HTTP connection (1): 127.0.1.3:2379
+2026-12-06 01:26:49,484 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:49,485 DEBUG: Starting new HTTP connection (2): 127.0.1.3:2379
+2026-12-06 01:26:49,487 DEBUG: http://127.0.1.3:2379 "POST /v3/kv/range HTTP/1.1" 200 114
+2026-12-06 01:26:49,487 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:49,492 DEBUG: http://127.0.1.3:2379 "POST /v3/lease/grant HTTP/1.1" 200 152
+2026-12-06 01:26:49,496 INFO: No PostgreSQL configuration items changed, nothing to reload.
+2026-12-06 01:26:49,506 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:49,529 DEBUG: http://127.0.1.3:2379 "POST /v3/watch HTTP/1.1" 200 None
+2026-12-06 01:26:49,529 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '1', 'raft_term': '2'}, 'created': True}}
+2026-12-06 01:26:49,554 DEBUG: http://127.0.1.3:2379 "POST /v3/lease/grant HTTP/1.1" 200 152
+2026-12-06 01:26:49,555 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:49,604 DEBUG: http://127.0.1.3:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:26:49,605 INFO: Lock owner: None; I am n2
+2026-12-06 01:26:49,606 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:49,611 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '2', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24y', 'create_revision': '2', 'mod_revision': '2', 'version': '1', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4zOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMzo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InN0b3BwZWQiLCJyb2xlIjoidW5pbml0aWFsaXplZCIsInZlcnNpb24iOiIzLjIuMiJ9', 'lease': '8962060217738569990'}}]}}
+2026-12-06 01:26:49,655 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '3', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9pbml0aWFsaXpl', 'create_revision': '3', 'mod_revision': '3', 'version': '1'}}]}}
+2026-12-06 01:26:49,656 DEBUG: http://127.0.1.3:2379 "POST /v3/kv/txn HTTP/1.1" 200 190
+2026-12-06 01:26:49,657 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:49,668 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.582 ms
+2026-12-06 01:26:49,706 DEBUG: http://127.0.1.3:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:26:49,706 INFO: trying to bootstrap a new cluster
+2026-12-06 01:26:49,706 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '4', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24y', 'create_revision': '2', 'mod_revision': '4', 'version': '2', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4zOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMzo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InN0b3BwZWQiLCJyb2xlIjoidW5pbml0aWFsaXplZCIsInZlcnNpb24iOiIzLjIuMiJ9', 'lease': '8962060217738569990'}}]}}
+2026-12-06 01:26:49,707 INFO: Lock owner: None; I am n2
+2026-12-06 01:26:49,707 INFO: not healthy enough for leader race
+2026-12-06 01:26:49,708 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+The files belonging to this database system will be owned by user "n2".
+This user must also own the server process.
+
+The database cluster will be initialized with this locale configuration:
+  provider:    libc
+  LC_COLLATE:  C
+  LC_CTYPE:    C.UTF-8
+  LC_MESSAGES: C
+  LC_MONETARY: C
+  LC_NUMERIC:  C
+  LC_TIME:     C
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+creating directory /tmp/dqbench/postgres-3/n2/pgdata ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default max_connections ... 100
+selecting default shared_buffers ... 2026-12-06 01:26:49,755 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '5', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24y', 'create_revision': '2', 'mod_revision': '5', 'version': '3', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4zOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMzo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6ImluaXRpYWxpemluZyBuZXcgY2x1c3RlciIsInJvbGUiOiJ1bmluaXRpYWxpemVkIiwidmVyc2lvbiI6IjMuMi4yIn0=', 'lease': '8962060217738569990'}}]}}
+2026-12-06 01:26:49,755 DEBUG: http://127.0.1.3:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:26:49,755 INFO: bootstrap in progress
+128MB
+selecting default time zone ... UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... 2026-12-06 01:26:49,877 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.144 ms
+ok
+syncing data to disk ... 2026-12-06 01:26:50,084 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.134 ms
+ok
+
+Success. You can now start the database server using:
+
+    /usr/lib/postgresql/16/bin/pg_ctl -D /tmp/dqbench/postgres-3/n2/pgdata -l logfile start
+
+2026-12-06 01:26:50,116 DEBUG: Starting postgres: /usr/lib/postgresql/16/bin/postgres -D /tmp/dqbench/postgres-3/n2/pgdata --config-file=/tmp/dqbench/postgres-3/n2/pgdata/postgresql.conf --listen_addresses=127.0.1.3 --port=5432 --cluster_name=dqbench --wal_level=replica --hot_standby=on --max_connections=300 --max_wal_senders=20 --max_prepared_transactions=0 --max_locks_per_transaction=64 --track_commit_timestamp=off --max_replication_slots=20 --max_worker_processes=8 --wal_log_hints=on
+2026-12-06 01:26:50.216 UTC [372] LOG:  starting PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+2026-12-06 01:26:50.216 UTC [372] LOG:  listening on IPv4 address "127.0.1.3", port 5432
+2026-12-06 01:26:50.217 UTC [372] LOG:  listening on Unix socket "/tmp/dqbench/postgres-3/n2/.s.PGSQL.5432"
+2026-12-06 01:26:50.218 UTC [375] LOG:  database system was shut down at 2026-12-06 01:26:49 UTC
+2026-12-06 01:26:50,218 INFO: postmaster pid=372
+2026-12-06 01:26:50.220 UTC [372] LOG:  database system is ready to accept connections
+127.0.1.3:5432 - accepting connections
+127.0.1.3:5432 - accepting connections
+2026-12-06 01:26:50,225 INFO: establishing a new patroni heartbeat connection to postgres
+2026-12-06 01:26:50,227 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:50,274 DEBUG: http://127.0.1.3:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:26:50,274 INFO: running post_bootstrap
+2026-12-06 01:26:50,274 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '6', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24y', 'create_revision': '2', 'mod_revision': '6', 'version': '4', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4zOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMzo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoibWFzdGVyIiwidmVyc2lvbiI6IjMuMi4yIn0=', 'lease': '8962060217738569990'}}]}}
+2026-12-06 01:26:50,275 WARNING: Could not activate Linux watchdog device: Can't open watchdog device: [Errno 2] No such file or directory: '/dev/watchdog'
+2026-12-06 01:26:50,276 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:50,294 INFO: establishing a new patroni restapi connection to postgres
+2026-12-06 01:26:50,296 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.241 ms
+2026-12-06 01:26:50,322 DEBUG: http://127.0.1.3:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:26:50,322 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:50,322 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '7', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9pbml0aWFsaXpl', 'create_revision': '3', 'mod_revision': '7', 'version': '2', 'value': 'NzcxNTk5NjQwNjQ0NDcxNjM5NA=='}}]}}
+2026-12-06 01:26:50,368 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '8', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9jb25maWc=', 'create_revision': '8', 'mod_revision': '8', 'version': '1', 'value': 'eyJ0dGwiOjIwLCJsb29wX3dhaXQiOjIsInJldHJ5X3RpbWVvdXQiOjUsIm1heGltdW1fbGFnX29uX2ZhaWxvdmVyIjoxMDQ4NTc2LCJzeW5jaHJvbm91c19tb2RlIjp0cnVlLCJzeW5jaHJvbm91c19ub2RlX2NvdW50IjoxLCJwb3N0Z3Jlc3FsIjp7InVzZV9wZ19yZXdpbmQiOnRydWUsInVzZV9zbG90cyI6dHJ1ZSwicGFyYW1ldGVycyI6eyJ3YWxfbGV2ZWwiOiJyZXBsaWNhIiwiaG90X3N0YW5kYnkiOiJvbiIsImhvdF9zdGFuZGJ5X2ZlZWRiYWNrIjoib24iLCJ3YWxfbG9nX2hpbnRzIjoib24iLCJtYXhfd2FsX3NlbmRlcnMiOjIwLCJtYXhfcmVwbGljYXRpb25fc2xvdHMiOjIwLCJtYXhfY29ubmVjdGlvbnMiOjMwMCwic2hhcmVkX2J1ZmZlcnMiOiIxMjhNQiIsInN5bmNocm9ub3VzX2NvbW1pdCI6Im9uIn19fQ=='}}]}}
+2026-12-06 01:26:50,369 DEBUG: http://127.0.1.3:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:26:50,369 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:50,415 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '9', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9sZWFkZXI=', 'create_revision': '9', 'mod_revision': '9', 'version': '1', 'value': 'bjI=', 'lease': '8962060217738569990'}}]}}
+2026-12-06 01:26:50,415 DEBUG: L3NlcnZpY2UvZHFiZW5jaC9sZWFkZXI= changed from None to bjI=
+2026-12-06 01:26:50,415 DEBUG: http://127.0.1.3:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:26:50,416 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:50,462 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '10', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24y', 'create_revision': '2', 'mod_revision': '10', 'version': '5', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4zOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMzo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoibWFzdGVyIiwidmVyc2lvbiI6IjMuMi4yIiwieGxvZ19sb2NhdGlvbiI6MjE5NTM1MjgsInRpbWVsaW5lIjoxfQ==', 'lease': '8962060217738569990'}}]}}
+2026-12-06 01:26:50,462 DEBUG: http://127.0.1.3:2379 "POST /v3/kv/put HTTP/1.1" 200 115
+2026-12-06 01:26:50,462 INFO: initialized a new cluster
+2026-12-06 01:26:50,463 INFO: Lock owner: n2; I am n2
+2026-12-06 01:26:50,464 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:50,505 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.831 ms
+2026-12-06 01:26:50,510 DEBUG: http://127.0.1.3:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:26:50,510 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:50,557 DEBUG: http://127.0.1.3:2379 "POST /v3/kv/put HTTP/1.1" 200 115
+2026-12-06 01:26:50,558 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:50,558 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '11', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9zdGF0dXM=', 'create_revision': '11', 'mod_revision': '11', 'version': '1', 'value': 'eyJvcHRpbWUiOjIxOTUzNTI4fQ=='}}]}}
+2026-12-06 01:26:50,605 DEBUG: http://127.0.1.3:2379 "POST /v3/kv/put HTTP/1.1" 200 115
+2026-12-06 01:26:50,606 INFO: Enabled synchronous replication
+2026-12-06 01:26:50,606 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '12', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9zeW5j', 'create_revision': '12', 'mod_revision': '12', 'version': '1', 'value': 'eyJsZWFkZXIiOiJuMiIsInN5bmNfc3RhbmRieSI6bnVsbH0='}}]}}
+2026-12-06 01:26:50,607 INFO: no action. I am (n2), the leader with the lock
+2026-12-06 01:26:50,714 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.561 ms
+2026-12-06 01:26:50,926 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.530 ms
+2026-12-06 01:26:51,136 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.396 ms
+2026-12-06 01:26:51,347 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.817 ms
+2026-12-06 01:26:51,558 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.343 ms
+2026-12-06 01:26:51,769 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.064 ms
+2026-12-06 01:26:51,979 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.474 ms
+2026-12-06 01:26:52,191 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.861 ms
+2026-12-06 01:26:52,401 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.448 ms
+2026-12-06 01:26:52,464 INFO: Lock owner: n2; I am n2
+2026-12-06 01:26:52,465 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:52,510 DEBUG: http://127.0.1.3:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:26:52,511 INFO: no action. I am (n2), the leader with the lock
+2026-12-06 01:26:52,612 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.850 ms
+2026-12-06 01:26:52,822 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.413 ms
+2026-12-06 01:26:53,033 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.732 ms
+2026-12-06 01:26:53,244 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.518 ms
+2026-12-06 01:26:53,454 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.555 ms
+2026-12-06 01:26:53,665 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.499 ms
+2026-12-06 01:26:53,877 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.597 ms
+2026-12-06 01:26:54,087 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.490 ms
+2026-12-06 01:26:54,298 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.527 ms
+2026-12-06 01:26:54,463 INFO: Lock owner: n2; I am n2
+2026-12-06 01:26:54,465 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:54,508 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.341 ms
+2026-12-06 01:26:54,509 DEBUG: http://127.0.1.3:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:26:54,510 INFO: no action. I am (n2), the leader with the lock
+2026-12-06 01:26:54,601 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '13', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24x', 'create_revision': '13', 'mod_revision': '13', 'version': '1', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4yOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMjo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InN0b3BwZWQiLCJyb2xlIjoidW5pbml0aWFsaXplZCIsInZlcnNpb24iOiIzLjIuMiJ9', 'lease': '1816254983985146120'}}]}}
+2026-12-06 01:26:54,608 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '14', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24w', 'create_revision': '14', 'mod_revision': '14', 'version': '1', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4xOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMTo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InN0b3BwZWQiLCJyb2xlIjoidW5pbml0aWFsaXplZCIsInZlcnNpb24iOiIzLjIuMiJ9', 'lease': '1816254983985146122'}}]}}
+2026-12-06 01:26:54,650 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '15', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24x', 'create_revision': '13', 'mod_revision': '15', 'version': '2', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4yOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMjo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InN0b3BwZWQiLCJyb2xlIjoidW5pbml0aWFsaXplZCIsInZlcnNpb24iOiIzLjIuMiJ9', 'lease': '1816254983985146120'}}]}}
+2026-12-06 01:26:54,660 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '16', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24w', 'create_revision': '14', 'mod_revision': '16', 'version': '2', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4xOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMTo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InN0b3BwZWQiLCJyb2xlIjoidW5pbml0aWFsaXplZCIsInZlcnNpb24iOiIzLjIuMiJ9', 'lease': '1816254983985146122'}}]}}
+2026-12-06 01:26:54.681 UTC [373] LOG:  checkpoint starting: force wait
+2026-12-06 01:26:54,697 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '17', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24x', 'create_revision': '13', 'mod_revision': '17', 'version': '3', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4yOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMjo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6ImNyZWF0aW5nIHJlcGxpY2EiLCJyb2xlIjoidW5pbml0aWFsaXplZCIsInZlcnNpb24iOiIzLjIuMiJ9', 'lease': '1816254983985146120'}}]}}
+2026-12-06 01:26:54,710 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '18', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24w', 'create_revision': '14', 'mod_revision': '18', 'version': '3', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4xOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMTo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6ImNyZWF0aW5nIHJlcGxpY2EiLCJyb2xlIjoidW5pbml0aWFsaXplZCIsInZlcnNpb24iOiIzLjIuMiJ9', 'lease': '1816254983985146122'}}]}}
+2026-12-06 01:26:54,725 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.013 ms
+2026-12-06 01:26:54.798 UTC [373] LOG:  checkpoint complete: wrote 5 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.101 s, sync=0.001 s, total=0.118 s; sync files=4, longest=0.001 s, average=0.001 s; distance=11331 kB, estimate=11331 kB; lsn=0/2000060, redo lsn=0/2000028
+2026-12-06 01:26:54.798 UTC [373] LOG:  checkpoint starting: force wait
+2026-12-06 01:26:54.800 UTC [373] LOG:  checkpoint complete: wrote 0 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=10198 kB; lsn=0/2000110, redo lsn=0/20000D8
+2026-12-06 01:26:54,941 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.598 ms
+2026-12-06 01:26:55,156 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.385 ms
+2026-12-06 01:26:55.490 UTC [604] ERROR:  replication slot "n0" does not exist
+2026-12-06 01:26:55.490 UTC [604] STATEMENT:  START_REPLICATION SLOT "n0" 0/3000000 TIMELINE 1
+2026-12-06 01:26:55.503 UTC [607] ERROR:  replication slot "n0" does not exist
+2026-12-06 01:26:55.503 UTC [607] STATEMENT:  START_REPLICATION SLOT "n0" 0/3000000 TIMELINE 1
+2026-12-06 01:26:55.505 UTC [608] ERROR:  replication slot "n1" does not exist
+2026-12-06 01:26:55.505 UTC [608] STATEMENT:  START_REPLICATION SLOT "n1" 0/4000000 TIMELINE 1
+2026-12-06 01:26:55.519 UTC [611] ERROR:  replication slot "n1" does not exist
+2026-12-06 01:26:55.519 UTC [611] STATEMENT:  START_REPLICATION SLOT "n1" 0/4000000 TIMELINE 1
+2026-12-06 01:26:56,463 INFO: Lock owner: n2; I am n2
+2026-12-06 01:26:56,465 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:56,509 DEBUG: http://127.0.1.3:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:26:56,509 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:56,528 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '19', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24w', 'create_revision': '14', 'mod_revision': '19', 'version': '4', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4xOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMTo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjUwMzMxNjQ4LCJ0aW1lbGluZSI6MX0=', 'lease': '1816254983985146122'}}]}}
+2026-12-06 01:26:56,538 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '20', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24x', 'create_revision': '13', 'mod_revision': '20', 'version': '4', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4yOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMjo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjY3MTA4ODY0LCJ0aW1lbGluZSI6MX0=', 'lease': '1816254983985146120'}}]}}
+2026-12-06 01:26:56,556 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '21', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9zdGF0dXM=', 'create_revision': '11', 'mod_revision': '21', 'version': '2', 'value': 'eyJvcHRpbWUiOjY3MTA4ODY0fQ=='}}]}}
+2026-12-06 01:26:56,556 DEBUG: L3NlcnZpY2UvZHFiZW5jaC9zdGF0dXM= changed from eyJvcHRpbWUiOjIxOTUzNTI4fQ== to eyJvcHRpbWUiOjY3MTA4ODY0fQ==
+2026-12-06 01:26:56,556 DEBUG: http://127.0.1.3:2379 "POST /v3/kv/put HTTP/1.1" 200 115
+2026-12-06 01:26:56,566 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:56,611 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '22', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24y', 'create_revision': '2', 'mod_revision': '22', 'version': '6', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4zOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMzo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoibWFzdGVyIiwidmVyc2lvbiI6IjMuMi4yIiwieGxvZ19sb2NhdGlvbiI6NjcxMDg4NjQsInRpbWVsaW5lIjoxfQ==', 'lease': '8962060217738569990'}}]}}
+2026-12-06 01:26:56,612 DEBUG: http://127.0.1.3:2379 "POST /v3/kv/put HTTP/1.1" 200 115
+2026-12-06 01:26:56,612 INFO: no action. I am (n2), the leader with the lock
+2026-12-06 01:26:56,827 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.730 ms
+2026-12-06 01:26:57,048 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.957 ms
+2026-12-06 01:26:57,269 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.175 ms
+2026-12-06 01:26:57,491 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.172 ms
+2026-12-06 01:26:57,713 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.353 ms
+2026-12-06 01:26:57,935 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.303 ms
+2026-12-06 01:26:58,158 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.531 ms
+2026-12-06 01:26:58,381 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.523 ms
+2026-12-06 01:26:58,464 INFO: Lock owner: n2; I am n2
+2026-12-06 01:26:58,465 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:58,510 DEBUG: http://127.0.1.3:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:26:58,511 INFO: no action. I am (n2), the leader with the lock
+2026-12-06 01:26:58,602 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.143 ms
+2026-12-06 01:26:58,825 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.140 ms
+2026-12-06 01:26:59,046 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.309 ms
+2026-12-06 01:26:59,270 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.231 ms
+2026-12-06 01:26:59,491 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.123 ms
+2026-12-06 01:26:59,715 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.319 ms
+2026-12-06 01:26:59,937 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.495 ms
+2026-12-06 01:27:00,158 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.159 ms
+2026-12-06 01:27:00,380 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.489 ms
+2026-12-06 01:27:00,465 INFO: Lock owner: n2; I am n2
+2026-12-06 01:27:00,467 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:00,512 DEBUG: http://127.0.1.3:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:27:00,513 INFO: no action. I am (n2), the leader with the lock
+2026-12-06 01:27:00,597 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.605 ms
+2026-12-06 01:27:00,817 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.105 ms
+2026-12-06 01:27:01,038 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.478 ms
+2026-12-06 01:27:01,107 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '23', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24x', 'create_revision': '13', 'mod_revision': '23', 'version': '5', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4yOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMjo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjY3MTA4ODY0LCJyZXBsaWNhdGlvbl9zdGF0ZSI6InN0cmVhbWluZyIsInRpbWVsaW5lIjoxfQ==', 'lease': '1816254983985146120'}}]}}
+2026-12-06 01:27:01,113 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '24', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24w', 'create_revision': '14', 'mod_revision': '24', 'version': '5', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4xOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMTo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjY3MTA4ODY0LCJyZXBsaWNhdGlvbl9zdGF0ZSI6InN0cmVhbWluZyIsInRpbWVsaW5lIjoxfQ==', 'lease': '1816254983985146122'}}]}}
+2026-12-06 01:27:01,258 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.953 ms
+2026-12-06 01:27:01,481 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.708 ms
+2026-12-06 01:27:01,702 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.500 ms
+2026-12-06 01:27:01,924 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.095 ms
+2026-12-06 01:27:02,145 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.033 ms
+2026-12-06 01:27:02,365 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.889 ms
+2026-12-06 01:27:02,464 INFO: Lock owner: n2; I am n2
+2026-12-06 01:27:02,466 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:02,511 DEBUG: http://127.0.1.3:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:27:02,512 INFO: Assigning synchronous standby status to ['n0']
+server signaled
+2026-12-06 01:27:02.514 UTC [372] LOG:  received SIGHUP, reloading configuration files
+2026-12-06 01:27:02.515 UTC [372] LOG:  parameter "synchronous_standby_names" changed to "n0"
+2026-12-06 01:27:02,590 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.408 ms
+2026-12-06 01:27:02.599 UTC [811] LOG:  standby "n0" is now a synchronous standby with priority 1
+2026-12-06 01:27:02.599 UTC [811] STATEMENT:  START_REPLICATION SLOT "n0" 0/3000000 TIMELINE 1
+2026-12-06 01:27:02,808 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.227 ms
+2026-12-06 01:27:03,026 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.779 ms
+2026-12-06 01:27:03,152 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '25', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24x', 'create_revision': '13', 'mod_revision': '25', 'version': '6', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4yOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMjo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjY3NTY5MTIwLCJyZXBsaWNhdGlvbl9zdGF0ZSI6InN0cmVhbWluZyIsInRpbWVsaW5lIjoxfQ==', 'lease': '1816254983985146120'}}]}}
+2026-12-06 01:27:03,157 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '13932404102743260255', 'revision': '26', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24w', 'create_revision': '14', 'mod_revision': '26', 'version': '6', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4xOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMTo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjY3NTY5MTIwLCJyZXBsaWNhdGlvbl9zdGF0ZSI6InN0cmVhbWluZyIsInRpbWVsaW5lIjoxfQ==', 'lease': '1816254983985146122'}}]}}
+2026-12-06 01:27:03,244 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.874 ms
+2026-12-06 01:27:03,461 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.798 ms
+2026-12-06 01:28:05,820 DEBUG: New etcd client created for http://127.0.0.1:4001
+2026-12-06 01:28:05,820 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:28:05,820 DEBUG: Starting new HTTP connection (1): 127.0.1.1:2379
+2026-12-06 01:28:05,826 DEBUG: http://127.0.1.1:2379 "GET /version HTTP/1.1" 200 45
+2026-12-06 01:28:05,826 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:28:05,875 DEBUG: http://127.0.1.1:2379 "POST /v3/cluster/member/list HTTP/1.1" 200 464
+2026-12-06 01:28:05,875 DEBUG: Retrieved list of machines: ['http://127.0.1.1:2379', 'http://127.0.1.2:2379', 'http://127.0.1.3:2379']
+2026-12-06 01:28:05,875 INFO: Selected new etcd server http://127.0.1.2:2379
+2026-12-06 01:28:05,875 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:28:05,875 DEBUG: Starting new HTTP connection (1): 127.0.1.2:2379
+2026-12-06 01:28:05,875 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:28:05,875 DEBUG: Starting new HTTP connection (2): 127.0.1.2:2379
+2026-12-06 01:28:05,882 DEBUG: http://127.0.1.2:2379 "POST /v3/kv/range HTTP/1.1" 200 2000
+2026-12-06 01:28:05,882 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:28:05,886 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/grant HTTP/1.1" 200 152
+2026-12-06 01:28:05,888 INFO: No PostgreSQL configuration items changed, nothing to reload.
+127.0.1.3:5432 - accepting connections
+2026-12-06 01:28:05,892 INFO: establishing a new patroni heartbeat connection to postgres
+2026-12-06 01:28:05,896 INFO: Reloading PostgreSQL configuration.
+server signaled
+2026-12-06 01:28:05.896 UTC [372] LOG:  received SIGHUP, reloading configuration files
+2026-12-06 01:28:05,927 DEBUG: http://127.0.1.2:2379 "POST /v3/watch HTTP/1.1" 200 None
+2026-12-06 01:28:05,927 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '33', 'raft_term': '2'}, 'created': True}}
+2026-12-06 01:28:05,960 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '33', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24w', 'create_revision': '14', 'mod_revision': '33', 'version': '9', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4xOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMTo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjY3NjYwNTc2LCJ0aW1lbGluZSI6MX0=', 'lease': '1816254983985146122'}}]}}
+2026-12-06 01:28:06,913 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:28:06,968 DEBUG: http://127.0.1.2:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:28:06,969 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '34', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24y', 'create_revision': '34', 'mod_revision': '34', 'version': '1', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4zOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMzo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoibWFzdGVyIiwidmVyc2lvbiI6IjMuMi4yIiwieGxvZ19sb2NhdGlvbiI6NjgwMDYzMjAsInRpbWVsaW5lIjoxfQ==', 'lease': '1816254983985146142'}}]}}
+2026-12-06 01:28:06,972 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:28:07,026 DEBUG: http://127.0.1.2:2379 "POST /v3/kv/txn HTTP/1.1" 200 191
+2026-12-06 01:28:07,026 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '35', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9sZWFkZXI=', 'create_revision': '35', 'mod_revision': '35', 'version': '1', 'value': 'bjI=', 'lease': '1816254983985146142'}}]}}
+2026-12-06 01:28:07,027 WARNING: Could not activate Linux watchdog device: Can't open watchdog device: [Errno 2] No such file or directory: '/dev/watchdog'
+2026-12-06 01:28:07,032 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:28:07,042 INFO: establishing a new patroni restapi connection to postgres
+2026-12-06 01:28:07,048 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.419 ms
+2026-12-06 01:28:07.077 UTC [1984] LOG:  standby "n0" is now a synchronous standby with priority 1
+2026-12-06 01:28:07.077 UTC [1984] STATEMENT:  START_REPLICATION SLOT "n0" 0/4000000 TIMELINE 1
+2026-12-06 01:28:07,083 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '36', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24y', 'create_revision': '34', 'mod_revision': '36', 'version': '2', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4zOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMzo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoibWFzdGVyIiwidmVyc2lvbiI6IjMuMi4yIiwiY2hlY2twb2ludF9hZnRlcl9wcm9tb3RlIjpmYWxzZSwieGxvZ19sb2NhdGlvbiI6NjgwMDYzMjAsInRpbWVsaW5lIjoxfQ==', 'lease': '1816254983985146142'}}]}}
+2026-12-06 01:28:07,083 DEBUG: http://127.0.1.2:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:28:07,083 INFO: acquired session lock as a leader

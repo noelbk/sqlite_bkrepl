@@ -6,7 +6,10 @@
 //	       (ack); leader -> everyone (commit index pushed immediately).          ~2 RTT
 //	bcast: receiver -> all nodes (payload); leader assigns the position and sends a small
 //	       append carrying only a reference; followers ack the position straight to the
-//	       receiver, which commits on a majority of acks.                        ~1.5 RTT
+//	       receiver (the leader included), which commits on a majority of acks and tells
+//	       every node the committed (index, term).                               ~1.5 RTT
+//	       Followers answer the leader only every HB/4 (that keeps its read lease) and at once
+//	       when an append doesn't fit their log (a gap or conflict).
 //
 // Safety in bcast mode: the receiver only counts an ack for an entry of term T if it was
 // delivered by the leader of term T (Raft's rule that a leader only commits entries of its
@@ -30,13 +33,15 @@ import (
 )
 
 type Config struct {
-	ID         string
-	PeerListen string            // address peers connect to
-	ClientAdr  string            // address clients connect to
-	Peers      map[string]string // peer id -> address to dial (may be a delay proxy)
-	Dir        string
-	Bcast      bool // commit path: false = raft, true = bcast
-	HB         time.Duration
+	ID          string
+	PeerListen  string            // address peers connect to
+	ClientAdr   string            // address clients connect to
+	Peers       map[string]string // peer id -> address to dial (may be a delay proxy)
+	Dir         string
+	Bcast       bool // commit path: false = raft, true = bcast
+	LeaderReads bool // leader-local serializable reads, matching dqlite documented semantics
+	LeaseReads  bool // experimental bounded-delay local reads; default uses committed barriers
+	HB          time.Duration
 }
 
 type Entry struct {
@@ -50,26 +55,29 @@ type Entry struct {
 }
 
 type Msg struct {
-	T        string            `json:"T"`
-	From     string            `json:"f"`
-	Term     uint64            `json:"tm,omitempty"`
-	LastIdx  uint64            `json:"li,omitempty"`
-	LastTerm uint64            `json:"lt,omitempty"`
-	Granted  bool              `json:"g,omitempty"`
-	Prev     uint64            `json:"p,omitempty"`
-	PrevTerm uint64            `json:"pt,omitempty"`
-	Entries  []Entry           `json:"e,omitempty"`
-	Commit   uint64            `json:"c,omitempty"`
-	Digests  map[uint64]string `json:"d,omitempty"`
-	OK       bool              `json:"ok,omitempty"`
-	Match    uint64            `json:"m,omitempty"`
-	Hint     uint64            `json:"h,omitempty"`
-	NeedFull bool              `json:"nf,omitempty"`
-	E        *Entry            `json:"E,omitempty"`
-	Idx      uint64            `json:"i,omitempty"`
-	ETerm    uint64            `json:"et,omitempty"`
-	Sent     int64             `json:"sn,omitempty"` // leader's clock when it sent an append; echoed in the reply
-	Lease    bool              `json:"ls,omitempty"` // leader held a read lease when it sent this append
+	T          string            `json:"T"`
+	ReadID     string            `json:"read_id,omitempty"`
+	ReadSQL    string            `json:"read_sql,omitempty"`
+	ReadResult *Result           `json:"read_result,omitempty"`
+	From       string            `json:"f"`
+	Term       uint64            `json:"tm,omitempty"`
+	LastIdx    uint64            `json:"li,omitempty"`
+	LastTerm   uint64            `json:"lt,omitempty"`
+	Granted    bool              `json:"g,omitempty"`
+	Prev       uint64            `json:"p,omitempty"`
+	PrevTerm   uint64            `json:"pt,omitempty"`
+	Entries    []Entry           `json:"e,omitempty"`
+	Commit     uint64            `json:"c,omitempty"`
+	Digests    map[uint64]string `json:"d,omitempty"`
+	OK         bool              `json:"ok,omitempty"`
+	Match      uint64            `json:"m,omitempty"`
+	Hint       uint64            `json:"h,omitempty"`
+	NeedFull   bool              `json:"nf,omitempty"`
+	E          *Entry            `json:"E,omitempty"`
+	Idx        uint64            `json:"i,omitempty"`
+	ETerm      uint64            `json:"et,omitempty"`
+	Sent       int64             `json:"sn,omitempty"` // leader's clock when it sent an append; echoed in the reply
+	Lease      bool              `json:"ls,omitempty"` // leader held a read lease when it sent this append
 }
 
 type Result struct {
@@ -85,7 +93,30 @@ type Stats struct {
 	ReadRefused int `json:"read_refused"`
 	Verified    int `json:"verified"`
 	Writes      int `json:"writes"`
+	Diag        Diag `json:"diag"`
 }
+
+// Diag: timing diagnostics for lease loss. Max values in ms; Over* count events above the
+// threshold in the name.
+type Diag struct {
+	StepMaxMs       float64 `json:"step_max_ms"` // time holding n.mu to handle one peer message
+	StepOver50      int     `json:"step_over_50"`
+	MuWaitMaxMs     float64 `json:"mu_wait_max_ms"` // peer reader waiting for n.mu
+	MuWaitOver50    int     `json:"mu_wait_over_50"`
+	FsyncMaxMs      float64 `json:"fsync_max_ms"` // appendLog (durable log write)
+	FsyncOver50     int     `json:"fsync_over_50"`
+	ApplyMaxMs      float64 `json:"apply_max_ms"`
+	AckRTTMaxMs     float64 `json:"ack_rtt_max_ms"` // leader: append sent -> ack processed
+	AckRTTOver100   int     `json:"ack_rtt_over_100"`
+	NoLeaseSends    int     `json:"no_lease_sends"` // leader: appends sent without a valid lease
+	LeaseSends      int     `json:"lease_sends"`
+	AppGapMaxMs     float64 `json:"app_gap_max_ms"` // follower: longest gap between any appends received
+	LeaseGapMaxMs   float64 `json:"lease_gap_max_ms"` // follower: longest gap between lease-carrying appends
+	LeaseGapOver100 int     `json:"lease_gap_over_100"`
+	SendDrops       int     `json:"send_drops"` // peer queue full
+}
+
+func ms(d time.Duration) float64 { return float64(d) / 1e6 }
 
 type peer struct {
 	id, addr string
@@ -108,7 +139,9 @@ type Node struct {
 	leader string
 	commit uint64
 
+	leaderSince   time.Time
 	lastLease     time.Time // when we last received an append carrying a valid read lease
+	lastApp       time.Time // diag: when we last received any append
 	leaseTerm     uint64    // ...and its term
 	lastContact   time.Time // when we last received any append from the current leader
 	hbCommit      uint64
@@ -131,9 +164,39 @@ type Node struct {
 
 	peers   map[string]*peer
 	readers chan *sqlite.DB
+
+	// Durability and apply run off n.mu, so a slow fsync or SQL apply never delays
+	// heartbeats, lease renewal or reads.
+	applied     uint64            // last applied index, published under n.mu (sm.applied belongs to the applier)
+	durable     uint64            // log[1..durable] is on disk; acks never claim more
+	logGen      uint64            // bumped on every truncation; a write queued before it can't advance durable
+	delivTerm   map[uint64]uint64 // follower: term of the leader that delivered log[i] (for oacks)
+	leaderMatch uint64            // follower: log[1..leaderMatch] matches the leader of term matchTerm
+	matchTerm   uint64
+	lastSent    int64             // follower: Sent of the latest append, echoed in deferred acks
+	lastAck     time.Time         // follower: when we last answered the leader (bcast: periodic acks)
+	pendCmt     uint64            // bcast: a commit notice for an index we don't hold yet...
+	pendCmtTerm uint64            // ...and that entry's term
+	persistQ    chan persistOp
+	applyCh     chan struct{}
+	metaMu      sync.Mutex // the log database connection
+	smMu        sync.Mutex // the state-machine connection
+}
+
+type persistOp struct {
+	start uint64  // truncate from here, then append es
+	es    []Entry
+	gen   uint64
+	end   uint64 // last index after this op
 }
 
 func Start(cfg Config) (*Node, error) {
+	if cfg.HB <= 0 {
+		return nil, fmt.Errorf("heartbeat must be positive")
+	}
+	if cfg.LeaderReads && cfg.LeaseReads {
+		return nil, fmt.Errorf("choose either leader reads or lease reads")
+	}
 	if err := os.MkdirAll(cfg.Dir, 0o755); err != nil {
 		return nil, err
 	}
@@ -155,8 +218,12 @@ func Start(cfg Config) (*Node, error) {
 		pending: map[string]chan Result{}, bcastPend: map[string]Entry{},
 		oacks: map[uint64]map[string]uint64{}, digests: map[uint64]string{},
 		expected: map[uint64]string{}, dropped: map[string]bool{}, dropIn: map[string]bool{}, peers: map[string]*peer{},
-		trig: make(chan struct{}, 1), readers: make(chan *sqlite.DB, 16)}
-	rows, _ := meta.Query("SELECT k, v FROM kv")
+		trig: make(chan struct{}, 1), readers: make(chan *sqlite.DB, 16),
+		delivTerm: map[uint64]uint64{}, persistQ: make(chan persistOp, 1<<16), applyCh: make(chan struct{}, 1)}
+	rows, err := meta.Query("SELECT k, v FROM kv")
+	if err != nil {
+		return nil, err
+	}
 	for _, r := range rows {
 		switch r[0].(string) {
 		case "term":
@@ -177,7 +244,7 @@ func Start(cfg Config) (*Node, error) {
 		n.log = append(n.log, e)
 		n.reqIdx[e.Req] = uint64(len(n.log) - 1)
 	}
-	n.commit = sm.applied
+	n.commit, n.applied, n.durable = sm.applied, sm.applied, uint64(len(n.log)-1)
 	if sm.applied > 0 {
 		if err := sm.rebuildTriggers(); err != nil {
 			return nil, err
@@ -186,6 +253,9 @@ func Start(cfg Config) (*Node, error) {
 	for i := 0; i < cap(n.readers); i++ {
 		r, err := sqlite.Open(filepath.Join(cfg.Dir, "data.db"))
 		if err != nil {
+			return nil, err
+		}
+		if err := r.Exec("PRAGMA query_only=ON"); err != nil {
 			return nil, err
 		}
 		r.RegisterFunc("_rec", -1, func([]any) any { return nil })
@@ -208,6 +278,8 @@ func Start(cfg Config) (*Node, error) {
 	go n.acceptPeers(pl)
 	go n.acceptClients(cl)
 	go n.electionLoop()
+	go n.persistLoop()
+	go n.applyLoop()
 	log.Printf("[%s] up log=%d applied=%d bcast=%v", n.id, len(n.log)-1, sm.applied, cfg.Bcast)
 	return n, nil
 }
@@ -250,6 +322,7 @@ func (n *Node) send(to string, m *Msg) { // called with n.mu held
 	select {
 	case p.ch <- b:
 	default: // queue full: drop, Raft retransmits
+		n.stats.Diag.SendDrops++
 	}
 }
 
@@ -268,9 +341,22 @@ func (n *Node) acceptPeers(l net.Listener) {
 				if json.Unmarshal(sc.Bytes(), &m) != nil {
 					continue
 				}
+				t0 := time.Now()
 				n.mu.Lock()
+				t1 := time.Now()
 				if !n.dropped[m.From] && !n.dropIn[m.From] {
 					n.step(&m)
+				}
+				d := &n.stats.Diag
+				if w := ms(t1.Sub(t0)); w > 50 {
+					d.MuWaitOver50++
+				}
+				d.MuWaitMaxMs = max(d.MuWaitMaxMs, ms(t1.Sub(t0)))
+				if w := ms(time.Since(t1)); w > d.StepMaxMs {
+					d.StepMaxMs = w
+				}
+				if ms(time.Since(t1)) > 50 {
+					d.StepOver50++
 				}
 				n.mu.Unlock()
 			}
@@ -280,6 +366,16 @@ func (n *Node) acceptPeers(l net.Listener) {
 
 func (n *Node) step(m *Msg) {
 	switch m.T {
+	case "readReq":
+		if n.role == "leader" {
+			res := n.leaderReadLocked(m.ReadSQL)
+			n.send(m.From, &Msg{T: "readRes", ReadID: m.ReadID, ReadResult: &res})
+		}
+	case "readRes":
+		if ch, ok := n.pending[m.ReadID]; ok && m.ReadResult != nil {
+			delete(n.pending, m.ReadID)
+			ch <- *m.ReadResult
+		}
 	case "vote":
 		n.onVote(m)
 	case "voteR":
@@ -299,34 +395,111 @@ func (n *Node) step(m *Msg) {
 		}
 	case "oack":
 		n.onOack(m)
+	case "cmt":
+		n.onCommitNotice(m.Idx, m.ETerm)
 	}
 }
 
 // ---------------------------------------------------------------- persistence
 
+// A node must stop before acknowledging any state it failed to persist.
+func (n *Node) mustPersist(err error) {
+	if err != nil {
+		log.Fatalf("[%s] persistence failed: %v", n.id, err)
+	}
+}
+
 func (n *Node) saveHard() {
-	n.meta.Query("INSERT OR REPLACE INTO kv VALUES('term', ?), ('voted', ?)", int64(n.term), n.voted)
+	n.metaMu.Lock()
+	_, err := n.meta.Query("INSERT OR REPLACE INTO kv VALUES('term', ?), ('voted', ?)", int64(n.term), n.voted)
+	n.metaMu.Unlock()
+	n.mustPersist(err)
 }
 
+// appendLog updates the in-memory log now and queues the durable write. Nothing that
+// depends on durability (acks, the leader sending entries, applying) looks past n.durable.
 func (n *Node) appendLog(start uint64, es []Entry) {
-	n.meta.Exec("BEGIN")
 	if start < uint64(len(n.log)) {
-		n.meta.Query("DELETE FROM log WHERE idx >= ?", int64(start))
-		for _, e := range n.log[start:] {
-			delete(n.reqIdx, e.Req)
-		}
-		n.log = n.log[:start]
+		n.logGen++
+		n.durable = min(n.durable, start-1)
 	}
+	for j := start; j < uint64(len(n.log)); j++ {
+		delete(n.reqIdx, n.log[j].Req)
+		delete(n.delivTerm, j)
+	}
+	n.log = append(n.log[:start], es...)
 	for i, e := range es {
-		n.meta.Query("INSERT INTO log VALUES(?,?,?,?,?,?,?)", int64(start)+int64(i), int64(e.Term), e.SQL, e.Req, e.Origin, e.Seed, e.TS)
-		n.log = append(n.log, e)
-		n.reqIdx[e.Req] = uint64(len(n.log) - 1)
+		n.reqIdx[e.Req] = start + uint64(i)
 	}
-	n.meta.Exec("COMMIT")
+	n.persistQ <- persistOp{start: start, es: append([]Entry(nil), es...), gen: n.logGen, end: uint64(len(n.log) - 1)}
 }
 
+// persistLoop writes queued log changes in order, batching whatever has queued up into one
+// transaction (one fsync), then publishes the new durable index.
+func (n *Node) persistLoop() {
+	for op := range n.persistQ {
+		ops := []persistOp{op}
+		for len(ops) < 1024 {
+			select {
+			case o := <-n.persistQ:
+				ops = append(ops, o)
+				continue
+			default:
+			}
+			break
+		}
+		t0 := time.Now()
+		n.metaMu.Lock()
+		n.mustPersist(n.meta.Exec("BEGIN IMMEDIATE"))
+		for _, o := range ops {
+			_, err := n.meta.Query("DELETE FROM log WHERE idx >= ?", int64(o.start))
+			n.mustPersist(err)
+			for i, e := range o.es {
+				_, err := n.meta.Query("INSERT INTO log VALUES(?,?,?,?,?,?,?)", int64(o.start)+int64(i), int64(e.Term), e.SQL, e.Req, e.Origin, e.Seed, e.TS)
+				n.mustPersist(err)
+			}
+		}
+		n.mustPersist(n.meta.Exec("COMMIT"))
+		n.metaMu.Unlock()
+		w := ms(time.Since(t0))
+		n.mu.Lock()
+		n.stats.Diag.FsyncMaxMs = max(n.stats.Diag.FsyncMaxMs, w)
+		if w > 50 {
+			n.stats.Diag.FsyncOver50++
+		}
+		n.onDurable(ops[len(ops)-1])
+		n.mu.Unlock()
+	}
+}
+
+// onDurable: log[1..last.end] is on disk (unless the log was truncated since last was queued;
+// then a later op will report it). Send the acks that were waiting for it.
+func (n *Node) onDurable(last persistOp) {
+	if last.gen != n.logGen || last.end <= n.durable {
+		return
+	}
+	old := n.durable
+	n.durable = min(last.end, uint64(len(n.log)-1))
+	if n.role == "leader" {
+		if n.n == 1 {
+			n.commit = n.durable
+		}
+		n.kick() // entries up to durable may now be sent
+	} else if n.leader != "" {
+		for j := old + 1; j <= n.durable; j++ {
+			n.ackPosition(j)
+		}
+		if m := min(n.leaderMatch, n.durable); m > 0 && n.matchTerm == n.term && !n.cfg.Bcast {
+			n.send(n.leader, &Msg{T: "appR", Term: n.term, Sent: n.lastSent, OK: true, Match: m})
+		}
+	}
+	n.signalApply()
+}
+
+// lastIdxTerm: the durable end of the log, which is what elections compare. Entries not yet
+// on disk could vanish in a crash, and this node hasn't acknowledged them to anyone.
 func (n *Node) lastIdxTerm() (uint64, uint64) {
-	i := uint64(len(n.log) - 1)
+	i := min(uint64(len(n.log)-1), n.durable)
 	return i, n.log[i].Term
 }
 
@@ -340,6 +513,11 @@ func (n *Node) resetElection() {
 func (n *Node) electionLoop() {
 	for range time.Tick(10 * time.Millisecond) {
 		n.mu.Lock()
+		if n.role == "leader" && time.Since(n.leaderSince) >= electMin && !n.heardFromMajorityWithin(electMin) {
+			n.becomeFollower(n.term, "")
+			n.leader = ""
+			n.resetElection()
+		}
 		if n.role != "leader" && time.Now().After(n.electDeadline) {
 			n.term++
 			n.voted = n.id
@@ -350,6 +528,9 @@ func (n *Node) electionLoop() {
 			li, lt := n.lastIdxTerm()
 			for p := range n.peers {
 				n.send(p, &Msg{T: "vote", Term: n.term, LastIdx: li, LastTerm: lt})
+			}
+			if len(n.votes)*2 > n.n { // a single node is its own majority
+				n.becomeLeader()
 			}
 		}
 		n.mu.Unlock()
@@ -408,11 +589,12 @@ func (n *Node) onVoteR(m *Msg) {
 
 func (n *Node) becomeLeader() {
 	n.role, n.leader = "leader", n.id
+	n.leaderSince = time.Now()
 	last := uint64(len(n.log) - 1)
 	n.next, n.match, n.fullUpTo, n.digSent = map[string]uint64{}, map[string]uint64{}, map[string]uint64{}, map[string]uint64{}
 	n.lastProgress, n.ackTime = map[string]time.Time{}, map[string]time.Time{}
 	for p := range n.peers {
-		n.next[p], n.fullUpTo[p], n.digSent[p] = last+1, last, n.sm.applied
+		n.next[p], n.fullUpTo[p], n.digSent[p] = last+1, last, n.applied
 		n.lastProgress[p] = time.Now()
 	}
 	log.Printf("[%s] LEADER term=%d", n.id, n.term)
@@ -434,12 +616,7 @@ func (n *Node) leaderAppend(e Entry) {
 		return
 	}
 	e.Term, e.Ref = n.term, false
-	n.appendLog(uint64(len(n.log)), []Entry{e})
-	if n.n == 1 {
-		n.commit = uint64(len(n.log) - 1)
-		n.applyCommitted()
-	}
-	n.kick()
+	n.appendLog(uint64(len(n.log)), []Entry{e}) // sent once durable (onDurable kicks)
 }
 
 func (n *Node) replLoop(term uint64) {
@@ -468,7 +645,9 @@ func (n *Node) sendAppend(p string) {
 	if ni <= n.match[p] {
 		ni = n.match[p] + 1
 	}
-	last := uint64(len(n.log) - 1)
+	// Only entries already on our disk: followers' acks (and bcast receivers, which count the
+	// leader's copy without an ack) rely on the leader having stored what it sent.
+	last := min(uint64(len(n.log)-1), n.durable)
 	if ni > n.match[p]+1 && now.Sub(n.lastProgress[p]) > 3*n.cfg.HB { // looks lost: resend in full
 		ni = n.match[p] + 1
 		n.fullUpTo[p] = last
@@ -476,7 +655,7 @@ func (n *Node) sendAppend(p string) {
 	}
 	end := min(last, ni+255)
 	var es []Entry
-	for j := ni; j <= end; j++ {
+	for j := ni; j <= end && end >= ni; j++ {
 		e := n.log[j]
 		if n.cfg.Bcast && j > n.fullUpTo[p] && e.Origin != n.id {
 			e = Entry{Term: e.Term, Req: e.Req, Origin: e.Origin, Ref: true}
@@ -495,8 +674,14 @@ func (n *Node) sendAppend(p string) {
 	for i := range digs {
 		n.digSent[p] = max(n.digSent[p], i)
 	}
+	lease := n.leaseValid()
+	if lease {
+		n.stats.Diag.LeaseSends++
+	} else {
+		n.stats.Diag.NoLeaseSends++
+	}
 	n.send(p, &Msg{T: "app", Term: n.term, Prev: ni - 1, PrevTerm: n.log[ni-1].Term, Entries: es, Commit: n.commit,
-		Digests: digs, Sent: mono(), Lease: n.leaseValid()})
+		Digests: digs, Sent: mono(), Lease: lease})
 	if end >= ni {
 		n.next[p] = end + 1
 	}
@@ -515,6 +700,13 @@ func (n *Node) onAppendR(m *Msg) {
 	// answers, and reset its election timer then; measure the lease from that send time.
 	if sent := monoTime(m.Sent); sent.After(n.ackTime[p]) {
 		n.ackTime[p] = sent
+	}
+	if m.Sent != 0 {
+		w := ms(time.Since(monoTime(m.Sent)))
+		n.stats.Diag.AckRTTMaxMs = max(n.stats.Diag.AckRTTMaxMs, w)
+		if w > 100 {
+			n.stats.Diag.AckRTTOver100++
+		}
 	}
 	if m.OK {
 		if m.Match > n.match[p] {
@@ -546,7 +738,7 @@ func (n *Node) advanceCommit() {
 		}
 		if c*2 > n.n {
 			n.commit = i
-			n.applyCommitted()
+			n.signalApply()
 			n.kick() // push the new commit index now, not at the next heartbeat
 			return
 		}
@@ -562,12 +754,27 @@ func (n *Node) onAppend(m *Msg) {
 	}
 	n.becomeFollower(m.Term, m.From)
 	n.lastContact = time.Now()
+	n.lastSent = m.Sent
+	{
+		d, now := &n.stats.Diag, time.Now()
+		if !n.lastApp.IsZero() {
+			d.AppGapMaxMs = max(d.AppGapMaxMs, ms(now.Sub(n.lastApp)))
+		}
+		n.lastApp = now
+		if m.Lease && n.leaseTerm == m.Term && !n.lastLease.IsZero() {
+			g := ms(now.Sub(n.lastLease))
+			d.LeaseGapMaxMs = max(d.LeaseGapMaxMs, g)
+			if g > 100 {
+				d.LeaseGapOver100++
+			}
+		}
+	}
 	if m.Lease {
 		n.lastLease, n.leaseTerm, n.hbCommit = time.Now(), m.Term, m.Commit
 	}
 	n.resetElection()
 	for i, d := range m.Digests {
-		if i <= n.sm.applied {
+		if i <= n.applied {
 			n.verify(i, d)
 		} else {
 			n.expected[i] = d
@@ -609,29 +816,68 @@ func (n *Node) onAppend(m *Msg) {
 			}
 			n.appendLog(j, m.Entries[i:])
 			for k := j; k < uint64(len(n.log)); k++ {
-				n.afterAppend(k, m)
+				n.delivTerm[k] = m.Term // its position is confirmed once durable (onDurable)
 			}
 			break
 		}
 	}
 	lastNew := m.Prev + uint64(len(m.Entries))
+	if n.matchTerm != n.term {
+		n.leaderMatch, n.matchTerm = 0, n.term
+	}
+	n.leaderMatch = max(n.leaderMatch, lastNew)
 	if c := min(m.Commit, lastNew); c > n.commit {
 		n.commit = c
-		n.applyCommitted()
+		n.signalApply()
 	}
-	n.send(m.From, &Msg{T: "appR", Term: n.term, Sent: m.Sent, OK: true, Match: lastNew})
+	n.checkPendingCommit()
+	// The reply renews the leader's read lease and reports how far our log matches (only
+	// what is on disk). In bcast mode commits don't depend on it (positions are acked to the
+	// receiver), so answer only every HB/4: the leader's heartbeats keep that at least once
+	// per heartbeat, inside its 2-heartbeat lease window.
+	if !n.cfg.Bcast || time.Since(n.lastAck) >= n.cfg.HB/4 {
+		n.lastAck = time.Now()
+		n.send(m.From, &Msg{T: "appR", Term: n.term, Sent: m.Sent, OK: true, Match: min(lastNew, n.durable)})
+	}
 }
 
-// afterAppend: in bcast mode, confirm the entry's position straight to the receiver.
-func (n *Node) afterAppend(j uint64, m *Msg) {
-	if !n.cfg.Bcast {
+// onCommitNotice: a receiver committed (idx, term). If our log holds that entry, everything
+// up to it is committed here too (log matching); otherwise remember it until it arrives.
+func (n *Node) onCommitNotice(idx, term uint64) {
+	if idx <= n.commit {
 		return
 	}
+	if idx < uint64(len(n.log)) && n.log[idx].Term == term {
+		n.commit = idx
+		n.signalApply()
+		return
+	}
+	if idx > n.pendCmt {
+		n.pendCmt, n.pendCmtTerm = idx, term
+	}
+}
+
+func (n *Node) checkPendingCommit() {
+	if n.pendCmt > n.commit && n.pendCmt < uint64(len(n.log)) {
+		idx, t := n.pendCmt, n.pendCmtTerm
+		n.pendCmt = 0
+		n.onCommitNotice(idx, t)
+	}
+}
+
+// ackPosition: in bcast mode, once log[j] is durable, confirm its position straight to the
+// receiver, tagged with the term of the leader that delivered it.
+func (n *Node) ackPosition(j uint64) {
+	t, ok := n.delivTerm[j]
+	if !n.cfg.Bcast || !ok {
+		return
+	}
+	delete(n.delivTerm, j)
 	e := n.log[j]
 	if e.Origin == n.id {
-		n.recordOack(j, n.id, m.Term)
-	} else if e.Origin != m.From {
-		n.send(e.Origin, &Msg{T: "oack", Term: m.Term, Idx: j, ETerm: e.Term})
+		n.recordOack(j, n.id, t)
+	} else {
+		n.send(e.Origin, &Msg{T: "oack", Term: t, Idx: j, ETerm: e.Term})
 	}
 }
 
@@ -660,34 +906,79 @@ func (n *Node) recordOack(idx uint64, from string, deliveredTerm uint64) {
 	}
 	if c*2 > n.n && idx > n.commit {
 		n.commit = idx
-		n.applyCommitted()
+		n.signalApply()
+		for p := range n.peers {
+			n.send(p, &Msg{T: "cmt", Term: n.term, Idx: idx, ETerm: e.Term})
+		}
 	}
 }
 
 // ---------------------------------------------------------------- applying
 
-func (n *Node) applyCommitted() {
-	for n.sm.applied < n.commit {
-		j := n.sm.applied + 1
-		e := n.log[j]
-		n.sm.Begin()
-		res := n.sm.Exec(e.SQL, e.Seed, e.TS)
-		if err := n.sm.CommitAt(j); err != nil {
-			log.Fatalf("[%s] commit %d: %v", n.id, j, err)
-		}
-		if len(e.Req) < 5 || e.Req[:5] != "noop-" {
-			n.digests[j] = res.Digest
-			delete(n.digests, j-5000)
-			if d, ok := n.expected[j]; ok {
-				delete(n.expected, j)
-				n.verify(j, d)
+func (n *Node) signalApply() {
+	select {
+	case n.applyCh <- struct{}{}:
+	default:
+	}
+}
+
+// applyLoop executes committed, durable entries on the state machine without holding n.mu,
+// then publishes the results (applied index, digests, client replies) under it.
+func (n *Node) applyLoop() {
+	type done struct {
+		j   uint64
+		e   Entry
+		res ExecResult
+	}
+	for range n.applyCh {
+		for {
+			n.mu.Lock()
+			from, upto := n.applied+1, min(n.commit, n.durable)
+			if upto > from+255 {
+				upto = from + 255
 			}
-		}
-		delete(n.bcastPend, e.Req)
-		delete(n.oacks, j)
-		if ch, ok := n.pending[e.Req]; ok {
-			delete(n.pending, e.Req)
-			ch <- Result{OK: res.OK, Err: res.Err, Rows: res.Rows, Idx: j, Digest: res.Digest}
+			var es []Entry
+			if upto >= from {
+				es = append(es, n.log[from:upto+1]...)
+			}
+			n.mu.Unlock()
+			if len(es) == 0 {
+				break
+			}
+			t0 := time.Now()
+			out := make([]done, 0, len(es))
+			n.smMu.Lock()
+			for i, e := range es {
+				j := from + uint64(i)
+				n.mustPersist(n.sm.Begin())
+				res := n.sm.Exec(e.SQL, e.Seed, e.TS)
+				if err := n.sm.CommitAt(j); err != nil {
+					log.Fatalf("[%s] commit %d: %v", n.id, j, err)
+				}
+				out = append(out, done{j, e, res})
+			}
+			n.smMu.Unlock()
+			n.mu.Lock()
+			n.stats.Diag.ApplyMaxMs = max(n.stats.Diag.ApplyMaxMs, ms(time.Since(t0)))
+			for _, d := range out {
+				j, e, res := d.j, d.e, d.res
+				n.applied = j
+				if len(e.Req) < 5 || e.Req[:5] != "noop-" {
+					n.digests[j] = res.Digest
+					delete(n.digests, j-5000)
+					if x, ok := n.expected[j]; ok {
+						delete(n.expected, j)
+						n.verify(j, x)
+					}
+				}
+				delete(n.bcastPend, e.Req)
+				delete(n.oacks, j)
+				if ch, ok := n.pending[e.Req]; ok {
+					delete(n.pending, e.Req)
+					ch <- Result{OK: res.OK, Err: res.Err, Rows: res.Rows, Idx: j, Digest: res.Digest}
+				}
+			}
+			n.mu.Unlock()
 		}
 	}
 }
@@ -714,7 +1005,7 @@ func nowTS() float64 { return float64(time.Now().UnixNano()) / 1e9 }
 
 var monoStart = time.Now()
 
-func mono() int64                { return int64(time.Since(monoStart)) }
+func mono() int64                 { return int64(time.Since(monoStart)) }
 func monoTime(ns int64) time.Time { return monoStart.Add(time.Duration(ns)) }
 
 // leaseValid: a majority (counting us) acknowledged appends we sent within the last 2
@@ -756,7 +1047,7 @@ func (n *Node) readReady() (bool, string) {
 	if n.leader == "" || n.leaseTerm != n.term || time.Since(n.lastLease) >= 2*n.cfg.HB {
 		return false, "no quorum"
 	}
-	if n.sm.applied < n.hbCommit {
+	if n.applied < n.hbCommit {
 		return false, "catching up"
 	}
 	return true, ""
@@ -764,16 +1055,31 @@ func (n *Node) readReady() (bool, string) {
 
 func (n *Node) Query(sql string) Result {
 	r := <-n.readers
-	ro, err := r.IsReadOnly(sql)
+	ro, err := r.UserReadOnly(sql)
 	n.readers <- r
 	if err == nil && ro {
-		return n.read(sql)
+		if n.cfg.LeaderReads {
+			return n.readAtLeader(sql)
+		}
+		if n.cfg.LeaseReads {
+			return n.read(sql)
+		}
+		// A unique, committed barrier orders this read after all earlier completed writes.
+		// Unlike a received lease flag, this needs no bound on message delay.
+		if res := n.write("SELECT 1"); !res.OK {
+			return res
+		}
+		return n.readAfterBarrier(sql)
 	}
 	return n.write(sql)
 }
 
+// readWait: how long a read waits for a lease (or to catch up) before giving up. Waiting is
+// always safe; only the lease decides whether a read may run.
+const readWait = time.Second
+
 func (n *Node) read(sql string) Result {
-	deadline := time.Now().Add(2 * n.cfg.HB)
+	deadline := time.Now().Add(readWait)
 	for {
 		n.mu.Lock()
 		ok, why := n.readReady()
@@ -791,12 +1097,78 @@ func (n *Node) read(sql string) Result {
 		time.Sleep(time.Millisecond)
 	}
 	r := <-n.readers
-	rows, err := r.Query(sql)
+	rows, err := r.UserQuery(sql)
 	n.readers <- r
 	if err != nil {
 		return Result{Err: err.Error()}
 	}
 	return Result{OK: true, Rows: rows}
+}
+
+// These reads deliberately use the same leader-local semantics documented by dqlite:
+// an isolated former leader may briefly return a committed but stale snapshot.
+func (n *Node) leaderReadLocked(sql string) Result {
+	if n.diverged != nil {
+		return Result{Err: "diverged"}
+	}
+	r := <-n.readers
+	defer func() { n.readers <- r }()
+	ro, err := r.UserReadOnly(sql)
+	if err != nil {
+		return Result{Err: err.Error()}
+	}
+	if !ro {
+		return Result{Err: "read request must be read-only"}
+	}
+	rows, err := r.UserQuery(sql)
+	if err != nil {
+		return Result{Err: err.Error()}
+	}
+	n.stats.Reads++
+	return Result{OK: true, Rows: rows, Idx: n.applied}
+}
+
+func (n *Node) readAtLeader(sql string) Result {
+	n.mu.Lock()
+	if n.role == "leader" {
+		res := n.leaderReadLocked(sql)
+		n.mu.Unlock()
+		return res
+	}
+	if n.leader == "" {
+		n.mu.Unlock()
+		return Result{Err: "no leader"}
+	}
+	id := fmt.Sprintf("read-%s-%d-%d", n.id, time.Now().UnixNano(), rand.Int63())
+	ch := make(chan Result, 1)
+	n.pending[id] = ch
+	n.send(n.leader, &Msg{T: "readReq", ReadID: id, ReadSQL: sql})
+	n.mu.Unlock()
+	select {
+	case res := <-ch:
+		return res
+	case <-time.After(5 * time.Second):
+		n.mu.Lock()
+		delete(n.pending, id)
+		n.mu.Unlock()
+		return Result{Err: "read timeout"}
+	}
+}
+
+func (n *Node) readAfterBarrier(sql string) Result {
+	r := <-n.readers
+	defer func() { n.readers <- r }()
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if n.diverged != nil {
+		return Result{Err: "diverged"}
+	}
+	rows, err := r.UserQuery(sql)
+	if err != nil {
+		return Result{Err: err.Error()}
+	}
+	n.stats.Reads++
+	return Result{OK: true, Rows: rows, Idx: n.applied}
 }
 
 func (n *Node) submit(e Entry) {
@@ -862,7 +1234,7 @@ func (n *Node) Status() map[string]any {
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	return map[string]any{"id": n.id, "role": n.role, "term": n.term, "leader": n.leader,
-		"log": len(n.log) - 1, "commit": n.commit, "applied": n.sm.applied,
+		"log": len(n.log) - 1, "commit": n.commit, "applied": n.applied,
 		"diverged": n.diverged, "stats": n.stats}
 }
 
@@ -888,6 +1260,11 @@ func (n *Node) acceptClients(l net.Listener) {
 					resp = n.Query(q.SQL)
 				case "status":
 					resp = n.Status()
+				case "diagreset":
+					n.mu.Lock()
+					n.stats.Diag = Diag{}
+					n.mu.Unlock()
+					resp = map[string]any{"ok": true}
 				case "part", "partin":
 					n.mu.Lock()
 					set := map[string]bool{}
@@ -902,9 +1279,9 @@ func (n *Node) acceptClients(l net.Listener) {
 					n.mu.Unlock()
 					resp = Result{OK: true}
 				case "tamper": // test hook: change local data outside Raft
-					n.mu.Lock()
+					n.smMu.Lock()
 					err := n.sm.db.Exec(q.SQL)
-					n.mu.Unlock()
+					n.smMu.Unlock()
 					resp = Result{OK: err == nil}
 				}
 				if enc.Encode(resp) != nil {

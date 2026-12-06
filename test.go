@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"math/rand"
+	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -159,7 +160,7 @@ func intRows(r proto.Result) int64 {
 func runVariant(name string, delay time.Duration, flags ...string) *checker {
 	ck := &checker{variant: name}
 	fmt.Printf("\n=== variant %s (one-way delay %v)\n", name, delay)
-	cl := NewCluster("proto", 5, "/tmp/dqbench/test-"+name, delay, flags...)
+	cl := NewCluster("proto", 5, dataRoot+"test-"+name, delay, flags...)
 	cl.Start()
 	defer cl.Stop()
 	all := []int{0, 1, 2, 3, 4}
@@ -197,7 +198,7 @@ func runVariant(name string, delay time.Duration, flags ...string) *checker {
 	el := time.Since(t0)
 	p.Close()
 	ck.check("sequential writes on follower", okSeq == 30,
-		fmt.Sprintf("avg %v/write", (el / 30).Round(100*time.Microsecond)))
+		fmt.Sprintf("avg %v/write", (el/30).Round(100*time.Microsecond)))
 
 	// 3. concurrent writes on all nodes
 	lr := load(all, 30, "conc")
@@ -441,7 +442,7 @@ func runTests(args []string) {
 		name  string
 		flags []string
 	}{
-		{"raft", nil}, {"bcast", []string{"-bcast"}},
+		{"raft-lease", []string{"-lease-reads"}}, {"bcast-lease", []string{"-bcast", "-lease-reads"}},
 	}
 	var res []*checker
 	for _, v := range variants {
@@ -461,6 +462,7 @@ func runTests(args []string) {
 	}
 	if total > 0 {
 		log.Printf("%d failures", total)
+		os.Exit(1)
 	}
 }
 

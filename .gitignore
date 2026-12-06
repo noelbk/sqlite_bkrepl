@@ -1,0 +1,9 @@
+results/*.log
+tla/tools/
+# private drafts (not published)
+article/distributed-sqlite.md
+notes/
+# TLC output
+tla/*.out
+tla/states/
+tla/*_TTrace_*

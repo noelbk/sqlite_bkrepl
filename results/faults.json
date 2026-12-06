@@ -1,0 +1,1360 @@
+[
+ {
+  "system": "proto-raft-lease",
+  "nodes": 5,
+  "read_mode": "local read under leader lease (bounded staleness ≤ 2 heartbeats)",
+  "delay_ms": 1,
+  "checks": [
+   {
+    "scenario": "concurrent-writes",
+    "name": "writes acknowledged",
+    "outcome": "PASS",
+    "detail": "acked=1593 attempted=1593 errors=map[]"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:0c0326ffeb62 1:0c0326ffeb62 2:0c0326ffeb62 3:0c0326ffeb62 4:0c0326ffeb62]"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1593 lost=0 [] (attempted=1593, rows=1593)"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=1593 expected in [1593, 1593]"
+   },
+   {
+    "scenario": "stale-reads-healthy",
+    "name": "read after acknowledged write (other nodes)",
+    "outcome": "PASS",
+    "detail": "reads=400 stale=400 max-lag=3ms errors=0 (claim: bounded)"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "new leader elected",
+    "outcome": "PASS",
+    "detail": "n1 -\u003e n4; longest write outage 345ms"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:e716f2a62254 1:e716f2a62254 2:e716f2a62254 3:e716f2a62254 4:e716f2a62254]"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1313 lost=0 [] (attempted=1314, rows=2907)"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=2906 expected in [2906, 2906]"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "majority side elects a leader",
+    "outcome": "PASS",
+    "detail": "n3 after 355ms"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "minority-side reads after the majority moved on",
+    "outcome": "PASS",
+    "detail": "served=8 (of which \u003e300ms after cut: 0) refused=40"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "minority side acknowledges no writes",
+    "outcome": "PASS",
+    "detail": "acks from minority-side clients during the partition: 0"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:e1c6e0dc96cb 1:e1c6e0dc96cb 2:e1c6e0dc96cb 3:e1c6e0dc96cb 4:e1c6e0dc96cb]"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=3627 lost=0 [] (attempted=3629, rows=6534)"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=6533 expected in [6533, 6533]"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "isolated node's reads",
+    "outcome": "PASS",
+    "detail": "served=5 (started \u003e300ms after isolation: 0; last served read started 83ms after) refused=33; cut took 28ms to install"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "isolated node acknowledges no writes",
+    "outcome": "PASS",
+    "detail": "acks: 0"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "rest of cluster keeps writing",
+    "outcome": "PASS",
+    "detail": "longest write outage 8ms"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:825c07a12ddd 1:825c07a12ddd 2:825c07a12ddd 3:825c07a12ddd 4:825c07a12ddd]"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=2968 lost=0 [] (attempted=2969, rows=9503)"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=9501 expected in [9501, 9501]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "cut-off client gets no acknowledgements",
+    "outcome": "PASS",
+    "detail": "acks while isolated: 0"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "client recovers after heal",
+    "outcome": "PASS",
+    "detail": "acks after heal: 251; acked=1046 attempted=1046 errors=map[]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:a6dace638102 1:a6dace638102 2:a6dace638102 3:a6dace638102 4:a6dace638102]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1046 lost=0 [] (attempted=1046, rows=10549)"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=10547 expected in [10547, 10547]"
+   }
+  ]
+ },
+ {
+  "system": "proto-bcast-lease",
+  "nodes": 5,
+  "read_mode": "local read under leader lease (bounded staleness ≤ 2 heartbeats)",
+  "delay_ms": 1,
+  "checks": [
+   {
+    "scenario": "concurrent-writes",
+    "name": "writes acknowledged",
+    "outcome": "PASS",
+    "detail": "acked=1725 attempted=1725 errors=map[]"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:e2f457d5e194 1:e2f457d5e194 2:e2f457d5e194 3:e2f457d5e194 4:e2f457d5e194]"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1725 lost=0 [] (attempted=1725, rows=1725)"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=1725 expected in [1725, 1725]"
+   },
+   {
+    "scenario": "stale-reads-healthy",
+    "name": "read after acknowledged write (other nodes)",
+    "outcome": "PASS",
+    "detail": "reads=400 stale=400 max-lag=3ms errors=0 (claim: bounded)"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "new leader elected",
+    "outcome": "PASS",
+    "detail": "n0 -\u003e n2; longest write outage 612ms"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:e2172cfa8283 1:e2172cfa8283 2:e2172cfa8283 3:e2172cfa8283 4:e2172cfa8283]"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1560 lost=0 [] (attempted=1561, rows=3286)"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=3285 expected in [3285, 3285]"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "majority side elects a leader",
+    "outcome": "PASS",
+    "detail": "n4 after 544ms"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "minority-side reads after the majority moved on",
+    "outcome": "PASS",
+    "detail": "served=6 (of which \u003e300ms after cut: 0) refused=41"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "minority side acknowledges no writes",
+    "outcome": "PASS",
+    "detail": "acks from minority-side clients during the partition: 0"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:43031db00d61 1:43031db00d61 2:43031db00d61 3:43031db00d61 4:43031db00d61]"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=3769 lost=0 [] (attempted=3770, rows=7055)"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=7053 expected in [7053, 7054]"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "isolated node's reads",
+    "outcome": "PASS",
+    "detail": "served=0 (stale, \u003e300ms after isolation: 0) refused=34"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "isolated node acknowledges no writes",
+    "outcome": "PASS",
+    "detail": "acks: 0"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "rest of cluster keeps writing",
+    "outcome": "PASS",
+    "detail": "longest write outage 15ms"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:3ef14b2d59d0 1:3ef14b2d59d0 2:3ef14b2d59d0 3:3ef14b2d59d0 4:3ef14b2d59d0]"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=3233 lost=0 [] (attempted=3233, rows=10288)"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=10286 expected in [10285, 10286]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "cut-off client gets no acknowledgements",
+    "outcome": "PASS",
+    "detail": "acks while isolated: 0"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "client recovers after heal",
+    "outcome": "PASS",
+    "detail": "acks after heal: 324; acked=1479 attempted=1479 errors=map[]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:90bb89b7b2e0 1:90bb89b7b2e0 2:90bb89b7b2e0 3:90bb89b7b2e0 4:90bb89b7b2e0]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1479 lost=0 [] (attempted=1479, rows=11767)"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=11765 expected in [11765, 11765]"
+   }
+  ]
+ },
+ {
+  "system": "proto-bcast",
+  "nodes": 5,
+  "read_mode": "read barrier via leader commit index (linearizable)",
+  "delay_ms": 1,
+  "checks": [
+   {
+    "scenario": "concurrent-writes",
+    "name": "writes acknowledged",
+    "outcome": "PASS",
+    "detail": "acked=1684 attempted=1684 errors=map[]"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:5dc34984dabd 1:5dc34984dabd 2:5dc34984dabd 3:5dc34984dabd 4:5dc34984dabd]"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1684 lost=0 [] (attempted=1684, rows=1684)"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=1684 expected in [1684, 1684]"
+   },
+   {
+    "scenario": "stale-reads-healthy",
+    "name": "read after acknowledged write (other nodes)",
+    "outcome": "PASS",
+    "detail": "reads=400 stale=0 max-lag=0s errors=0 (claim: linearizable)"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "new leader elected",
+    "outcome": "PASS",
+    "detail": "n1 -\u003e n3; longest write outage 607ms"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:d569b2485508 1:d569b2485508 2:d569b2485508 3:d569b2485508 4:d569b2485508]"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1594 lost=0 [] (attempted=1595, rows=3278)"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=3278 expected in [3278, 3278]"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "majority side elects a leader",
+    "outcome": "PASS",
+    "detail": "n2 after 339ms"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "minority-side reads after the majority moved on",
+    "outcome": "PASS",
+    "detail": "served=0 (of which \u003e300ms after cut: 0) refused=1"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "minority side acknowledges no writes",
+    "outcome": "PASS",
+    "detail": "acks from minority-side clients during the partition: 0"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:ee64291430f2 1:ee64291430f2 2:ee64291430f2 3:ee64291430f2 4:ee64291430f2]"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=4187 lost=0 [] (attempted=4187, rows=7465)"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=7463 expected in [7463, 7465]"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "isolated node's reads",
+    "outcome": "PASS",
+    "detail": "served=0 (stale, \u003e300ms after isolation: 0) refused=1"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "isolated node acknowledges no writes",
+    "outcome": "PASS",
+    "detail": "acks: 0"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "rest of cluster keeps writing",
+    "outcome": "PASS",
+    "detail": "longest write outage 12ms"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:b4aad444c6c8 1:b4aad444c6c8 2:b4aad444c6c8 3:b4aad444c6c8 4:b4aad444c6c8]"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=3478 lost=0 [] (attempted=3478, rows=10943)"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=10941 expected in [10940, 10941]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "cut-off client gets no acknowledgements",
+    "outcome": "PASS",
+    "detail": "acks while isolated: 0"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "client recovers after heal",
+    "outcome": "PASS",
+    "detail": "acks after heal: 328; acked=1491 attempted=1491 errors=map[]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:943162fdbdb4 1:943162fdbdb4 2:943162fdbdb4 3:943162fdbdb4 4:943162fdbdb4]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1491 lost=0 [] (attempted=1491, rows=12434)"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=12432 expected in [12432, 12432]"
+   }
+  ]
+ },
+ {
+  "system": "dqlite",
+  "nodes": 5,
+  "read_mode": "all queries on the leader",
+  "delay_ms": 1,
+  "checks": [
+   {
+    "scenario": "concurrent-writes",
+    "name": "writes acknowledged",
+    "outcome": "PASS",
+    "detail": "acked=491 attempted=491 errors=map[]"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "replicas identical",
+    "outcome": "INFO",
+    "detail": "replica copies not readable individually; checked through the leader only"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=491 lost=0 [] (attempted=491, rows=491)"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=491 expected in [491, 491]"
+   },
+   {
+    "scenario": "stale-reads-healthy",
+    "name": "read after acknowledged write (other nodes)",
+    "outcome": "PASS",
+    "detail": "reads=400 stale=0 max-lag=0s errors=0 (claim: linearizable)"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "new leader elected",
+    "outcome": "PASS",
+    "detail": "n0 -\u003e n1; longest write outage 4.577s"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "replicas identical",
+    "outcome": "INFO",
+    "detail": "replica copies not readable individually; checked through the leader only"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=585 lost=0 [] (attempted=586, rows=1077)"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=1076 expected in [1076, 1076]"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "majority side elects a leader",
+    "outcome": "PASS",
+    "detail": "n4 after 10.87s"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "minority-side reads after the majority moved on",
+    "outcome": "PASS",
+    "detail": "served=0 (of which \u003e300ms after cut: 0) refused=1"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "minority side acknowledges no writes",
+    "outcome": "PASS",
+    "detail": "acks from minority-side clients during the partition: 0"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "replicas identical",
+    "outcome": "INFO",
+    "detail": "replica copies not readable individually; checked through the leader only"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=485 lost=0 [] (attempted=486, rows=1562)"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=1557 expected in [1557, 1561]"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "isolated node's reads",
+    "outcome": "PASS",
+    "detail": "served=0 (stale, \u003e300ms after isolation: 0) refused=1"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "isolated node acknowledges no writes",
+    "outcome": "PASS",
+    "detail": "acks: 0"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "rest of cluster keeps writing",
+    "outcome": "PASS",
+    "detail": "longest write outage 41ms"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "replicas identical",
+    "outcome": "INFO",
+    "detail": "replica copies not readable individually; checked through the leader only"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1217 lost=0 [] (attempted=1217, rows=2779)"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=2774 expected in [2774, 2774]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "cut-off client gets no acknowledgements",
+    "outcome": "PASS",
+    "detail": "acks while isolated: 0"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "client recovers after heal",
+    "outcome": "PASS",
+    "detail": "acks after heal: 208; acked=719 attempted=719 errors=map[]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "replicas identical",
+    "outcome": "INFO",
+    "detail": "replica copies not readable individually; checked through the leader only"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=719 lost=0 [] (attempted=719, rows=3498)"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=3493 expected in [3493, 3493]"
+   }
+  ]
+ },
+ {
+  "system": "rqlite-weak",
+  "nodes": 5,
+  "read_mode": "read on the leader after a local leadership check (default)",
+  "delay_ms": 1,
+  "checks": [
+   {
+    "scenario": "concurrent-writes",
+    "name": "writes acknowledged",
+    "outcome": "PASS",
+    "detail": "acked=1486 attempted=1486 errors=map[]"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:1253828db6c0 1:1253828db6c0 2:1253828db6c0 3:1253828db6c0 4:1253828db6c0]"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1486 lost=0 [] (attempted=1486, rows=1486)"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=1486 expected in [1486, 1486]"
+   },
+   {
+    "scenario": "stale-reads-healthy",
+    "name": "read after acknowledged write (other nodes)",
+    "outcome": "INFO",
+    "detail": "reads=400 stale=0 max-lag=0s errors=0 (claim: weak)"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "new leader elected",
+    "outcome": "PASS",
+    "detail": "n0 -\u003e n4; longest write outage 2.131s"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:ce79de67b97d 1:ce79de67b97d 2:ce79de67b97d 3:ce79de67b97d 4:ce79de67b97d]"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1219 lost=0 [] (attempted=1790, rows=2705)"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=2704 expected in [2702, 2705]"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "majority side elects a leader",
+    "outcome": "PASS",
+    "detail": "n3 after 4.025s"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "minority-side reads after the majority moved on",
+    "outcome": "INFO",
+    "detail": "served=20 (of which \u003e300ms after cut: 7) refused=203"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "minority side acknowledges no writes",
+    "outcome": "PASS",
+    "detail": "acks from minority-side clients during the partition: 0"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:d67d36dcd22e 1:d67d36dcd22e 2:d67d36dcd22e 3:d67d36dcd22e 4:d67d36dcd22e]"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1664 lost=0 [] (attempted=2177, rows=4369)"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=4364 expected in [4364, 4368]"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "isolated node's reads",
+    "outcome": "PASS",
+    "detail": "served=0 (stale, \u003e300ms after isolation: 0) refused=1"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "isolated node acknowledges no writes",
+    "outcome": "PASS",
+    "detail": "acks: 0"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "rest of cluster keeps writing",
+    "outcome": "PASS",
+    "detail": "longest write outage 9ms"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:cd2f2863d4cd 1:cd2f2863d4cd 2:cd2f2863d4cd 3:cd2f2863d4cd 4:cd2f2863d4cd]"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=5472 lost=0 [] (attempted=5480, rows=9841)"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=9836 expected in [9836, 9836]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "cut-off client gets no acknowledgements",
+    "outcome": "PASS",
+    "detail": "acks while isolated: 0"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "client recovers after heal",
+    "outcome": "PASS",
+    "detail": "acks after heal: 252; acked=1035 attempted=1035 errors=map[]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:33caaf3d950b 1:33caaf3d950b 2:33caaf3d950b 3:33caaf3d950b 4:33caaf3d950b]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1035 lost=0 [] (attempted=1035, rows=10877)"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=10871 expected in [10871, 10871]"
+   }
+  ]
+ },
+ {
+  "system": "rqlite-none",
+  "nodes": 5,
+  "read_mode": "local read on any node, no leader check (may be stale)",
+  "delay_ms": 1,
+  "checks": [
+   {
+    "scenario": "concurrent-writes",
+    "name": "writes acknowledged",
+    "outcome": "PASS",
+    "detail": "acked=1486 attempted=1486 errors=map[]"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:ab37009f482b 1:ab37009f482b 2:ab37009f482b 3:ab37009f482b 4:ab37009f482b]"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1486 lost=0 [] (attempted=1486, rows=1486)"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=1486 expected in [1486, 1486]"
+   },
+   {
+    "scenario": "stale-reads-healthy",
+    "name": "read after acknowledged write (other nodes)",
+    "outcome": "INFO",
+    "detail": "reads=400 stale=400 max-lag=101ms errors=0 (claim: none)"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "new leader elected",
+    "outcome": "PASS",
+    "detail": "n0 -\u003e n3; longest write outage 2.268s"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:7c284cd12e4a 1:7c284cd12e4a 2:7c284cd12e4a 3:7c284cd12e4a 4:7c284cd12e4a]"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1259 lost=0 [] (attempted=1867, rows=2746)"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=2743 expected in [2742, 2745]"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "majority side elects a leader",
+    "outcome": "PASS",
+    "detail": "n2 after 2.263s"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "minority-side reads after the majority moved on",
+    "outcome": "INFO",
+    "detail": "served=225 (of which \u003e300ms after cut: 211) refused=0"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "minority side acknowledges no writes",
+    "outcome": "PASS",
+    "detail": "acks from minority-side clients during the partition: 0"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:39e1a9d5d6b4 1:39e1a9d5d6b4 2:39e1a9d5d6b4 3:39e1a9d5d6b4 4:39e1a9d5d6b4]"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1687 lost=0 [] (attempted=2211, rows=4433)"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=4427 expected in [4427, 4430]"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "isolated node's reads",
+    "outcome": "INFO",
+    "detail": "served=195 (stale, \u003e300ms after isolation: 180) refused=0"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "isolated node acknowledges no writes",
+    "outcome": "PASS",
+    "detail": "acks: 0"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "rest of cluster keeps writing",
+    "outcome": "PASS",
+    "detail": "longest write outage 30ms"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:4f3a663abe73 1:4f3a663abe73 2:4f3a663abe73 3:4f3a663abe73 4:4f3a663abe73]"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=2911 lost=0 [] (attempted=2911, rows=7344)"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=7338 expected in [7338, 7338]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "cut-off client gets no acknowledgements",
+    "outcome": "PASS",
+    "detail": "acks while isolated: 0"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "client recovers after heal",
+    "outcome": "PASS",
+    "detail": "acks after heal: 248; acked=987 attempted=987 errors=map[]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:ef08d76c4fcc 1:ef08d76c4fcc 2:ef08d76c4fcc 3:ef08d76c4fcc 4:ef08d76c4fcc]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=987 lost=0 [] (attempted=987, rows=8331)"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=8325 expected in [8325, 8325]"
+   }
+  ]
+ },
+ {
+  "system": "postgres",
+  "nodes": 3,
+  "read_mode": "local hot standby (async apply; may be stale); writes on the Patroni primary",
+  "delay_ms": 1,
+  "checks": [
+   {
+    "scenario": "concurrent-writes",
+    "name": "writes acknowledged",
+    "outcome": "PASS",
+    "detail": "acked=1118 attempted=1118 errors=map[]"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:a9c20b926adf 1:a9c20b926adf 2:a9c20b926adf]"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1118 lost=0 [] (attempted=1118, rows=1118)"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "concurrent-writes",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=1118 expected in [1118, 1118]"
+   },
+   {
+    "scenario": "stale-reads-healthy",
+    "name": "read after acknowledged write (other nodes)",
+    "outcome": "INFO",
+    "detail": "reads=200 stale=0 max-lag=0s errors=0 (claim: none)"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "new leader elected",
+    "outcome": "PASS",
+    "detail": "n2 -\u003e n0; longest write outage 20.216s"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:512798075a49 1:512798075a49 2:512798075a49]"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=12317 lost=0 [] (attempted=15164, rows=13437)"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "leader-kill",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=13435 expected in [13434, 13435]"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "majority side elects a leader",
+    "outcome": "PASS",
+    "detail": "n1 after 25.73s"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "minority-side reads after the majority moved on",
+    "outcome": "INFO",
+    "detail": "served=216 (of which \u003e300ms after cut: 202) refused=0"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "minority side acknowledges no writes",
+    "outcome": "PASS",
+    "detail": "acks from minority-side clients during the partition: 0"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:a8cad1a60f2a 1:a8cad1a60f2a 2:a8cad1a60f2a]"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=23649 lost=0 [] (attempted=26041, rows=37088)"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "partition-leader-minority",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=37084 expected in [37083, 37084]"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "isolated node's reads",
+    "outcome": "INFO",
+    "detail": "served=155 (started \u003e300ms after isolation: 142; last served read started 3.997s after) refused=0; cut took 25ms to install"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "isolated node acknowledges no writes",
+    "outcome": "PASS",
+    "detail": "acks: 0"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "rest of cluster keeps writing",
+    "outcome": "FAIL",
+    "detail": "longest write outage 4s"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:bdb53c685366 1:bdb53c685366 2:bdb53c685366]"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=472 lost=0 [] (attempted=472, rows=37560)"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "isolated-server",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=37556 expected in [37556, 37556]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "cut-off client gets no acknowledgements",
+    "outcome": "PASS",
+    "detail": "acks while isolated: 0"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "client recovers after heal",
+    "outcome": "PASS",
+    "detail": "acks after heal: 339; acked=1138 attempted=1138 errors=map[]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "replicas identical",
+    "outcome": "PASS",
+    "detail": "map[0:7710e84b2683 1:7710e84b2683 2:7710e84b2683]"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "no acknowledged write lost",
+    "outcome": "PASS",
+    "detail": "acked=1138 lost=0 [] (attempted=1138, rows=38698)"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "no phantom rows",
+    "outcome": "PASS",
+    "detail": "phantoms=0"
+   },
+   {
+    "scenario": "isolated-client",
+    "name": "counter within acknowledged bounds",
+    "outcome": "PASS",
+    "detail": "counter=38694 expected in [38694, 38694]"
+   }
+  ]
+ }
+]

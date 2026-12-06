@@ -1,0 +1,144 @@
+2026-12-06 01:26:46.989714 W | etcdmain: etcd on unsupported platform without ETCD_UNSUPPORTED_ARCH=arm64 set
+[WARNING] Deprecated '--logger=capnslog' flag is set; use '--logger=zap' flag instead
+2026-12-06 01:26:46.989905 W | embed: Running http and grpc server on single port. This is not recommended for production.
+2026-12-06 01:26:46.989909 I | etcdmain: etcd Version: 3.4.30
+2026-12-06 01:26:46.989910 I | etcdmain: Git SHA: Not provided (use ./build instead of go build)
+2026-12-06 01:26:46.989911 I | etcdmain: Go Version: go1.22.2
+2026-12-06 01:26:46.989912 I | etcdmain: Go OS/Arch: linux/arm64
+2026-12-06 01:26:46.989913 I | etcdmain: setting maximum number of CPUs to 10, total number of available CPUs is 10
+[WARNING] Deprecated '--logger=capnslog' flag is set; use '--logger=zap' flag instead
+2026-12-06 01:26:46.989925 W | embed: Running http and grpc server on single port. This is not recommended for production.
+2026-12-06 01:26:46.989971 I | embed: name = e0
+2026-12-06 01:26:46.989973 I | embed: data dir = /tmp/dqbench/postgres-3/n0/etcd
+2026-12-06 01:26:46.989974 I | embed: member dir = /tmp/dqbench/postgres-3/n0/etcd/member
+2026-12-06 01:26:46.989976 I | embed: heartbeat = 100ms
+2026-12-06 01:26:46.989976 I | embed: election = 1000ms
+2026-12-06 01:26:46.989977 I | embed: snapshot count = 100000
+2026-12-06 01:26:46.989981 I | embed: advertise client URLs = http://127.0.1.1:2379
+2026-12-06 01:26:49.001295 I | etcdserver: starting member a5227d6d18885972 in cluster f2ce858702b1c7b9
+raft2026/12/06 01:26:49 INFO: a5227d6d18885972 switched to configuration voters=()
+raft2026/12/06 01:26:49 INFO: a5227d6d18885972 became follower at term 0
+raft2026/12/06 01:26:49 INFO: newRaft a5227d6d18885972 [peers: [], term: 0, commit: 0, applied: 0, lastindex: 0, lastterm: 0]
+raft2026/12/06 01:26:49 INFO: a5227d6d18885972 became follower at term 1
+raft2026/12/06 01:26:49 INFO: a5227d6d18885972 switched to configuration voters=(1514788396788848948)
+raft2026/12/06 01:26:49 INFO: a5227d6d18885972 switched to configuration voters=(1514788396788848948 11899211072982767986)
+raft2026/12/06 01:26:49 INFO: a5227d6d18885972 switched to configuration voters=(1514788396788848948 11899211072982767986 13932404102743260255)
+2026-12-06 01:26:49.004068 W | auth: simple token is not cryptographically signed
+2026-12-06 01:26:49.007719 I | rafthttp: starting peer 15059c056c7b9934...
+2026-12-06 01:26:49.007793 I | rafthttp: started HTTP pipelining with peer 15059c056c7b9934
+2026-12-06 01:26:49.009653 I | rafthttp: started peer 15059c056c7b9934
+2026-12-06 01:26:49.009682 I | rafthttp: added peer 15059c056c7b9934
+2026-12-06 01:26:49.009691 I | rafthttp: starting peer c159d7b6e334fc5f...
+2026-12-06 01:26:49.009702 I | rafthttp: started HTTP pipelining with peer c159d7b6e334fc5f
+2026-12-06 01:26:49.009725 I | rafthttp: started streaming with peer 15059c056c7b9934 (writer)
+2026-12-06 01:26:49.009735 I | rafthttp: started streaming with peer 15059c056c7b9934 (writer)
+2026-12-06 01:26:49.009827 I | rafthttp: started streaming with peer 15059c056c7b9934 (stream MsgApp v2 reader)
+2026-12-06 01:26:49.011245 I | rafthttp: started peer c159d7b6e334fc5f
+2026-12-06 01:26:49.011293 I | rafthttp: added peer c159d7b6e334fc5f
+2026-12-06 01:26:49.011322 I | etcdserver: starting server... [version: 3.4.30, cluster version: to_be_decided]
+2026-12-06 01:26:49.012242 I | rafthttp: started streaming with peer 15059c056c7b9934 (stream Message reader)
+2026-12-06 01:26:49.012293 I | rafthttp: started streaming with peer c159d7b6e334fc5f (writer)
+2026-12-06 01:26:49.012309 I | rafthttp: started streaming with peer c159d7b6e334fc5f (writer)
+2026-12-06 01:26:49.012400 I | rafthttp: started streaming with peer c159d7b6e334fc5f (stream MsgApp v2 reader)
+2026-12-06 01:26:49.012472 I | rafthttp: started streaming with peer c159d7b6e334fc5f (stream Message reader)
+2026-12-06 01:26:49.012537 I | pkg/fileutil: started to purge file, dir: /tmp/dqbench/postgres-3/n0/etcd/member/snap, suffix: snap.db, max: 5, interval: 30s
+2026-12-06 01:26:49.012545 I | pkg/fileutil: started to purge file, dir: /tmp/dqbench/postgres-3/n0/etcd/member/snap, suffix: snap, max: 5, interval: 30s
+2026-12-06 01:26:49.012565 I | pkg/fileutil: started to purge file, dir: /tmp/dqbench/postgres-3/n0/etcd/member/wal, suffix: wal, max: 5, interval: 30s
+raft2026/12/06 01:26:49 INFO: a5227d6d18885972 switched to configuration voters=(1514788396788848948 11899211072982767986 13932404102743260255)
+2026-12-06 01:26:49.014239 I | etcdserver/membership: added member 15059c056c7b9934 [http://127.0.1.2:2380] to cluster f2ce858702b1c7b9
+raft2026/12/06 01:26:49 INFO: a5227d6d18885972 switched to configuration voters=(1514788396788848948 11899211072982767986 13932404102743260255)
+2026-12-06 01:26:49.014331 I | etcdserver/membership: added member a5227d6d18885972 [http://127.0.1.1:2380] to cluster f2ce858702b1c7b9
+raft2026/12/06 01:26:49 INFO: a5227d6d18885972 switched to configuration voters=(1514788396788848948 11899211072982767986 13932404102743260255)
+2026-12-06 01:26:49.014378 I | etcdserver/membership: added member c159d7b6e334fc5f [http://127.0.1.3:2380] to cluster f2ce858702b1c7b9
+2026-12-06 01:26:49.014386 I | embed: listening for peers on 127.0.1.1:2380
+2026-12-06 01:26:49.014946 I | rafthttp: peer 15059c056c7b9934 became active
+2026-12-06 01:26:49.014969 I | rafthttp: established a TCP streaming connection with peer 15059c056c7b9934 (stream MsgApp v2 writer)
+2026-12-06 01:26:49.015040 I | rafthttp: peer c159d7b6e334fc5f became active
+2026-12-06 01:26:49.015054 I | rafthttp: established a TCP streaming connection with peer c159d7b6e334fc5f (stream MsgApp v2 writer)
+2026-12-06 01:26:49.015129 I | rafthttp: established a TCP streaming connection with peer 15059c056c7b9934 (stream Message writer)
+2026-12-06 01:26:49.016489 I | rafthttp: established a TCP streaming connection with peer c159d7b6e334fc5f (stream Message writer)
+2026-12-06 01:26:49.016789 I | rafthttp: established a TCP streaming connection with peer 15059c056c7b9934 (stream MsgApp v2 reader)
+2026-12-06 01:26:49.016817 I | rafthttp: established a TCP streaming connection with peer 15059c056c7b9934 (stream Message reader)
+2026-12-06 01:26:49.016894 I | rafthttp: established a TCP streaming connection with peer c159d7b6e334fc5f (stream MsgApp v2 reader)
+2026-12-06 01:26:49.016976 I | rafthttp: established a TCP streaming connection with peer c159d7b6e334fc5f (stream Message reader)
+2026-12-06 01:26:49.063005 I | etcdserver: a5227d6d18885972 initialized peer connection; fast-forwarding 8 ticks (election ticks 10) with 2 active peer(s)
+raft2026/12/06 01:26:49 INFO: a5227d6d18885972 is starting a new election at term 1
+raft2026/12/06 01:26:49 INFO: a5227d6d18885972 became candidate at term 2
+raft2026/12/06 01:26:49 INFO: a5227d6d18885972 received MsgVoteResp from a5227d6d18885972 at term 2
+raft2026/12/06 01:26:49 INFO: a5227d6d18885972 [logterm: 1, index: 3] sent MsgVote request to 15059c056c7b9934 at term 2
+raft2026/12/06 01:26:49 INFO: a5227d6d18885972 [logterm: 1, index: 3] sent MsgVote request to c159d7b6e334fc5f at term 2
+raft2026/12/06 01:26:49 INFO: a5227d6d18885972 received MsgVoteResp from c159d7b6e334fc5f at term 2
+raft2026/12/06 01:26:49 INFO: a5227d6d18885972 has received 2 MsgVoteResp votes and 0 vote rejections
+raft2026/12/06 01:26:49 INFO: a5227d6d18885972 became leader at term 2
+raft2026/12/06 01:26:49 INFO: raft.node: a5227d6d18885972 elected leader a5227d6d18885972 at term 2
+2026-12-06 01:26:49.415775 I | etcdserver: published {Name:e0 ClientURLs:[http://127.0.1.1:2379]} to cluster f2ce858702b1c7b9
+2026-12-06 01:26:49.415815 I | embed: ready to serve client requests
+2026-12-06 01:26:49.416697 N | embed: serving insecure client requests on 127.0.1.1:2379, this is strongly discouraged!
+2026-12-06 01:26:49.422473 I | etcdserver: setting up the initial cluster version to 3.4
+2026-12-06 01:26:49.425531 N | etcdserver/membership: set the initial cluster version to 3.4
+2026-12-06 01:26:49.425609 I | etcdserver/api: enabled capabilities for version 3.4
+2026-12-06 01:27:03.640381 W | rafthttp: lost the TCP streaming connection with peer c159d7b6e334fc5f (stream MsgApp v2 reader)
+2026-12-06 01:27:03.640452 E | rafthttp: failed to read c159d7b6e334fc5f on stream MsgApp v2 (unexpected EOF)
+2026-12-06 01:27:03.640462 I | rafthttp: peer c159d7b6e334fc5f became inactive (message send to peer failed)
+2026-12-06 01:27:03.640537 W | rafthttp: lost the TCP streaming connection with peer c159d7b6e334fc5f (stream Message reader)
+2026-12-06 01:27:04.003739 W | rafthttp: lost the TCP streaming connection with peer c159d7b6e334fc5f (stream Message writer)
+2026-12-06 01:27:05.445139 W | etcdserver: failed to reach the peerURL(http://127.0.1.3:2380) of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:05.445183 W | etcdserver: cannot get the version of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:07.345972 W | rafthttp: lost the TCP streaming connection with peer c159d7b6e334fc5f (stream MsgApp v2 writer)
+2026-12-06 01:27:09.450445 W | etcdserver: failed to reach the peerURL(http://127.0.1.3:2380) of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:09.450557 W | etcdserver: cannot get the version of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:13.454680 W | etcdserver: failed to reach the peerURL(http://127.0.1.3:2380) of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:13.454760 W | etcdserver: cannot get the version of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:17.459562 W | etcdserver: failed to reach the peerURL(http://127.0.1.3:2380) of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:17.459617 W | etcdserver: cannot get the version of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:21.465335 W | etcdserver: failed to reach the peerURL(http://127.0.1.3:2380) of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:21.465403 W | etcdserver: cannot get the version of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:24.014491 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:27:24.014545 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:27:25.472002 W | etcdserver: failed to reach the peerURL(http://127.0.1.3:2380) of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:25.472085 W | etcdserver: cannot get the version of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:29.015073 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:27:29.015111 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:27:29.477137 W | etcdserver: failed to reach the peerURL(http://127.0.1.3:2380) of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:29.477197 W | etcdserver: cannot get the version of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:33.482144 W | etcdserver: failed to reach the peerURL(http://127.0.1.3:2380) of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:33.482232 W | etcdserver: cannot get the version of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:34.015700 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:27:34.015759 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:27:37.486895 W | etcdserver: failed to reach the peerURL(http://127.0.1.3:2380) of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:37.486961 W | etcdserver: cannot get the version of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:39.016030 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:27:39.016087 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:27:41.496038 W | etcdserver: failed to reach the peerURL(http://127.0.1.3:2380) of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:41.496117 W | etcdserver: cannot get the version of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:44.016774 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:27:44.016903 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:27:45.503947 W | etcdserver: failed to reach the peerURL(http://127.0.1.3:2380) of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:45.504024 W | etcdserver: cannot get the version of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:49.017614 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:27:49.017716 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:27:49.508656 W | etcdserver: failed to reach the peerURL(http://127.0.1.3:2380) of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:49.508707 W | etcdserver: cannot get the version of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:53.513737 W | etcdserver: failed to reach the peerURL(http://127.0.1.3:2380) of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:53.513794 W | etcdserver: cannot get the version of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:54.017997 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:27:54.019057 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:27:57.518814 W | etcdserver: failed to reach the peerURL(http://127.0.1.3:2380) of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:57.518894 W | etcdserver: cannot get the version of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:27:59.019357 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:27:59.019872 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:28:01.524801 W | etcdserver: failed to reach the peerURL(http://127.0.1.3:2380) of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:28:01.524877 W | etcdserver: cannot get the version of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:28:04.020073 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:28:04.020426 W | rafthttp: health check for peer c159d7b6e334fc5f could not connect: dial tcp 127.0.1.3:2380: connect: connection refused
+2026-12-06 01:28:05.530699 W | etcdserver: failed to reach the peerURL(http://127.0.1.3:2380) of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:28:05.530795 W | etcdserver: cannot get the version of member c159d7b6e334fc5f (Get "http://127.0.1.3:2380/version": dial tcp 127.0.1.3:2380: connect: connection refused)
+2026-12-06 01:28:05.707173 I | rafthttp: peer c159d7b6e334fc5f became active
+2026-12-06 01:28:05.708214 I | rafthttp: established a TCP streaming connection with peer c159d7b6e334fc5f (stream MsgApp v2 writer)
+2026-12-06 01:28:05.708232 I | rafthttp: established a TCP streaming connection with peer c159d7b6e334fc5f (stream Message writer)
+2026-12-06 01:28:05.745947 I | rafthttp: established a TCP streaming connection with peer c159d7b6e334fc5f (stream MsgApp v2 reader)
+2026-12-06 01:28:05.745962 I | rafthttp: established a TCP streaming connection with peer c159d7b6e334fc5f (stream Message reader)
+2026-12-06 01:28:07.067522 W | rafthttp: lost the TCP streaming connection with peer c159d7b6e334fc5f (stream MsgApp v2 reader)
+2026-12-06 01:28:07.067559 E | rafthttp: failed to read c159d7b6e334fc5f on stream MsgApp v2 (unexpected EOF)
+2026-12-06 01:28:07.067563 I | rafthttp: peer c159d7b6e334fc5f became inactive (message send to peer failed)
+2026-12-06 01:28:07.067625 W | rafthttp: lost the TCP streaming connection with peer c159d7b6e334fc5f (stream Message reader)

@@ -133,8 +133,17 @@ func (sm *SM) rebuildTriggers() error {
 	return nil
 }
 
+func mustExec(db *sqlite.DB, sql string) {
+	if err := db.Exec(sql); err != nil {
+		panic(err)
+	}
+}
+
 func schemaVersion(db *sqlite.DB) int64 {
-	r, _ := db.Query("PRAGMA schema_version")
+	r, err := db.Query("PRAGMA schema_version")
+	if err != nil {
+		panic(err)
+	}
 	return r[0][0].(int64)
 }
 
@@ -145,33 +154,38 @@ func (sm *SM) Exec(sql string, seed int64, ts float64) ExecResult {
 	sm.now = time.Unix(sec, int64((ts-float64(sec))*1e9)).UTC().Format("2006-01-02 15:04:05.000")
 	sm.rowsum = 0
 	sv := schemaVersion(sm.db)
-	sm.db.Exec("SAVEPOINT s")
-	rows, err := sm.db.Query(sql)
+	mustExec(sm.db, "SAVEPOINT s")
+	rows, err := sm.db.UserQuery(sql)
 	var res ExecResult
 	if err != nil { // deterministic: every replica gets the same error
-		sm.db.Exec("ROLLBACK TO s")
+		mustExec(sm.db, "ROLLBACK TO s")
 		sm.rowsum = 0
 		res = ExecResult{OK: false, Err: err.Error()}
 	} else {
 		res = ExecResult{OK: true, Rows: rows}
 	}
-	sm.db.Exec("RELEASE s")
+	mustExec(sm.db, "RELEASE s")
 	if schemaVersion(sm.db) != sv {
-		sm.rebuildTriggers()
+		if err := sm.rebuildTriggers(); err != nil {
+			panic(err)
+		}
 	}
 	h := sha256.Sum256([]byte(fmt.Sprintf("%d|%#v|%s", sm.rowsum, res.Rows, res.Err)))
 	res.Digest = hex.EncodeToString(h[:8])
 	return res
 }
 
-func (sm *SM) Begin() error  { return sm.db.Exec("BEGIN IMMEDIATE") }
-func (sm *SM) Rollback()     { sm.db.Exec("ROLLBACK") }
+func (sm *SM) Begin() error { return sm.db.Exec("BEGIN IMMEDIATE") }
+func (sm *SM) Rollback()    { sm.db.Exec("ROLLBACK") }
 func (sm *SM) CommitAt(idx uint64) error {
 	if _, err := sm.db.Query("INSERT OR REPLACE INTO _raft VALUES('applied', ?)", int64(idx)); err != nil {
 		return err
 	}
+	if err := sm.db.Exec("COMMIT"); err != nil {
+		return err
+	}
 	sm.applied = idx
-	return sm.db.Exec("COMMIT")
+	return nil
 }
 
 var ddlRe = regexp.MustCompile(`(?i)^\s*(CREATE|ALTER)\b`)

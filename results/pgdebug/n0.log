@@ -1,0 +1,559 @@
+2026-12-06 01:26:47,105 DEBUG: New etcd client created for http://127.0.0.1:4001
+2026-12-06 01:26:47,105 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:47,105 DEBUG: Starting new HTTP connection (1): 127.0.1.3:2379
+2026-12-06 01:26:49,419 DEBUG: http://127.0.1.3:2379 "GET /version HTTP/1.1" 200 51
+2026-12-06 01:26:49,420 ERROR: Failed to get list of machines from http://127.0.1.3:2379/v3beta: ValueError("invalid literal for int() with base 10: 'not_decided'")
+2026-12-06 01:26:49,420 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:49,420 DEBUG: Starting new HTTP connection (1): 127.0.1.1:2379
+2026-12-06 01:26:49,421 DEBUG: http://127.0.1.1:2379 "GET /version HTTP/1.1" 200 51
+2026-12-06 01:26:49,421 ERROR: Failed to get list of machines from http://127.0.1.1:2379/v3beta: ValueError("invalid literal for int() with base 10: 'not_decided'")
+2026-12-06 01:26:49,422 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:49,422 DEBUG: Starting new HTTP connection (1): 127.0.1.2:2379
+2026-12-06 01:26:49,428 DEBUG: http://127.0.1.2:2379 "GET /version HTTP/1.1" 200 51
+2026-12-06 01:26:49,428 ERROR: Failed to get list of machines from http://127.0.1.2:2379/v3beta: ValueError("invalid literal for int() with base 10: 'not_decided'")
+2026-12-06 01:26:49,428 INFO: waiting on etcd
+2026-12-06 01:26:54,430 DEBUG: New etcd client created for http://127.0.0.1:4001
+2026-12-06 01:26:54,431 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:54,431 DEBUG: Starting new HTTP connection (1): 127.0.1.3:2379
+2026-12-06 01:26:54,437 DEBUG: http://127.0.1.3:2379 "GET /version HTTP/1.1" 200 45
+2026-12-06 01:26:54,437 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:54,484 DEBUG: http://127.0.1.3:2379 "POST /v3/cluster/member/list HTTP/1.1" 200 464
+2026-12-06 01:26:54,484 DEBUG: Retrieved list of machines: ['http://127.0.1.3:2379', 'http://127.0.1.1:2379', 'http://127.0.1.2:2379']
+2026-12-06 01:26:54,484 INFO: Selected new etcd server http://127.0.1.2:2379
+2026-12-06 01:26:54,485 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:54,485 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:54,485 DEBUG: Starting new HTTP connection (1): 127.0.1.2:2379
+2026-12-06 01:26:54,485 DEBUG: Starting new HTTP connection (2): 127.0.1.2:2379
+2026-12-06 01:26:54,492 DEBUG: http://127.0.1.2:2379 "POST /v3/kv/range HTTP/1.1" 200 1753
+2026-12-06 01:26:54,493 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:54,497 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/grant HTTP/1.1" 200 152
+2026-12-06 01:26:54,501 INFO: No PostgreSQL configuration items changed, nothing to reload.
+2026-12-06 01:26:54,507 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:54,539 DEBUG: http://127.0.1.2:2379 "POST /v3/watch HTTP/1.1" 200 None
+2026-12-06 01:26:54,539 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '12', 'raft_term': '2'}, 'created': True}}
+2026-12-06 01:26:54,545 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '12', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9zeW5j', 'create_revision': '12', 'mod_revision': '12', 'version': '1', 'value': 'eyJsZWFkZXIiOiJuMiIsInN5bmNfc3RhbmRieSI6bnVsbH0='}}]}}
+2026-12-06 01:26:54,557 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/grant HTTP/1.1" 200 152
+2026-12-06 01:26:54,558 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:54,602 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '13', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24x', 'create_revision': '13', 'mod_revision': '13', 'version': '1', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4yOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMjo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InN0b3BwZWQiLCJyb2xlIjoidW5pbml0aWFsaXplZCIsInZlcnNpb24iOiIzLjIuMiJ9', 'lease': '1816254983985146120'}}]}}
+2026-12-06 01:26:54,609 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '14', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24w', 'create_revision': '14', 'mod_revision': '14', 'version': '1', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4xOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMTo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InN0b3BwZWQiLCJyb2xlIjoidW5pbml0aWFsaXplZCIsInZlcnNpb24iOiIzLjIuMiJ9', 'lease': '1816254983985146122'}}]}}
+2026-12-06 01:26:54,609 DEBUG: http://127.0.1.2:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:26:54,609 INFO: Lock owner: n2; I am n0
+2026-12-06 01:26:54,610 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:54,651 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '15', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24x', 'create_revision': '13', 'mod_revision': '15', 'version': '2', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4yOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMjo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InN0b3BwZWQiLCJyb2xlIjoidW5pbml0aWFsaXplZCIsInZlcnNpb24iOiIzLjIuMiJ9', 'lease': '1816254983985146120'}}]}}
+2026-12-06 01:26:54,661 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '16', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24w', 'create_revision': '14', 'mod_revision': '16', 'version': '2', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4xOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMTo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InN0b3BwZWQiLCJyb2xlIjoidW5pbml0aWFsaXplZCIsInZlcnNpb24iOiIzLjIuMiJ9', 'lease': '1816254983985146122'}}]}}
+2026-12-06 01:26:54,661 DEBUG: http://127.0.1.2:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:26:54,661 INFO: trying to bootstrap from leader 'n2'
+2026-12-06 01:26:54,662 INFO: Lock owner: n2; I am n0
+2026-12-06 01:26:54,662 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:54,698 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '17', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24x', 'create_revision': '13', 'mod_revision': '17', 'version': '3', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4yOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMjo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6ImNyZWF0aW5nIHJlcGxpY2EiLCJyb2xlIjoidW5pbml0aWFsaXplZCIsInZlcnNpb24iOiIzLjIuMiJ9', 'lease': '1816254983985146120'}}]}}
+2026-12-06 01:26:54,711 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '18', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24w', 'create_revision': '14', 'mod_revision': '18', 'version': '3', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4xOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMTo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6ImNyZWF0aW5nIHJlcGxpY2EiLCJyb2xlIjoidW5pbml0aWFsaXplZCIsInZlcnNpb24iOiIzLjIuMiJ9', 'lease': '1816254983985146122'}}]}}
+2026-12-06 01:26:54,711 DEBUG: http://127.0.1.2:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:26:54,712 INFO: bootstrap from leader 'n2' in progress
+2026-12-06 01:26:54,714 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.326 ms
+2026-12-06 01:26:54,931 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.192 ms
+2026-12-06 01:26:55,147 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.166 ms
+2026-12-06 01:26:55,291 INFO: replica has been created using basebackup
+2026-12-06 01:26:55,291 INFO: bootstrapped from leader 'n2'
+2026-12-06 01:26:55,296 DEBUG: Starting postgres: /usr/lib/postgresql/16/bin/postgres -D /tmp/dqbench/postgres-3/n0/pgdata --config-file=/tmp/dqbench/postgres-3/n0/pgdata/postgresql.conf --listen_addresses=127.0.1.1 --port=5432 --cluster_name=dqbench --wal_level=replica --hot_standby=on --max_connections=300 --max_wal_senders=20 --max_prepared_transactions=0 --max_locks_per_transaction=64 --track_commit_timestamp=off --max_replication_slots=20 --max_worker_processes=8 --wal_log_hints=on
+2026-12-06 01:26:55,363 INFO: establishing a new patroni heartbeat connection to postgres
+2026-12-06 01:26:55,364 DEBUG: Retry got exception: connection problems
+2026-12-06 01:26:55.439 UTC [585] LOG:  starting PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+2026-12-06 01:26:55.439 UTC [585] LOG:  listening on IPv4 address "127.0.1.1", port 5432
+2026-12-06 01:26:55.441 UTC [585] LOG:  listening on Unix socket "/tmp/dqbench/postgres-3/n0/.s.PGSQL.5432"
+2026-12-06 01:26:55.442 UTC [589] LOG:  database system was interrupted; last known up at 2026-12-06 01:26:54 UTC
+2026-12-06 01:26:55,443 INFO: postmaster pid=585
+2026-12-06 01:26:55.445 UTC [591] FATAL:  the database system is starting up
+127.0.1.1:5432 - rejecting connections
+2026-12-06 01:26:55.448 UTC [593] FATAL:  the database system is starting up
+127.0.1.1:5432 - rejecting connections
+2026-12-06 01:26:55.477 UTC [589] LOG:  entering standby mode
+2026-12-06 01:26:55.477 UTC [589] LOG:  starting backup recovery with redo LSN 0/20000D8, checkpoint LSN 0/2000110, on timeline ID 1
+2026-12-06 01:26:55.478 UTC [589] LOG:  redo starts at 0/20000D8
+2026-12-06 01:26:55.479 UTC [589] LOG:  completed backup recovery with redo LSN 0/20000D8 and end LSN 0/20001B0
+2026-12-06 01:26:55.479 UTC [589] LOG:  consistent recovery state reached at 0/20001B0
+2026-12-06 01:26:55.479 UTC [585] LOG:  database system is ready to accept read-only connections
+2026-12-06 01:26:55.491 UTC [603] FATAL:  could not start WAL streaming: ERROR:  replication slot "n0" does not exist
+2026-12-06 01:26:55.504 UTC [605] FATAL:  could not start WAL streaming: ERROR:  replication slot "n0" does not exist
+2026-12-06 01:26:55.504 UTC [589] LOG:  waiting for WAL to become available at 0/3000018
+127.0.1.1:5432 - accepting connections
+2026-12-06 01:26:56,465 INFO: Lock owner: n2; I am n0
+2026-12-06 01:26:56,465 DEBUG: does not have lock
+2026-12-06 01:26:56,465 INFO: establishing a new patroni heartbeat connection to postgres
+2026-12-06 01:26:56,477 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:56,529 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '19', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24w', 'create_revision': '14', 'mod_revision': '19', 'version': '4', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4xOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMTo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjUwMzMxNjQ4LCJ0aW1lbGluZSI6MX0=', 'lease': '1816254983985146122'}}]}}
+2026-12-06 01:26:56,529 DEBUG: http://127.0.1.2:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:26:56,529 INFO: no action. I am (n0), a secondary, and following a leader (n2)
+2026-12-06 01:26:56,539 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '20', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24x', 'create_revision': '13', 'mod_revision': '20', 'version': '4', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4yOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMjo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjY3MTA4ODY0LCJ0aW1lbGluZSI6MX0=', 'lease': '1816254983985146120'}}]}}
+2026-12-06 01:26:56,557 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '21', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9zdGF0dXM=', 'create_revision': '11', 'mod_revision': '21', 'version': '2', 'value': 'eyJvcHRpbWUiOjY3MTA4ODY0fQ=='}}]}}
+2026-12-06 01:26:56,557 DEBUG: L3NlcnZpY2UvZHFiZW5jaC9zdGF0dXM= changed from eyJvcHRpbWUiOjIxOTUzNTI4fQ== to eyJvcHRpbWUiOjY3MTA4ODY0fQ==
+2026-12-06 01:26:56,558 INFO: Lock owner: n2; I am n0
+2026-12-06 01:26:56,558 DEBUG: does not have lock
+2026-12-06 01:26:56,560 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:56,609 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:26:56,609 INFO: no action. I am (n0), a secondary, and following a leader (n2)
+2026-12-06 01:26:56,612 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '22', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24y', 'create_revision': '2', 'mod_revision': '22', 'version': '6', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4zOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMzo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoibWFzdGVyIiwidmVyc2lvbiI6IjMuMi4yIiwieGxvZ19sb2NhdGlvbiI6NjcxMDg4NjQsInRpbWVsaW5lIjoxfQ==', 'lease': '8962060217738569990'}}]}}
+2026-12-06 01:26:56,804 INFO: establishing a new patroni restapi connection to postgres
+2026-12-06 01:26:56,811 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1447.846 ms
+2026-12-06 01:26:57,034 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.398 ms
+2026-12-06 01:26:57,255 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.491 ms
+2026-12-06 01:26:57,477 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.727 ms
+2026-12-06 01:26:57,699 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.727 ms
+2026-12-06 01:26:57,921 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.838 ms
+2026-12-06 01:26:58,143 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.523 ms
+2026-12-06 01:26:58,367 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.753 ms
+2026-12-06 01:26:58,589 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.365 ms
+2026-12-06 01:26:58,811 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.599 ms
+2026-12-06 01:26:59,033 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.723 ms
+2026-12-06 01:26:59,060 INFO: Lock owner: n2; I am n0
+2026-12-06 01:26:59,060 DEBUG: does not have lock
+2026-12-06 01:26:59,063 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:26:59,112 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:26:59,112 INFO: no action. I am (n0), a secondary, and following a leader (n2)
+2026-12-06 01:26:59,256 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.683 ms
+2026-12-06 01:26:59,477 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.241 ms
+2026-12-06 01:26:59,700 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.273 ms
+2026-12-06 01:26:59,923 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.558 ms
+2026-12-06 01:27:00,145 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.536 ms
+2026-12-06 01:27:00,365 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.462 ms
+2026-12-06 01:27:00.515 UTC [809] LOG:  started streaming WAL from primary at 0/3000000 on timeline 1
+2026-12-06 01:27:00,586 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.596 ms
+2026-12-06 01:27:00,804 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.488 ms
+2026-12-06 01:27:01,024 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.486 ms
+2026-12-06 01:27:01,059 INFO: Lock owner: n2; I am n0
+2026-12-06 01:27:01,060 DEBUG: does not have lock
+2026-12-06 01:27:01,063 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:01,108 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '23', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24x', 'create_revision': '13', 'mod_revision': '23', 'version': '5', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4yOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMjo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjY3MTA4ODY0LCJyZXBsaWNhdGlvbl9zdGF0ZSI6InN0cmVhbWluZyIsInRpbWVsaW5lIjoxfQ==', 'lease': '1816254983985146120'}}]}}
+2026-12-06 01:27:01,114 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '24', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24w', 'create_revision': '14', 'mod_revision': '24', 'version': '5', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4xOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMTo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjY3MTA4ODY0LCJyZXBsaWNhdGlvbl9zdGF0ZSI6InN0cmVhbWluZyIsInRpbWVsaW5lIjoxfQ==', 'lease': '1816254983985146122'}}]}}
+2026-12-06 01:27:01,114 DEBUG: http://127.0.1.2:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:27:01,114 INFO: no action. I am (n0), a secondary, and following a leader (n2)
+2026-12-06 01:27:01,245 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.181 ms
+2026-12-06 01:27:01,466 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.870 ms
+2026-12-06 01:27:01,688 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.643 ms
+2026-12-06 01:27:01,910 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.979 ms
+2026-12-06 01:27:02,132 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.659 ms
+2026-12-06 01:27:02,353 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.163 ms
+2026-12-06 01:27:02,576 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.456 ms
+2026-12-06 01:27:02,796 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.981 ms
+2026-12-06 01:27:03,015 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.024 ms
+2026-12-06 01:27:03,058 INFO: Lock owner: n2; I am n0
+2026-12-06 01:27:03,058 DEBUG: does not have lock
+2026-12-06 01:27:03,060 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:03,108 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:27:03,108 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:03,153 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '25', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24x', 'create_revision': '13', 'mod_revision': '25', 'version': '6', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4yOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMjo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjY3NTY5MTIwLCJyZXBsaWNhdGlvbl9zdGF0ZSI6InN0cmVhbWluZyIsInRpbWVsaW5lIjoxfQ==', 'lease': '1816254983985146120'}}]}}
+2026-12-06 01:27:03,158 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '26', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24w', 'create_revision': '14', 'mod_revision': '26', 'version': '6', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4xOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMTo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjY3NTY5MTIwLCJyZXBsaWNhdGlvbl9zdGF0ZSI6InN0cmVhbWluZyIsInRpbWVsaW5lIjoxfQ==', 'lease': '1816254983985146122'}}]}}
+2026-12-06 01:27:03,158 DEBUG: http://127.0.1.2:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:27:03,159 INFO: no action. I am (n0), a secondary, and following a leader (n2)
+2026-12-06 01:27:03,232 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.893 ms
+2026-12-06 01:27:03,450 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 0.996 ms
+2026-12-06 01:27:03,668 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.067 ms
+2026-12-06 01:27:03,885 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.184 ms
+2026-12-06 01:27:04,105 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.119 ms
+2026-12-06 01:27:04,323 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.767 ms
+2026-12-06 01:27:04,541 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.850 ms
+2026-12-06 01:27:04,760 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.984 ms
+2026-12-06 01:27:04,978 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.244 ms
+2026-12-06 01:27:05,059 INFO: Lock owner: n2; I am n0
+2026-12-06 01:27:05,059 DEBUG: does not have lock
+2026-12-06 01:27:05,062 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:05,112 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '27', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24x', 'create_revision': '13', 'mod_revision': '27', 'version': '7', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4yOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMjo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjY3NjYwNTIwLCJyZXBsaWNhdGlvbl9zdGF0ZSI6InN0cmVhbWluZyIsInRpbWVsaW5lIjoxfQ==', 'lease': '1816254983985146120'}}]}}
+2026-12-06 01:27:05,115 DEBUG: http://127.0.1.2:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:27:05,115 INFO: no action. I am (n0), a secondary, and following a leader (n2)
+2026-12-06 01:27:05,116 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '28', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24w', 'create_revision': '14', 'mod_revision': '28', 'version': '7', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4xOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMTo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjY3NjYwNTIwLCJyZXBsaWNhdGlvbl9zdGF0ZSI6InN0cmVhbWluZyIsInRpbWVsaW5lIjoxfQ==', 'lease': '1816254983985146122'}}]}}
+2026-12-06 01:27:05,196 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.098 ms
+2026-12-06 01:27:05,415 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.287 ms
+2026-12-06 01:27:05,633 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.755 ms
+2026-12-06 01:27:05,851 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.194 ms
+2026-12-06 01:27:06,069 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.017 ms
+2026-12-06 01:27:06,287 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.678 ms
+2026-12-06 01:27:06,504 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.208 ms
+2026-12-06 01:27:06,724 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.140 ms
+2026-12-06 01:27:06,945 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.155 ms
+2026-12-06 01:27:07,059 INFO: Lock owner: n2; I am n0
+2026-12-06 01:27:07,059 DEBUG: does not have lock
+2026-12-06 01:27:07,062 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:07,111 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:27:07,112 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:07,159 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '29', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24x', 'create_revision': '13', 'mod_revision': '29', 'version': '8', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4yOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMjo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjY3NjYwNTc2LCJyZXBsaWNhdGlvbl9zdGF0ZSI6InN0cmVhbWluZyIsInRpbWVsaW5lIjoxfQ==', 'lease': '1816254983985146120'}}]}}
+2026-12-06 01:27:07,161 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.608 ms
+2026-12-06 01:27:07,163 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '30', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24w', 'create_revision': '14', 'mod_revision': '30', 'version': '8', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4xOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMTo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjY3NjYwNTc2LCJyZXBsaWNhdGlvbl9zdGF0ZSI6InN0cmVhbWluZyIsInRpbWVsaW5lIjoxfQ==', 'lease': '1816254983985146122'}}]}}
+2026-12-06 01:27:07,164 DEBUG: http://127.0.1.2:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:27:07,164 INFO: no action. I am (n0), a secondary, and following a leader (n2)
+2026-12-06 01:27:07,379 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.378 ms
+2026-12-06 01:27:07,597 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.139 ms
+2026-12-06 01:27:07,816 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.057 ms
+2026-12-06 01:27:08,034 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.197 ms
+2026-12-06 01:27:08,254 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.161 ms
+2026-12-06 01:27:08,472 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.640 ms
+2026-12-06 01:27:08,691 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.153 ms
+2026-12-06 01:27:08,909 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.284 ms
+2026-12-06 01:27:09,061 INFO: Lock owner: n2; I am n0
+2026-12-06 01:27:09,061 DEBUG: does not have lock
+2026-12-06 01:27:09,064 INFO: no action. I am (n0), a secondary, and following a leader (n2)
+2026-12-06 01:27:09,129 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.768 ms
+2026-12-06 01:27:09,347 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.265 ms
+2026-12-06 01:27:09,565 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.302 ms
+2026-12-06 01:27:09,784 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.001 ms
+2026-12-06 01:27:10,004 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 3.372 ms
+2026-12-06 01:27:10,223 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.022 ms
+2026-12-06 01:27:10,441 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.623 ms
+2026-12-06 01:27:10,659 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.246 ms
+2026-12-06 01:27:10,878 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.827 ms
+2026-12-06 01:27:11,060 INFO: Lock owner: n2; I am n0
+2026-12-06 01:27:11,060 DEBUG: does not have lock
+2026-12-06 01:27:11,063 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:11,099 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.745 ms
+2026-12-06 01:27:11,112 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:27:11,112 INFO: no action. I am (n0), a secondary, and following a leader (n2)
+2026-12-06 01:27:11,317 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.175 ms
+2026-12-06 01:27:11,535 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.009 ms
+2026-12-06 01:27:11,754 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.257 ms
+2026-12-06 01:27:11,973 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.692 ms
+2026-12-06 01:27:12,192 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.334 ms
+2026-12-06 01:27:12,410 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.955 ms
+2026-12-06 01:27:12,628 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.994 ms
+2026-12-06 01:27:12,846 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.659 ms
+2026-12-06 01:27:13,059 INFO: Lock owner: n2; I am n0
+2026-12-06 01:27:13,059 DEBUG: does not have lock
+2026-12-06 01:27:13,063 INFO: no action. I am (n0), a secondary, and following a leader (n2)
+2026-12-06 01:27:13,063 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.422 ms
+2026-12-06 01:27:13,283 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.947 ms
+2026-12-06 01:27:13,501 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.278 ms
+2026-12-06 01:27:13,719 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.604 ms
+2026-12-06 01:27:13,937 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.683 ms
+2026-12-06 01:27:14,156 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.159 ms
+2026-12-06 01:27:14,374 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.406 ms
+2026-12-06 01:27:14,593 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.181 ms
+2026-12-06 01:27:14,811 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.303 ms
+2026-12-06 01:27:15,028 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.606 ms
+2026-12-06 01:27:15,058 INFO: Lock owner: n2; I am n0
+2026-12-06 01:27:15,059 DEBUG: does not have lock
+2026-12-06 01:27:15,062 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:15,111 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:27:15,112 INFO: no action. I am (n0), a secondary, and following a leader (n2)
+2026-12-06 01:27:15,248 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.354 ms
+2026-12-06 01:27:15,466 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.018 ms
+2026-12-06 01:27:15,683 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.123 ms
+2026-12-06 01:27:15,902 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.107 ms
+2026-12-06 01:27:16,120 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.357 ms
+2026-12-06 01:27:16,337 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.396 ms
+2026-12-06 01:27:16,555 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.116 ms
+2026-12-06 01:27:16,774 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.391 ms
+2026-12-06 01:27:16,993 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.138 ms
+2026-12-06 01:27:17,060 INFO: Lock owner: n2; I am n0
+2026-12-06 01:27:17,060 DEBUG: does not have lock
+2026-12-06 01:27:17,063 INFO: no action. I am (n0), a secondary, and following a leader (n2)
+2026-12-06 01:27:17,211 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.238 ms
+2026-12-06 01:27:17,429 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.676 ms
+2026-12-06 01:27:17,646 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.057 ms
+2026-12-06 01:27:17,864 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.045 ms
+2026-12-06 01:27:18,083 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.799 ms
+2026-12-06 01:27:18,301 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.077 ms
+2026-12-06 01:27:18,519 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.827 ms
+2026-12-06 01:27:18,738 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.166 ms
+2026-12-06 01:27:18,956 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.021 ms
+2026-12-06 01:27:19,060 INFO: Lock owner: n2; I am n0
+2026-12-06 01:27:19,060 DEBUG: does not have lock
+2026-12-06 01:27:19,063 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:19,113 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:27:19,114 INFO: no action. I am (n0), a secondary, and following a leader (n2)
+2026-12-06 01:27:19,173 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.367 ms
+2026-12-06 01:27:19,394 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.389 ms
+2026-12-06 01:27:19,612 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.892 ms
+2026-12-06 01:27:19,831 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.151 ms
+2026-12-06 01:27:20,050 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.246 ms
+2026-12-06 01:27:20,268 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.896 ms
+2026-12-06 01:27:20,487 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.159 ms
+2026-12-06 01:27:20,705 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.717 ms
+2026-12-06 01:27:20,923 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.536 ms
+2026-12-06 01:27:21,059 INFO: Lock owner: n2; I am n0
+2026-12-06 01:27:21,059 DEBUG: does not have lock
+2026-12-06 01:27:21,062 INFO: no action. I am (n0), a secondary, and following a leader (n2)
+2026-12-06 01:27:21,141 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.059 ms
+2026-12-06 01:27:21,360 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.273 ms
+2026-12-06 01:27:21,580 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.011 ms
+2026-12-06 01:27:21,799 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.228 ms
+2026-12-06 01:27:22,017 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.262 ms
+2026-12-06 01:27:22,235 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.930 ms
+2026-12-06 01:27:22,452 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 2.135 ms
+2026-12-06 01:27:22,562 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '31', 'raft_term': '2'}, 'events': [{'type': 'DELETE', 'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9sZWFkZXI=', 'mod_revision': '31'}}, {'type': 'DELETE', 'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24y', 'mod_revision': '31'}}]}}
+2026-12-06 01:27:22,562 DEBUG: L3NlcnZpY2UvZHFiZW5jaC9sZWFkZXI= changed from bjI= to None
+server signaled
+2026-12-06 01:27:22.568 UTC [585] LOG:  received SIGHUP, reloading configuration files
+2026-12-06 01:27:22.568 UTC [585] LOG:  parameter "primary_conninfo" removed from configuration file, reset to default
+2026-12-06 01:27:22.568 UTC [585] LOG:  parameter "primary_slot_name" removed from configuration file, reset to default
+2026-12-06 01:27:22.569 UTC [589] LOG:  WAL receiver process shutdown requested
+2026-12-06 01:27:22.570 UTC [809] FATAL:  terminating walreceiver process due to administrator command
+2026-12-06 01:27:22.570 UTC [589] LOG:  invalid record length at 0/4086B20: expected at least 24, got 0
+2026-12-06 01:27:22.570 UTC [589] LOG:  waiting for WAL to become available at 0/4002000
+2026-12-06 01:27:22.570 UTC [589] LOG:  waiting for WAL to become available at 0/4002000
+2026-12-06 01:27:22,579 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:22,628 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:27:22,628 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:22,675 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.150 ms
+2026-12-06 01:27:22,901 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.964 ms
+2026-12-06 01:27:23,125 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 4.894 ms
+2026-12-06 01:27:23,350 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.028 ms
+2026-12-06 01:27:23,576 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.157 ms
+2026-12-06 01:27:23,804 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.774 ms
+2026-12-06 01:27:24,028 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.007 ms
+2026-12-06 01:27:24,252 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.935 ms
+2026-12-06 01:27:24,478 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.922 ms
+2026-12-06 01:27:24,571 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:24,619 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '32', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24x', 'create_revision': '13', 'mod_revision': '32', 'version': '9', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4yOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMjo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjY3NjYwNTc2LCJ0aW1lbGluZSI6MX0=', 'lease': '1816254983985146120'}}]}}
+2026-12-06 01:27:24,622 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '33', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24w', 'create_revision': '14', 'mod_revision': '33', 'version': '9', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4xOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMTo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoicmVwbGljYSIsInZlcnNpb24iOiIzLjIuMiIsInhsb2dfbG9jYXRpb24iOjY3NjYwNTc2LCJ0aW1lbGluZSI6MX0=', 'lease': '1816254983985146122'}}]}}
+2026-12-06 01:27:24,623 DEBUG: http://127.0.1.2:2379 "POST /v3/kv/put HTTP/1.1" 200 114
+2026-12-06 01:27:24,623 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:24,703 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.695 ms
+2026-12-06 01:27:24,927 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.750 ms
+2026-12-06 01:27:25,152 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.123 ms
+2026-12-06 01:27:25,378 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.874 ms
+2026-12-06 01:27:25,607 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 8.229 ms
+2026-12-06 01:27:25,832 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.357 ms
+2026-12-06 01:27:26,058 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.128 ms
+2026-12-06 01:27:26,282 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.357 ms
+2026-12-06 01:27:26,509 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.761 ms
+2026-12-06 01:27:26,571 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:26,621 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:27:26,621 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:26,734 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.256 ms
+2026-12-06 01:27:26,958 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.224 ms
+2026-12-06 01:27:27,182 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.988 ms
+2026-12-06 01:27:27,408 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.335 ms
+2026-12-06 01:27:27.573 UTC [589] LOG:  waiting for WAL to become available at 0/4002000
+2026-12-06 01:27:27,633 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.943 ms
+2026-12-06 01:27:27,857 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.672 ms
+2026-12-06 01:27:28,082 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.171 ms
+2026-12-06 01:27:28,308 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.155 ms
+2026-12-06 01:27:28,535 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.856 ms
+2026-12-06 01:27:28,570 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:28,763 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.724 ms
+2026-12-06 01:27:28,988 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.853 ms
+2026-12-06 01:27:29,213 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.640 ms
+2026-12-06 01:27:29,437 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.619 ms
+2026-12-06 01:27:29,663 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.702 ms
+2026-12-06 01:27:29,886 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.259 ms
+2026-12-06 01:27:30,112 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.956 ms
+2026-12-06 01:27:30,336 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.916 ms
+2026-12-06 01:27:30,560 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.010 ms
+2026-12-06 01:27:30,569 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:30,618 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:27:30,618 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:30,786 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.678 ms
+2026-12-06 01:27:31,010 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.726 ms
+2026-12-06 01:27:31,236 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.286 ms
+2026-12-06 01:27:31,461 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.899 ms
+2026-12-06 01:27:31,686 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.255 ms
+2026-12-06 01:27:31,911 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.173 ms
+2026-12-06 01:27:32,139 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.598 ms
+2026-12-06 01:27:32,365 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.990 ms
+2026-12-06 01:27:32,569 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:32.576 UTC [589] LOG:  waiting for WAL to become available at 0/4002000
+2026-12-06 01:27:32,588 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 4.229 ms
+2026-12-06 01:27:32,811 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.644 ms
+2026-12-06 01:27:33,035 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.780 ms
+2026-12-06 01:27:33,260 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.150 ms
+2026-12-06 01:27:33,484 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.791 ms
+2026-12-06 01:27:33,708 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.067 ms
+2026-12-06 01:27:33,934 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.990 ms
+2026-12-06 01:27:34,160 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.579 ms
+2026-12-06 01:27:34,386 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.088 ms
+2026-12-06 01:27:34,574 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:34,612 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.130 ms
+2026-12-06 01:27:34,624 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:27:34,624 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:34,836 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.789 ms
+2026-12-06 01:27:35,061 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.001 ms
+2026-12-06 01:27:35,287 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.747 ms
+2026-12-06 01:27:35,511 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.309 ms
+2026-12-06 01:27:35,737 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.120 ms
+2026-12-06 01:27:35,963 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.649 ms
+2026-12-06 01:27:36,188 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.763 ms
+2026-12-06 01:27:36,414 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.198 ms
+2026-12-06 01:27:36,570 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:36,639 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.821 ms
+2026-12-06 01:27:36,864 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.001 ms
+2026-12-06 01:27:37,089 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.650 ms
+2026-12-06 01:27:37,313 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.815 ms
+2026-12-06 01:27:37,538 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.478 ms
+2026-12-06 01:27:37.579 UTC [589] LOG:  waiting for WAL to become available at 0/4002000
+2026-12-06 01:27:37,762 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.466 ms
+2026-12-06 01:27:37,987 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.377 ms
+2026-12-06 01:27:38,208 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 3.642 ms
+2026-12-06 01:27:38,433 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.728 ms
+2026-12-06 01:27:38,572 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:38,622 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:27:38,623 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:38,659 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.345 ms
+2026-12-06 01:27:38,885 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.171 ms
+2026-12-06 01:27:39,108 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.292 ms
+2026-12-06 01:27:39,333 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.643 ms
+2026-12-06 01:27:39,559 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.342 ms
+2026-12-06 01:27:39,783 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.024 ms
+2026-12-06 01:27:40,010 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.736 ms
+2026-12-06 01:27:40,235 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.499 ms
+2026-12-06 01:27:40,460 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.861 ms
+2026-12-06 01:27:40,571 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:40,684 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.222 ms
+2026-12-06 01:27:40,907 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.039 ms
+2026-12-06 01:27:41,131 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.385 ms
+2026-12-06 01:27:41,356 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 4.827 ms
+2026-12-06 01:27:41,582 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.713 ms
+2026-12-06 01:27:41,807 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.863 ms
+2026-12-06 01:27:42,033 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.666 ms
+2026-12-06 01:27:42,258 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.383 ms
+2026-12-06 01:27:42,485 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.578 ms
+2026-12-06 01:27:42,574 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:42.581 UTC [589] LOG:  waiting for WAL to become available at 0/4002000
+2026-12-06 01:27:42,624 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:27:42,624 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:42,710 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.316 ms
+2026-12-06 01:27:42,934 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.682 ms
+2026-12-06 01:27:43,160 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.465 ms
+2026-12-06 01:27:43,387 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.067 ms
+2026-12-06 01:27:43,612 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.965 ms
+2026-12-06 01:27:43,837 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.213 ms
+2026-12-06 01:27:44,063 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.757 ms
+2026-12-06 01:27:44,290 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.547 ms
+2026-12-06 01:27:44,514 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.100 ms
+2026-12-06 01:27:44,571 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:44,739 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.263 ms
+2026-12-06 01:27:44,963 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.117 ms
+2026-12-06 01:27:45,189 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.344 ms
+2026-12-06 01:27:45,414 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.327 ms
+2026-12-06 01:27:45,638 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.874 ms
+2026-12-06 01:27:45,862 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.354 ms
+2026-12-06 01:27:46,087 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.799 ms
+2026-12-06 01:27:46,312 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.277 ms
+2026-12-06 01:27:46,537 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.613 ms
+2026-12-06 01:27:46,570 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:46,619 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:27:46,620 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:46,762 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.973 ms
+2026-12-06 01:27:46,986 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.960 ms
+2026-12-06 01:27:47,211 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.008 ms
+2026-12-06 01:27:47,436 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.187 ms
+2026-12-06 01:27:47.584 UTC [589] LOG:  waiting for WAL to become available at 0/4002000
+2026-12-06 01:27:47,660 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.365 ms
+2026-12-06 01:27:47,885 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.719 ms
+2026-12-06 01:27:48,111 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.375 ms
+2026-12-06 01:27:48,336 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.045 ms
+2026-12-06 01:27:48,561 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.129 ms
+2026-12-06 01:27:48,569 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:48,785 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.298 ms
+2026-12-06 01:27:49,010 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.064 ms
+2026-12-06 01:27:49,236 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.964 ms
+2026-12-06 01:27:49,462 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.047 ms
+2026-12-06 01:27:49,686 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.966 ms
+2026-12-06 01:27:49,911 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.003 ms
+2026-12-06 01:27:50,135 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.223 ms
+2026-12-06 01:27:50,360 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.457 ms
+2026-12-06 01:27:50,571 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:50,582 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 4.706 ms
+2026-12-06 01:27:50,620 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:27:50,620 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:50,807 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.653 ms
+2026-12-06 01:27:51,033 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.707 ms
+2026-12-06 01:27:51,259 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.843 ms
+2026-12-06 01:27:51,485 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.765 ms
+2026-12-06 01:27:51,708 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 3.459 ms
+2026-12-06 01:27:51,932 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.106 ms
+2026-12-06 01:27:52,158 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.169 ms
+2026-12-06 01:27:52,384 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.490 ms
+2026-12-06 01:27:52,573 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:52.589 UTC [589] LOG:  waiting for WAL to become available at 0/4002000
+2026-12-06 01:27:52,610 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.628 ms
+2026-12-06 01:27:52,836 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.359 ms
+2026-12-06 01:27:53,061 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.837 ms
+2026-12-06 01:27:53,286 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.406 ms
+2026-12-06 01:27:53,510 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 4.993 ms
+2026-12-06 01:27:53,735 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.891 ms
+2026-12-06 01:27:53,961 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.416 ms
+2026-12-06 01:27:54,187 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.557 ms
+2026-12-06 01:27:54,412 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.352 ms
+2026-12-06 01:27:54,573 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:54,623 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:27:54,623 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:54,636 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.443 ms
+2026-12-06 01:27:54,861 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.117 ms
+2026-12-06 01:27:55,086 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.181 ms
+2026-12-06 01:27:55,311 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.403 ms
+2026-12-06 01:27:55,535 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.192 ms
+2026-12-06 01:27:55,761 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.124 ms
+2026-12-06 01:27:55,987 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.766 ms
+2026-12-06 01:27:56,211 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.584 ms
+2026-12-06 01:27:56,438 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.979 ms
+2026-12-06 01:27:56,571 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:56,663 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.255 ms
+2026-12-06 01:27:56,888 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.781 ms
+2026-12-06 01:27:57,113 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.065 ms
+2026-12-06 01:27:57,341 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.658 ms
+2026-12-06 01:27:57,566 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.002 ms
+2026-12-06 01:27:57.589 UTC [589] LOG:  waiting for WAL to become available at 0/4002000
+2026-12-06 01:27:57,795 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.975 ms
+2026-12-06 01:27:58,019 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.520 ms
+2026-12-06 01:27:58,246 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.524 ms
+2026-12-06 01:27:58,472 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.832 ms
+2026-12-06 01:27:58,574 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:27:58,624 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:27:58,625 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:27:58,697 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.135 ms
+2026-12-06 01:27:58,923 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.870 ms
+2026-12-06 01:27:59,147 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.478 ms
+2026-12-06 01:27:59,372 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.376 ms
+2026-12-06 01:27:59,599 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.456 ms
+2026-12-06 01:27:59,824 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.151 ms
+2026-12-06 01:28:00,052 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.353 ms
+2026-12-06 01:28:00,277 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.252 ms
+2026-12-06 01:28:00,503 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.227 ms
+2026-12-06 01:28:00,572 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:28:00,730 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.727 ms
+2026-12-06 01:28:00,956 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.245 ms
+2026-12-06 01:28:01,181 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.018 ms
+2026-12-06 01:28:01,406 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.762 ms
+2026-12-06 01:28:01,634 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 7.528 ms
+2026-12-06 01:28:01,862 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.047 ms
+2026-12-06 01:28:02,091 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 7.543 ms
+2026-12-06 01:28:02,318 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.520 ms
+2026-12-06 01:28:02,542 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.058 ms
+2026-12-06 01:28:02,568 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:28:02.593 UTC [589] LOG:  waiting for WAL to become available at 0/4002000
+2026-12-06 01:28:02,618 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:28:02,618 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:28:02,770 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.849 ms
+2026-12-06 01:28:02,996 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.297 ms
+2026-12-06 01:28:03,221 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.076 ms
+2026-12-06 01:28:03,446 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.104 ms
+2026-12-06 01:28:03,671 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.845 ms
+2026-12-06 01:28:03,896 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.277 ms
+2026-12-06 01:28:04,121 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.969 ms
+2026-12-06 01:28:04,345 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.640 ms
+2026-12-06 01:28:04,571 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.944 ms
+2026-12-06 01:28:04,572 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:28:04,797 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.504 ms
+2026-12-06 01:28:05,021 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.095 ms
+2026-12-06 01:28:05,246 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.308 ms
+2026-12-06 01:28:05,471 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.821 ms
+2026-12-06 01:28:05,696 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.821 ms
+2026-12-06 01:28:05,914 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.798 ms
+2026-12-06 01:28:06,135 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 6.200 ms
+2026-12-06 01:28:06,360 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.548 ms
+2026-12-06 01:28:06,572 DEBUG: Converted retries value: 0 -> Retry(total=0, connect=None, read=None, redirect=0, status=None)
+2026-12-06 01:28:06,583 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 4.483 ms
+2026-12-06 01:28:06,621 DEBUG: http://127.0.1.2:2379 "POST /v3/lease/keepalive HTTP/1.1" 200 None
+2026-12-06 01:28:06,621 INFO: following a different leader because i am not the healthiest node
+2026-12-06 01:28:06,808 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 5.671 ms
+2026-12-06 01:28:06,968 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '34', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9tZW1iZXJzL24y', 'create_revision': '34', 'mod_revision': '34', 'version': '1', 'value': 'eyJjb25uX3VybCI6InBvc3RncmVzOi8vMTI3LjAuMS4zOjU0MzIvcG9zdGdyZXMiLCJhcGlfdXJsIjoiaHR0cDovLzEyNy4wLjEuMzo4MDA4L3BhdHJvbmkiLCJzdGF0ZSI6InJ1bm5pbmciLCJyb2xlIjoibWFzdGVyIiwidmVyc2lvbiI6IjMuMi4yIiwieGxvZ19sb2NhdGlvbiI6NjgwMDYzMjAsInRpbWVsaW5lIjoxfQ==', 'lease': '1816254983985146142'}}]}}
+2026-12-06 01:28:07,025 DEBUG: Received message: {'result': {'header': {'cluster_id': '17496068417293240249', 'member_id': '1514788396788848948', 'revision': '35', 'raft_term': '2'}, 'events': [{'kv': {'key': 'L3NlcnZpY2UvZHFiZW5jaC9sZWFkZXI=', 'create_revision': '35', 'mod_revision': '35', 'version': '1', 'value': 'bjI=', 'lease': '1816254983985146142'}}]}}
+2026-12-06 01:28:07,026 DEBUG: L3NlcnZpY2UvZHFiZW5jaC9sZWFkZXI= changed from None to bjI=
+2026-12-06 01:28:07,027 INFO: Lock owner: n2; I am n0
+2026-12-06 01:28:07,027 DEBUG: does not have lock
+2026-12-06 01:28:07,029 DEBUG: API thread: 127.0.2.4 - - "GET /patroni HTTP/1.1" 200 - latency: 1.474 ms
+2026-12-06 01:28:07,031 INFO: Local timeline=1 lsn=0/4086B20
+2026-12-06 01:28:07,055 INFO: primary_timeline=1
+server signaled
+2026-12-06 01:28:07.059 UTC [585] LOG:  received SIGHUP, reloading configuration files
+2026-12-06 01:28:07.060 UTC [585] LOG:  parameter "primary_conninfo" changed to "user=postgres host=127.0.1.3 port=5432 sslmode=prefer application_name=n0 gssencmode=prefer channel_binding=prefer"
+2026-12-06 01:28:07.060 UTC [585] LOG:  parameter "primary_slot_name" changed to "n0"
+2026-12-06 01:28:07,065 INFO: no action. I am (n0), a secondary, and following a leader (n2)
+2026-12-06 01:28:07.076 UTC [1979] LOG:  started streaming WAL from primary at 0/4000000 on timeline 1

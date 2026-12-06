@@ -1,0 +1,61 @@
+ok  	dqbench/proto	14.683s
+05:46:31.716441 proto-bcast-lease n=1 up in 637ms, leader n0
+proto-bcast-lease  n=1   w=  5%    75878 ops/s ( 72112 r/s   3765 w/s)  r p50/p99 0.55/1.71  w p50/p99 0.71/2.28 ms  idle w/r 0.67/0.03  err=0 
+proto-bcast-lease  n=1   w= 10%    50655 ops/s ( 45595 r/s   5060 w/s)  r p50/p99 0.85/2.72  w p50/p99 0.99/2.94 ms  idle w/r 0.67/0.03  err=0 
+proto-bcast-lease  n=1   w= 50%    16091 ops/s (  8090 r/s   8001 w/s)  r p50/p99 2.33/4.57  w p50/p99 2.43/4.68 ms  idle w/r 0.67/0.03  err=0 
+proto-bcast-lease  n=1   w= 90%     9843 ops/s (   978 r/s   8865 w/s)  r p50/p99 3.79/6.01  w p50/p99 3.88/6.11 ms  idle w/r 0.67/0.03  err=0 
+05:47:21.382205 rqlite-weak n=1 up in 1.46s, leader n0
+rqlite-weak        n=1   w=  5%    51320 ops/s ( 48764 r/s   2556 w/s)  r p50/p99 0.34/4.33  w p50/p99 2.29/6.46 ms  idle w/r 0.54/0.09  err=0 
+rqlite-weak        n=1   w= 10%    50718 ops/s ( 45676 r/s   5042 w/s)  r p50/p99 0.28/3.69  w p50/p99 2.35/6.23 ms  idle w/r 0.54/0.09  err=0 
+rqlite-weak        n=1   w= 50%    40947 ops/s ( 20450 r/s  20497 w/s)  r p50/p99 0.17/1.11  w p50/p99 1.48/5.89 ms  idle w/r 0.54/0.09  err=0 
+rqlite-weak        n=1   w= 90%    30878 ops/s (  3068 r/s  27810 w/s)  r p50/p99 0.17/0.88  w p50/p99 1.11/6.67 ms  idle w/r 0.54/0.09  err=0 
+05:48:09.740380 dqlite n=1 up in 126ms, leader n0
+dqlite             n=1   w=  5%    24212 ops/s ( 22988 r/s   1224 w/s)  r p50/p99 0.04/0.62  w p50/p99 20.45/141.58 ms  idle w/r 0.45/0.02  err=0 
+dqlite             n=1   w= 10%    14495 ops/s ( 13056 r/s   1438 w/s)  r p50/p99 0.03/0.61  w p50/p99 16.38/128.86 ms  idle w/r 0.45/0.02  err=0 
+dqlite             n=1   w= 50%     4272 ops/s (  2137 r/s   2135 w/s)  r p50/p99 0.03/0.48  w p50/p99 5.82/125.25 ms  idle w/r 0.45/0.02  err=0 
+dqlite             n=1   w= 90%     2288 ops/s (   230 r/s   2058 w/s)  r p50/p99 0.03/0.43  w p50/p99 0.35/197.30 ms  idle w/r 0.45/0.02  err=0 
+05:49:01.505987 postgres n=1 up in 3.567s, leader n0
+postgres           n=1   w=  5%   208542 ops/s (198075 r/s  10467 w/s)  r p50/p99 0.11/0.68  w p50/p99 0.66/5.36 ms  idle w/r 0.22/0.04  err=0 
+postgres           n=1   w= 10%   189812 ops/s (170790 r/s  19022 w/s)  r p50/p99 0.11/0.70  w p50/p99 0.65/1.93 ms  idle w/r 0.22/0.04  err=0 
+postgres           n=1   w= 50%   103934 ops/s ( 51995 r/s  51939 w/s)  r p50/p99 0.11/0.46  w p50/p99 0.61/1.26 ms  idle w/r 0.22/0.04  err=0 
+postgres           n=1   w= 90%    74995 ops/s (  7494 r/s  67501 w/s)  r p50/p99 0.12/0.39  w p50/p99 0.55/1.06 ms  idle w/r 0.22/0.04  err=0 
+05:49:50.696425 proto-bcast-lease n=1 up in 556ms, leader n0
+proto-bcast-lease  n=1   w=  5%    73799 ops/s ( 70144 r/s   3656 w/s)  r p50/p99 0.57/1.61  w p50/p99 0.75/2.18 ms  idle w/r 0.51/0.03  err=0 
+proto-bcast-lease  n=1   w= 10%    47581 ops/s ( 42803 r/s   4778 w/s)  r p50/p99 0.91/2.84  w p50/p99 1.05/3.10 ms  idle w/r 0.51/0.03  err=0 
+proto-bcast-lease  n=1   w= 50%    15784 ops/s (  7866 r/s   7917 w/s)  r p50/p99 2.36/4.72  w p50/p99 2.47/4.84 ms  idle w/r 0.51/0.03  err=0 
+proto-bcast-lease  n=1   w= 90%     9747 ops/s (   988 r/s   8759 w/s)  r p50/p99 3.83/6.23  w p50/p99 3.92/6.29 ms  idle w/r 0.51/0.03  err=0 
+05:50:41.032039 rqlite-weak n=1 up in 2.098s, leader n0
+rqlite-weak        n=1   w=  5%    43564 ops/s ( 41362 r/s   2201 w/s)  r p50/p99 0.38/5.11  w p50/p99 2.29/6.52 ms  idle w/r 0.57/0.08  err=0 
+rqlite-weak        n=1   w= 10%    44727 ops/s ( 40237 r/s   4490 w/s)  r p50/p99 0.34/4.46  w p50/p99 2.31/6.42 ms  idle w/r 0.57/0.08  err=0 
+rqlite-weak        n=1   w= 50%    37252 ops/s ( 18652 r/s  18600 w/s)  r p50/p99 0.19/1.32  w p50/p99 1.60/6.10 ms  idle w/r 0.57/0.08  err=0 
+rqlite-weak        n=1   w= 90%    29518 ops/s (  2947 r/s  26571 w/s)  r p50/p99 0.18/0.91  w p50/p99 1.29/8.18 ms  idle w/r 0.57/0.08  err=0 
+05:51:29.390150 dqlite n=1 up in 125ms, leader n0
+dqlite             n=1   w=  5%    25412 ops/s ( 24133 r/s   1279 w/s)  r p50/p99 0.05/0.47  w p50/p99 18.25/138.02 ms  idle w/r 0.32/0.02  err=0 
+dqlite             n=1   w= 10%    12120 ops/s ( 10910 r/s   1210 w/s)  r p50/p99 0.04/0.50  w p50/p99 16.78/238.41 ms  idle w/r 0.32/0.02  err=0 
+dqlite             n=1   w= 50%     2807 ops/s (  1399 r/s   1408 w/s)  r p50/p99 0.03/0.47  w p50/p99 6.38/319.77 ms  idle w/r 0.32/0.02  err=0 
+dqlite             n=1   w= 90%     1398 ops/s (   143 r/s   1255 w/s)  r p50/p99 0.03/0.51  w p50/p99 0.36/411.03 ms  idle w/r 0.32/0.02  err=0 
+05:52:22.008123 postgres n=1 up in 4.382s, leader n0
+postgres           n=1   w=  5%   201569 ops/s (191572 r/s   9997 w/s)  r p50/p99 0.13/0.69  w p50/p99 0.66/2.14 ms  idle w/r 0.10/0.02  err=0 
+postgres           n=1   w= 10%   148604 ops/s (133771 r/s  14833 w/s)  r p50/p99 0.11/0.71  w p50/p99 0.71/7.06 ms  idle w/r 0.10/0.02  err=0 
+postgres           n=1   w= 50%    75834 ops/s ( 37917 r/s  37917 w/s)  r p50/p99 0.11/0.45  w p50/p99 0.64/7.37 ms  idle w/r 0.10/0.02  err=0 
+postgres           n=1   w= 90%    49603 ops/s (  4931 r/s  44672 w/s)  r p50/p99 0.13/0.41  w p50/p99 0.60/7.31 ms  idle w/r 0.10/0.02  err=0 
+05:53:11.264741 proto-bcast-lease n=1 up in 730ms, leader n0
+proto-bcast-lease  n=1   w=  5%    43993 ops/s ( 41770 r/s   2223 w/s)  r p50/p99 0.59/7.89  w p50/p99 0.77/8.21 ms  idle w/r 0.55/0.03  err=0 
+proto-bcast-lease  n=1   w= 10%    26830 ops/s ( 24136 r/s   2694 w/s)  r p50/p99 0.88/2.88  w p50/p99 1.03/3.15 ms  idle w/r 0.55/0.03  err=0 
+proto-bcast-lease  n=1   w= 50%     6814 ops/s (  3389 r/s   3426 w/s)  r p50/p99 2.62/55.76  w p50/p99 2.75/56.22 ms  idle w/r 0.55/0.03  err=0 
+proto-bcast-lease  n=1   w= 90%     5127 ops/s (   506 r/s   4620 w/s)  r p50/p99 4.19/74.64  w p50/p99 4.30/72.13 ms  idle w/r 0.55/0.03  err=0 
+05:54:01.621101 rqlite-weak n=1 up in 2.192s, leader n0
+rqlite-weak        n=1   w=  5%    39286 ops/s ( 37313 r/s   1973 w/s)  r p50/p99 0.43/5.74  w p50/p99 2.22/6.08 ms  idle w/r 0.54/0.10  err=0 
+rqlite-weak        n=1   w= 10%    39791 ops/s ( 35837 r/s   3955 w/s)  r p50/p99 0.37/4.97  w p50/p99 2.49/6.47 ms  idle w/r 0.54/0.10  err=0 
+rqlite-weak        n=1   w= 50%    34766 ops/s ( 17447 r/s  17319 w/s)  r p50/p99 0.20/1.35  w p50/p99 1.78/6.17 ms  idle w/r 0.54/0.10  err=0 
+rqlite-weak        n=1   w= 90%    26093 ops/s (  2573 r/s  23520 w/s)  r p50/p99 0.19/1.02  w p50/p99 1.41/7.44 ms  idle w/r 0.54/0.10  err=0 
+05:54:49.978524 dqlite n=1 up in 125ms, leader n0
+dqlite             n=1   w=  5%    27295 ops/s ( 25913 r/s   1382 w/s)  r p50/p99 0.05/0.49  w p50/p99 16.75/128.69 ms  idle w/r 0.32/0.02  err=0 
+dqlite             n=1   w= 10%    15435 ops/s ( 13909 r/s   1526 w/s)  r p50/p99 0.04/0.53  w p50/p99 15.14/124.97 ms  idle w/r 0.32/0.02  err=0 
+dqlite             n=1   w= 50%     4005 ops/s (  1999 r/s   2006 w/s)  r p50/p99 0.04/0.58  w p50/p99 8.09/117.01 ms  idle w/r 0.32/0.02  err=0 
+dqlite             n=1   w= 90%     2308 ops/s (   230 r/s   2077 w/s)  r p50/p99 0.03/0.47  w p50/p99 0.44/174.40 ms  idle w/r 0.32/0.02  err=0 
+05:55:39.842045 postgres n=1 up in 1.682s, leader n0
+postgres           n=1   w=  5%   136102 ops/s (129293 r/s   6809 w/s)  r p50/p99 0.19/1.10  w p50/p99 0.98/3.99 ms  idle w/r 0.11/0.02  err=0 
+postgres           n=1   w= 10%   142007 ops/s (127859 r/s  14147 w/s)  r p50/p99 0.17/0.91  w p50/p99 0.77/2.68 ms  idle w/r 0.11/0.02  err=0 
+postgres           n=1   w= 50%    82001 ops/s ( 41007 r/s  40993 w/s)  r p50/p99 0.14/0.57  w p50/p99 0.76/1.70 ms  idle w/r 0.11/0.02  err=0 
+postgres           n=1   w= 90%    60073 ops/s (  5997 r/s  54077 w/s)  r p50/p99 0.15/0.47  w p50/p99 0.69/1.35 ms  idle w/r 0.11/0.02  err=0 
