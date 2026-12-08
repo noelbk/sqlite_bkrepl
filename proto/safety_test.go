@@ -79,6 +79,44 @@ func unusedAddr(t *testing.T) string {
 	return a
 }
 
+// startCluster runs n replicas, each in its own process (this test binary running
+// TestNodeProcess), with base's mode flags and a 20 ms heartbeat. Logs go to <dir>/<i>.log.
+func startCluster(t *testing.T, n int, base Config) ([]Config, []*exec.Cmd) {
+	t.Helper()
+	dir := t.TempDir()
+	cfg := make([]Config, n)
+	cmds := make([]*exec.Cmd, n)
+	for i := range cfg {
+		cfg[i] = base
+		cfg[i].ID, cfg[i].PeerListen, cfg[i].ClientAdr = fmt.Sprint(i), unusedAddr(t), unusedAddr(t)
+		cfg[i].Dir, cfg[i].HB = filepath.Join(dir, fmt.Sprint(i)), 20*time.Millisecond
+	}
+	for i := range cfg {
+		cfg[i].Peers = map[string]string{}
+		for j := range cfg {
+			if i != j {
+				cfg[i].Peers[cfg[j].ID] = cfg[j].PeerListen
+			}
+		}
+		raw, _ := json.Marshal(cfg[i])
+		cmds[i] = exec.Command(os.Args[0], "-test.run=^TestNodeProcess$")
+		cmds[i].Env = append(os.Environ(), "DQBENCH_TEST_NODE="+string(raw))
+		f, err := os.Create(filepath.Join(dir, fmt.Sprintf("%d.log", i)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { f.Close() })
+		cmds[i].Stdout = f
+		cmds[i].Stderr = f
+		if err := cmds[i].Start(); err != nil {
+			t.Fatal(err)
+		}
+		cmd := cmds[i]
+		t.Cleanup(func() { cmd.Process.Kill(); cmd.Wait() })
+	}
+	return cfg, cmds
+}
+
 func callNode(addr string, req ClientReq) Result {
 	c, err := net.DialTimeout("tcp", addr, time.Second)
 	if err != nil {
@@ -100,35 +138,7 @@ func TestBarrierCluster(t *testing.T) {
 	for _, mode := range []struct{ bcast, leader bool }{{false, false}, {true, false}, {false, true}, {true, true}} {
 		bcast := mode.bcast
 		t.Run(fmt.Sprintf("bcast=%v/leader=%v", bcast, mode.leader), func(t *testing.T) {
-			dir := t.TempDir()
-			cfg := make([]Config, 3)
-			cmds := make([]*exec.Cmd, 3)
-			for i := range cfg {
-				cfg[i] = Config{ID: fmt.Sprint(i), PeerListen: unusedAddr(t), ClientAdr: unusedAddr(t), Dir: filepath.Join(dir, fmt.Sprint(i)), Bcast: bcast, LeaderReads: mode.leader, HB: 20 * time.Millisecond}
-			}
-			for i := range cfg {
-				cfg[i].Peers = map[string]string{}
-				for j := range cfg {
-					if i != j {
-						cfg[i].Peers[cfg[j].ID] = cfg[j].PeerListen
-					}
-				}
-				raw, _ := json.Marshal(cfg[i])
-				cmds[i] = exec.Command(os.Args[0], "-test.run=^TestNodeProcess$")
-				cmds[i].Env = append(os.Environ(), "DQBENCH_TEST_NODE="+string(raw))
-				f, err := os.Create(filepath.Join(dir, fmt.Sprintf("%d.log", i)))
-				if err != nil {
-					t.Fatal(err)
-				}
-				defer f.Close()
-				cmds[i].Stdout = f
-				cmds[i].Stderr = f
-				if err := cmds[i].Start(); err != nil {
-					t.Fatal(err)
-				}
-				cmd := cmds[i]
-				t.Cleanup(func() { cmd.Process.Kill(); cmd.Wait() })
-			}
+			cfg, cmds := startCluster(t, 3, Config{Bcast: bcast, LeaderReads: mode.leader})
 			var setup Result
 			for deadline := time.Now().Add(12 * time.Second); time.Now().Before(deadline); {
 				setup = callNode(cfg[0].ClientAdr, ClientReq{Op: "q", SQL: "CREATE TABLE t(v INTEGER)"})

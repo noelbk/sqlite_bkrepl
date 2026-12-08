@@ -50,7 +50,7 @@ type Entry struct {
 	Req    string  `json:"r"`
 	Origin string  `json:"o"`
 	Seed   int64   `json:"sd,omitempty"`
-	TS     float64 `json:"ts,omitempty"`
+	TS     float64 `json:"ts,omitempty"`  // assigned by the leader (leaderAppend)
 	Ref    bool    `json:"ref,omitempty"` // payload omitted; receiver has it from the broadcast
 }
 
@@ -632,7 +632,7 @@ func (n *Node) becomeLeader() {
 		n.lastProgress[p] = time.Now()
 	}
 	log.Printf("[%s] LEADER term=%d", n.id, n.term)
-	n.leaderAppend(Entry{SQL: "SELECT 1", Req: fmt.Sprintf("noop-%s-%d", n.id, n.term), Origin: n.id, TS: nowTS()})
+	n.leaderAppend(Entry{SQL: "SELECT 1", Req: fmt.Sprintf("noop-%s-%d", n.id, n.term), Origin: n.id})
 	go n.replLoop(n.term)
 }
 
@@ -645,11 +645,17 @@ func (n *Node) kick() {
 	}
 }
 
+// leaderAppend gives e its log position, term and timestamp. The timestamp is the leader's
+// clock, but always after the previous entry's, so CURRENT_TIMESTAMP and 'now' never go
+// backwards along the log: not when writes reach the leader in a different order from the
+// one their receivers saw, nor across a leader change to a node whose clock is behind (the
+// new leader's log holds every committed entry, so its tail is at least as late).
 func (n *Node) leaderAppend(e Entry) {
 	if _, dup := n.reqIdx[e.Req]; dup {
 		return
 	}
 	e.Term, e.Ref = n.term, false
+	e.TS = max(nowTS(), n.log[len(n.log)-1].TS+tsStep)
 	n.appendLog(uint64(len(n.log)), []Entry{e}) // sent once durable (onDurable kicks)
 }
 
@@ -692,7 +698,7 @@ func (n *Node) sendAppend(p string) {
 	for j := ni; j <= end && end >= ni; j++ {
 		e := n.log[j]
 		if n.cfg.Bcast && j > n.fullUpTo[p] && e.Origin != n.id {
-			e = Entry{Term: e.Term, Req: e.Req, Origin: e.Origin, Ref: true}
+			e = Entry{Term: e.Term, Req: e.Req, Origin: e.Origin, TS: e.TS, Ref: true}
 		}
 		es = append(es, e)
 	}
@@ -828,17 +834,18 @@ func (n *Node) onAppend(m *Msg) {
 	}
 	for i := range m.Entries { // resolve payloads sent by reference
 		if e := &m.Entries[i]; e.Ref {
+			// The payload (SQL, seed) comes from the broadcast or our own log; the term and
+			// timestamp are the leader's.
 			full, ok := n.bcastPend[e.Req]
 			if !ok {
 				j := m.Prev + 1 + uint64(i)
-				if j < uint64(len(n.log)) && n.log[j].Req == e.Req {
-					*e = n.log[j]
-					continue
+				if j >= uint64(len(n.log)) || n.log[j].Req != e.Req {
+					n.send(m.From, &Msg{T: "appR", Term: n.term, Sent: m.Sent, Hint: j, NeedFull: true})
+					return
 				}
-				n.send(m.From, &Msg{T: "appR", Term: n.term, Sent: m.Sent, Hint: j, NeedFull: true})
-				return
+				full = n.log[j]
 			}
-			full.Term = e.Term
+			full.Term, full.TS, full.Ref = e.Term, e.TS, false
 			*e = full
 		}
 	}
@@ -1053,6 +1060,10 @@ func (n *Node) verify(idx uint64, leaderDigest string) {
 
 func nowTS() float64 { return float64(time.Now().UnixNano()) / 1e9 }
 
+// tsStep separates consecutive timestamps in the log: 1 µs, well above float64's resolution
+// for Unix seconds (about 0.24 µs).
+const tsStep = 1e-6
+
 var monoStart = time.Now()
 
 func mono() int64                 { return int64(time.Since(monoStart)) }
@@ -1236,9 +1247,9 @@ func (n *Node) submit(e Entry) {
 
 func (n *Node) write(sql string) Result {
 	n.mu.Lock()
-	ts := nowTS()
-	e := Entry{SQL: RewriteCurrent(sql, ts), Req: fmt.Sprintf("%s-%d-%d", n.id, time.Now().UnixNano(), rand.Int63()),
-		Origin: n.id, Seed: rand.Int63(), TS: ts}
+	// The leader sets TS; CURRENT_TIMESTAMP etc. are rewritten from it when the entry is applied.
+	e := Entry{SQL: sql, Req: fmt.Sprintf("%s-%d-%d", n.id, time.Now().UnixNano(), rand.Int63()),
+		Origin: n.id, Seed: rand.Int63()}
 	ch := make(chan Result, 1)
 	n.pending[e.Req] = ch
 	n.stats.Writes++

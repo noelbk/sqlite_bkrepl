@@ -155,7 +155,7 @@ func (sm *SM) Exec(sql string, seed int64, ts float64) ExecResult {
 	sm.rowsum = 0
 	sv := schemaVersion(sm.db)
 	mustExec(sm.db, "SAVEPOINT s")
-	rows, err := sm.db.UserQuery(sql)
+	rows, err := sm.db.UserQuery(RewriteCurrent(sql, ts))
 	var res ExecResult
 	if err != nil { // deterministic: every replica gets the same error
 		mustExec(sm.db, "ROLLBACK TO s")
