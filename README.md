@@ -104,8 +104,8 @@ project's official Docker image (etcd 3.6.6, Consul 1.21.5, LiteFS 0.5.11, sqld 
   client. After each heal the harness checks for lost acknowledged writes, phantom rows, counter
   drift and replicas that differ, and records stale reads and write outages.
 
-Results land in `results/` (JSON plus logs); `tools/report.py` and `tools/charts.py` turn them
-into `article/tables.md` and the SVG figures. Narrow a run with, for example:
+Results land in `results/` (JSON, plus logs that are not tracked); `make report` runs
+`tools/report.py` and `tools/charts.py` to turn them into `article/tables.md` and the SVG figures. Narrow a run with, for example:
 
     make matrix MATRIX_ARGS="-systems proto-bcast-lease -sizes 5,20 -writes 0.05 -diag" RUNS=matrix
 
@@ -122,7 +122,7 @@ into `article/tables.md` and the SVG figures. Narrow a run with, for example:
 | `*.go` (root) | the `dqbench` harness: node launchers, network simulation, matrix, fault tests |
 | `tools/` | report tables and charts (Python, standard library only) |
 | `results/` | benchmark and fault-test results |
-| `article/` | report tables and figures generated from `results/` |
+| `article/` | the write-up (`distributed-sqlite.md`), with `tables.md` and the figures generated from `results/` |
 
 Note: go-dqlite's `init()` switches SQLite to single-thread mode for the whole process; `main()`
 switches back to multi-thread mode for every subcommand except `dqnode`.

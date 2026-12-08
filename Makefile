@@ -99,7 +99,7 @@ faults: image ## partition, isolation, crash and stale-read tests
 	  s=$$?; grep -A10 SUMMARY results/faults.log; exit $$s'
 
 report: ## tables and charts from results/ into article/
-	$(DOCKER) $(PYTHON) sh -c 'python3 tools/report.py article results article && python3 tools/charts.py results article'
+	$(DOCKER) $(PYTHON) sh -c 'python3 tools/report.py results article && python3 tools/charts.py results article'
 
 clean: ## remove scratch output of a run: TLC output and traces, logs (keeps results/*.json and article/)
 	rm -rf tla/states tools/__pycache__

@@ -1,9 +1,10 @@
 results/*.log
 tla/tools/
-# private drafts (not published)
-article/distributed-sqlite.md
+# private notes (not published)
 notes/
 # TLC output
 tla/*.out
 tla/states/
 tla/*_TTrace_*
+# Python bytecode
+__pycache__/
