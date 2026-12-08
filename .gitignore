@@ -8,3 +8,5 @@ tla/states/
 tla/*_TTrace_*
 # Python bytecode
 __pycache__/
+# macOS Finder metadata
+.DS_Store
