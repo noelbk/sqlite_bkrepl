@@ -146,3 +146,8 @@ Results land in [`results/`](results/) (JSON, plus logs that are not tracked); `
 
 Note: go-dqlite's `init()` switches SQLite to single-thread mode for the whole process; `main()`
 switches back to multi-thread mode for every subcommand except `dqnode`.
+
+## License
+
+Public domain ([the Unlicense](LICENSE)), except [`godqlite/`](godqlite/), a copy of go-dqlite under
+its own Apache License 2.0.
