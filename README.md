@@ -1,5 +1,23 @@
 # sqlite_bkrepl
 
+There are several distributed database systems based on distributing
+[SQLite](https://www.sqlite.org/).  Each makes different trade-offs.
+I was curious how they were implemented and how they compared to each
+other.  I wrote my own prototype,
+[sqlite_bkrepl](https://github.com/noelbk/sqlite_bkrepl) and compared
+it to other replicated SQLite systems, PostgreSQL, and etcd.  I tested
+latency (speed) of reads and writes, how they handled faults, and
+network overhead.
+
+Here's a summary at 10 nodes, 10% writes and 90% reads, 1ms network
+latency between nodes. The full report, with the contenders, method,
+caveats, detailed results and conclusions, is
+[article/distributed-sqlite.md](article/distributed-sqlite.md).
+
+![Read and write latency, failover time and replication overhead on 10 nodes at 10% writes](article/fig-summary.svg)
+
+## This repository
+
 A prototype of SQLite replicated over its own Raft, with local reads under a leader lease, and a
 benchmark harness that compares it with [rqlite](https://rqlite.io), [dqlite](https://dqlite.io),
 [LiteFS](https://fly.io/docs/litefs/), [libSQL's sqld](https://github.com/tursodatabase/libsql),

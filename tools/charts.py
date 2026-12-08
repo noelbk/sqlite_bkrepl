@@ -38,10 +38,10 @@ FONT = "font-family:system-ui,-apple-system,'Segoe UI',sans-serif"
 
 def style():
     css = [f"text{{{FONT};font-size:12px}}",
-           ".t{fill:#191919}.m{fill:#666}.g{stroke:#ebebeb}.ax{stroke:#bdbdbd}.k{stroke:#191919}.h{font-weight:600;font-size:13px}"]
+           ".t{fill:#191919}.m{fill:#666}.g{stroke:#ebebeb}.ax{stroke:#bdbdbd}.k{stroke:#191919}.h{font-weight:600;font-size:13px}.bk{stroke:#fff;stroke-width:2}"]
     for i, c in enumerate(LIGHT, 1):
         css.append(f".s{i}{{stroke:{c};fill:{c}}}")
-    dark = [".t{fill:#efefef}.m{fill:#9c9c9c}.g{stroke:#2e2e2e}.ax{stroke:#555}.k{stroke:#efefef}"]
+    dark = [".t{fill:#efefef}.m{fill:#9c9c9c}.g{stroke:#2e2e2e}.ax{stroke:#555}.k{stroke:#efefef}.bk{stroke:#191919}"]
     for i, c in enumerate(DARK, 1):
         dark.append(f".s{i}{{stroke:{c};fill:{c}}}")
     return "<style>" + "".join(css) + "@media (prefers-color-scheme: dark){" + "".join(dark) + "}</style>"
@@ -60,7 +60,8 @@ def nice(v, unit=""):
 
 
 def hbar_panel(x0, y0, w, title, groups, lo, hi, ticks, unit="", L=150, axis=""):
-    """Horizontal bars on a log scale, grouped by system.
+    """Horizontal bars on a linear scale from lo, grouped by system; a value past hi is drawn
+    clipped at hi with a break mark, and labelled with its real value.
 
     groups: [(slot, system label, [(row label, value), ...])]. Returns (svg parts, height)."""
     out = [f'<text class="t h" x="{x0}" y="{y0+12}">{title}'
@@ -71,7 +72,7 @@ def hbar_panel(x0, y0, w, title, groups, lo, hi, ticks, unit="", L=150, axis="")
 
     def px(v):
         v = min(max(v, lo), hi)
-        return x0 + L + (math.log10(v) - math.log10(lo)) / (math.log10(hi) - math.log10(lo)) * pw
+        return x0 + L + (v - lo) / (hi - lo) * pw
 
     rows = sum(len(g[2]) for g in groups)
     ph = rows * (bar + gap) + (len(groups) - 1) * ggap
@@ -92,6 +93,8 @@ def hbar_panel(x0, y0, w, title, groups, lo, hi, ticks, unit="", L=150, axis="")
                 out.append(f'<path class="s{sl}" d="M{px(lo):.1f},{y:.1f}h{wpx-r:.1f}a{r},{r} 0 0 1 {r},{r}v{bar-2*r}'
                            f'a{r},{r} 0 0 1 -{r},{r}h{-(wpx-r):.1f}Z"><title>{label}{", " + name if name else ""}: '
                            f'{nice(float(f"{v:.3g}"), unit)}</title></path>')
+                if v > hi:
+                    out.append(brk(px(lo) + wpx - 14, y, bar))
                 out.append(f'<text class="t" style="font-size:11px" x="{px(lo)+wpx+4:.1f}" y="{y+bar-1:.1f}">'
                            f'{nice(float(f"{v:.2g}"), unit)}</text>')
             y += bar + gap
@@ -139,20 +142,32 @@ def figure(path, W, title, subtitle, panels, cols, rowgap=22):
 
 
 
-def latency(rows, dst, wf=0.10):
-    """Butterfly: median read per client growing left, median write growing right, in chunks by
-    cluster size."""
-    W = 760
+def latency(rows, dst, wfs=(0.05, 0.10, 0.50, 0.90)):
+    """A 2x2 grid, one panel per write mix. Each panel is a butterfly: median read per client
+    growing left, median write growing right, in chunks by cluster size. All panels share one
+    scale."""
+    W, colgap, rowgap, top = 1060, 36, 28, 58
 
-    def m(f):
+    def m(wf, f):
         return lambda k, n: (cell(rows, k, n, wf) or {}).get(f)
-    sides = [("read", m("read_p50_ms"), ms, 0.02, 20, [0.1, 1, 10], " ms"),
-             ("write", m("write_p50_ms"), ms, 0.02, 300, [0.1, 1, 10, 100], " ms")]
-    parts, h = butterfly(58, W, sides, [(size_label(n), n) for n in SIZES])
-    head = [f'<text class="t" style="font-size:16px;font-weight:600" x="0" y="20">Median latency by cluster size, {wf*100:.0f}% writes (lower is better)</text>',
-            '<text class="m" x="0" y="40">Per client, 2 clients per node (1 on 1 node); 1 ms one-way delay between nodes; log scales</text>']
+    pw = (W - colgap) / 2
+    body = [f'<text class="t" style="font-size:16px;font-weight:600" x="0" y="20">Median latency by cluster size and write mix (lower is better)</text>',
+            '<text class="m" x="0" y="40">Per client, 2 clients per node (1 on 1 node); 1 ms one-way delay between nodes; '
+            'same scale in every panel; bars past 60 ms are cut short</text>']
+    y, h = top, 0
+    for i, wf in enumerate(wfs):
+        if i and i % 2 == 0:
+            y += h + rowgap
+        x = (i % 2) * (pw + colgap)
+        sides = [("read", m(wf, "read_p50_ms"), ms, 0, 12, [5, 10], " ms"),
+                 ("write", m(wf, "write_p50_ms"), ms, 0, 60, [20, 40, 60], " ms")]
+        parts, ph = butterfly(30, pw, sides, [(size_label(n), n) for n in SIZES], C=100)
+        body.append(f'<g transform="translate({x:.1f},{y})">')
+        body.append(f'<text class="t" style="font-size:15px;font-weight:600" x="0" y="16">{wf*100:.0f}% writes</text>')
+        body += parts + ["</g>"]
+        h = max(h, ph + 30) if i % 2 else ph + 30
     open(os.path.join(dst, "fig-latency.svg"), "w").write(
-        svg(W, h + 58, head + parts, f"Median read and write latency per client by cluster size, {wf*100:.0f}% writes"))
+        svg(W, y + h + 4, body, "Median read and write latency per client by cluster size at 5%, 10%, 50% and 90% writes"))
 
 
 def bytes_per_write(rows, key, n):
@@ -170,13 +185,15 @@ def bytes_per_write(rows, key, n):
 def bandwidth(rows, dst):
     sizes = [n for n in SIZES if n > 1]  # a single node sends nothing
     data = {n: [(slot, label, [("", bytes_per_write(rows, key, n))]) for key, label, slot in SYSTEMS] for n in sizes}
-    sc = dict(lo=50, hi=1000000, ticks=[100, 1000, 10000, 100000, 1000000], axis="bytes, log scale")
+    # each panel's own linear scale: dqlite's 20-node bytes would flatten the 5-node panel
+    sc = {5: (25000, [10000, 20000]), 10: (60000, [20000, 40000, 60000]), 20: (200000, [50000, 100000, 150000, 200000])}
 
     def panel(n):
-        return lambda x, y, w: hbar_panel(x, y, w, f"{n} nodes", data[n], unit="B", L=90, **sc)
+        hi, ticks = sc[n]
+        return lambda x, y, w: hbar_panel(x, y, w, f"{n} nodes", data[n], 0, hi, ticks, unit="B", L=90, axis="bytes")
     figure(os.path.join(dst, "fig-bandwidth.svg"), 520,
            "Replication bandwidth: bytes per write (lower is better)",
-           "Node-to-node bytes on the network for each write, fitted across write mixes",
+           "Node-to-node bytes on the network for each write, fitted across write mixes; each panel has its own scale",
            [panel(n) for n in sizes], 1, rowgap=10)
 
 
@@ -194,9 +211,14 @@ def failover_times(faults):
     return out
 
 
-def logpx(lo, hi, w):
-    """Map v in [lo, hi] (log scale) to 0..w."""
-    return lambda v: (math.log10(min(max(v, lo), hi)) - math.log10(lo)) / (math.log10(hi) - math.log10(lo)) * w
+def linpx(lo, hi, w):
+    """Map v in [lo, hi] (linear scale, clamped) to 0..w."""
+    return lambda v: (min(max(v, lo), hi) - lo) / (hi - lo) * w
+
+
+def brk(x, y, h):
+    """Two slashes across a bar at x: the bar is cut short, its value is off the axis."""
+    return "".join(f'<path d="M{x+d:.1f},{y+h+1:.1f}l5,{-h-2}" class="bk"/>' for d in (0, 5))
 
 
 def hbar(x, y, w, h, slot, left=False, tip=""):
@@ -211,8 +233,9 @@ def hbar(x, y, w, h, slot, left=False, tip=""):
 
 
 def butterfly(y0, W, sides, chunks, C=110):
-    """System names on the left, then one or two bar columns on log scales. With two sides the
-    first grows leftwards and the second rightwards from a shared centre (a butterfly).
+    """System names on the left, then one or two bar columns on linear scales from lo. With two
+    sides the first grows leftwards and the second rightwards from a shared centre (a butterfly).
+    A value past hi is drawn clipped at hi with a break mark, and labelled with its real value.
 
     sides: [(heading, fn(key, n) -> number | str | None, label fn, lo, hi, ticks, tick unit)];
     a str is shown as muted text instead of a bar. chunks: [(heading or None, n)], one block of
@@ -220,11 +243,11 @@ def butterfly(y0, W, sides, chunks, C=110):
     bar, gap, head, lab = 13, 5, 26, 62
     two = len(sides) == 2
     g = 3.5                                       # gap between the two sides
-    # Both sides share one scale (pixels per decade), so a side is as wide as its range needs and
-    # the read bars sit close to the names. A single side uses the scale of a typical pair.
-    dec = [math.log10(hi / lo) for _h, _f, _l, lo, hi, _t, _u in sides]
-    ppd = (W - C - g - 2 * lab) / (sum(dec) if two else 2 * dec[0])
-    span = [d * ppd for d in dec]
+    # Both sides share one scale (pixels per unit), so equal values get equal bars on either side
+    # and a side is as wide as its range needs. A single side takes the whole width.
+    rng = [hi - lo for _h, _f, _l, lo, hi, _t, _u in sides]
+    ppu = (W - C - g - 2 * lab) / sum(rng) if two else (W - C - 2 * lab) / rng[0]
+    span = [d * ppu for d in rng]
     axes = [C + lab + span[0], C + lab + span[0] + g] if two else [C]   # where each side's bars start
     left = [two, False]
     out = []
@@ -252,12 +275,14 @@ def butterfly(y0, W, sides, chunks, C=110):
             y += bar + gap
     bottom = y
     for k, (_hd, _fn, _fmt, lo, hi, ticks, unit) in enumerate(sides):
-        px = logpx(lo, hi, span[k])
+        px = linpx(lo, hi, span[k])
         for t in ticks:
             x = axes[k] - 4 - px(t) if left[k] else axes[k] + 4 + px(t)
             out.append(f'<line class="g" x1="{x:.1f}" x2="{x:.1f}" y1="{top}" y2="{bottom}"/>')
-            out.append(f'<text class="m" x="{x:.1f}" y="{bottom+14}" text-anchor="middle">'
-                       f'{nice(t)}{unit if t == ticks[-1] else ""}</text>')
+            last = t == ticks[-1]  # the outermost tick carries the unit, and reads outward from it
+            anchor = "end" if last and left[k] else "middle"
+            out.append(f'<text class="m" x="{x + (6 if anchor == "end" else 0):.1f}" y="{bottom+14}" text-anchor="{anchor}">'
+                       f'{nice(t)}{unit if last else ""}</text>')
     for kind, v, ry in rows:
         if kind == "head":
             out.append(f'<line class="ax" x1="0" x2="{W}" y1="{ry+4}" y2="{ry+4}"/>')
@@ -275,8 +300,10 @@ def butterfly(y0, W, sides, chunks, C=110):
                 continue
             if not val:
                 continue
-            path, wpx = hbar(o, ry, logpx(lo, hi, span[k])(val), bar, slot, left[k], f"{label}, {hd}: {fmt(val)}")
+            path, wpx = hbar(o, ry, linpx(lo, hi, span[k])(val), bar, slot, left[k], f"{label}, {hd}: {fmt(val)}")
             out.append(path)
+            if val > hi:
+                out.append(brk(o - wpx + 9 if left[k] else o + wpx - 14, ry, bar))
             tx = o - wpx - 4 if left[k] else o + wpx + 4
             out.append(f'<text class="t" style="font-size:11px" x="{tx:.1f}" y="{ry+bar-2}" text-anchor="{anchor}">{fmt(val)}</text>')
     return out, bottom - y0 + 20
@@ -313,7 +340,7 @@ def summary(rows, faults, dst, n=10):
     by = lambda v: nice(float(f"{v:.2g}"), " B")
 
     body = [f'<text class="t" style="font-size:16px;font-weight:600" x="0" y="20">At a glance: {n} nodes, 10% writes (lower is better)</text>',
-            f'<text class="m" x="0" y="40">2 clients per node, 1 ms one-way delay between nodes; medians of three runs; log scales.</text>']
+            f'<text class="m" x="0" y="40">2 clients per node, 1 ms one-way delay between nodes; medians of three runs.</text>']
     y = 62
 
     def section(title, note, sides):
@@ -326,13 +353,13 @@ def summary(rows, faults, dst, n=10):
         y += 50 + h + 18
 
     section("Latency", "Median per client: every client weighs the same, however many queries it made.", [
-        ("read", lat("read_p50_ms"), ms, 0.03, 20, [0.1, 1, 10], " ms"),
-        ("write", lat("write_p50_ms"), ms, 0.03, 100, [0.1, 1, 10, 100], " ms")])
+        ("read", lat("read_p50_ms"), ms, 0, 10, [5, 10], " ms"),
+        ("write", lat("write_p50_ms"), ms, 0, 60, [20, 40, 60], " ms")])
     section("Failover", "Crash: how long writes stopped. Partition: time until the majority elected a leader. 5-node fault tests.", [
-        ("leader crash", fail("crash", lambda v: "none until restarted"), sec, 0.03, 30, [0.1, 1, 10], " s"),
-        ("partition", fail("partition", lambda v: f"none in {v:.0f} s"), sec, 0.03, 60, [0.1, 1, 10], " s")])
+        ("leader crash", fail("crash", lambda v: "none until restarted"), sec, 0, 20, [10, 20], " s"),
+        ("partition", fail("partition", lambda v: f"none in {v:.0f} s"), sec, 0, 30, [10, 20, 30], " s")])
     section("Replication overhead", f"Bytes sent between nodes per write, per replica, on {n} nodes.", [
-        ("bytes per write per replica", per_rep, by, 30, 10000, [100, 1000, 10000], " B")])
+        ("bytes per write per replica", per_rep, by, 0, 6000, [2000, 4000, 6000], " B")])
     body.append(f'<text class="m" style="font-size:11px" x="0" y="{y-4}">Bedrock\u2019s 0.06 s crash failover lost 3 acknowledged writes; '
                 f'libSQL has no failover by design. Other node counts and write mixes: tables.md.</text>')
     open(os.path.join(dst, "fig-summary.svg"), "w").write(
@@ -348,7 +375,7 @@ def dur(s):
 def main():
     src, dst = sys.argv[1], sys.argv[2]
     rows = load_matrix(src)
-    latency(rows, dst)  # log scales throughout: the values span 2-4 decades
+    latency(rows, dst)
     bandwidth(rows, dst)
     faults = json.load(open(os.path.join(src, "faults.json")))
     summary(rows, faults, dst)
