@@ -116,6 +116,7 @@ Results land in `results/` (JSON, plus logs that are not tracked); `make report`
 | path | what |
 |---|---|
 | `proto/` | the replica: Raft, broadcast commit, lease reads, state machine |
+| `proto/wire/` | peer message schema (`msg.proto`) and its generated protobuf/vtprotobuf code; `make proto` regenerates it |
 | `sqlite/` | minimal cgo binding to the system libsqlite3 |
 | `godqlite/` | trimmed copy of canonical/go-dqlite v1.21.0 (Apache-2.0, see `godqlite/LICENSE`) |
 | `tla/` | TLA+ models and TLC configurations |

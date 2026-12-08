@@ -33,7 +33,7 @@ What I found:
   16–26 s, libSQL has no failover at all, and LiteFS didn't fail over in a partition.
 - **Replicating pages is expensive.** dqlite, LiteFS and libSQL ship whole 4 KB pages for a
   one-row update, about 10× the bytes of the systems that replicate statements.
-- **sqlite_bkrepl's writes slow down as the cluster grows:** 3.7 ms on 5 nodes, 20 ms on 20.
+- **sqlite_bkrepl's writes slow down as the cluster grows:** 3.7 ms on 5 nodes, 15 ms on 20.
   That is the next thing to fix.
 
 ## The contenders
@@ -87,7 +87,7 @@ serving traffic and no failover.)
 
 ![Median read latency (left) and write latency (right) per client for each system, in chunks for 1, 5, 10 and 20 nodes, at 10% writes](fig-latency.svg)
 
-- **Local reads stay fast at every size:** sqlite_bkrepl 0.08–0.2 ms, PostgreSQL 0.05–0.16 ms,
+- **Local reads stay fast at every size:** sqlite_bkrepl 0.08–0.16 ms, PostgreSQL 0.05–0.16 ms,
   LiteFS 0.3–0.4 ms, Bedrock 0.2–0.9 ms. libSQL's local reads grow with the cluster, from
   0.8 ms on 5 nodes to 5.6 ms on 20.
 - **Reads on the leader cost a round trip:** rqlite and dqlite take 2.1–3 ms. etcd takes about
@@ -100,8 +100,10 @@ serving traffic and no failover.)
   - PostgreSQL and etcd barely move (4.2–5.8 ms). PostgreSQL's extra nodes are asynchronous
     replicas, so a write still waits for just one standby.
   - rqlite grows slowly (4.5 to 6.6 ms), Bedrock to 7 ms.
-  - sqlite_bkrepl grows to 6.6 ms on 10 nodes and 20 ms on 20. Its leader still sends one
-    message per write to every follower; batching those is the obvious fix.
+  - sqlite_bkrepl grows to 6.3 ms on 10 nodes and 15 ms on 20. Bundling its acknowledgements
+    and commit notices and encoding peer messages as protobuf instead of JSON brought 20 nodes
+    down from 20 ms. What remains is probably the cost of broadcast itself: every node handles
+    every write from every other node, all on one shared host.
   - libSQL grows to 18 ms and LiteFS to 59 ms.
   - dqlite's writes queue behind its single write lock: 25 ms on 5 nodes, 180 ms on 20. Clients
     on the leader's node retry 2 ms sooner than everyone else and win most of the races for the
@@ -150,7 +152,7 @@ reads return.
 libSQL ship whole 4 KB pages to every replica, even for a one-row update: LiteFS and libSQL about
 4 KB per replica per write, dqlite more (185 KB per write on 20 nodes). The statement-based
 systems (sqlite_bkrepl, rqlite, Bedrock), etcd and PostgreSQL send a few hundred bytes per
-replica. sqlite_bkrepl's broadcast commit costs 2–3× rqlite, because the receiving node sends
+replica. sqlite_bkrepl's broadcast commit costs 1.5–2× rqlite, because the receiving node sends
 the write and the commit notice to every node; that is still harmless on a LAN.
 
 ## How I measured

@@ -51,7 +51,7 @@ TLA_BUG  := MCBcastRaft.tla:MCBcastRaftBug2.cfg \
 TLA_LONG := MCBcastRaft.tla:MCBcastRaftDurable.cfg \
             MCBcastRaft.tla:MCBcastRaftSafe2.cfg
 
-.PHONY: run help image test tla tla-long matrix faults report clean distclean
+.PHONY: run help image test proto tla tla-long matrix faults report clean distclean
 
 run: test tla matrix faults report ## everything: tests, model checks, benchmarks, report
 
@@ -63,6 +63,12 @@ image: ## build the base image (Go, libdqlite, rqlite, PostgreSQL 16 + Patroni +
 
 test: image ## go vet and unit/cluster tests (race detector)
 	$(DOCKER) $(IMAGE) sh -c 'go vet . ./proto ./sqlite && go test -race ./proto ./sqlite'
+
+proto: ## regenerate proto/wire from msg.proto (protoc + protoc-gen-go + vtprotobuf, pinned in go.mod)
+	$(DOCKER) golang:1.24.13 sh -c 'apt-get update -qq && apt-get install -y -qq protobuf-compiler >/dev/null && \
+	  go build -o /tmp/bin/ google.golang.org/protobuf/cmd/protoc-gen-go github.com/planetscale/vtprotobuf/cmd/protoc-gen-go-vtproto && \
+	  PATH=/tmp/bin:$$PATH protoc -I proto/wire --go_out=. --go_opt=module=dqbench \
+	    --go-vtproto_out=. --go-vtproto_opt=module=dqbench,features=marshal+unmarshal+size proto/wire/msg.proto'
 
 $(TLA_JAR):
 	mkdir -p $(dir $@)

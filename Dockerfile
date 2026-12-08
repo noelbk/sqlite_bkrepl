@@ -44,6 +44,9 @@ COPY --from=bedrock /bedrock/bedrock /usr/local/bin/
 RUN echo user_allow_other >> /etc/fuse.conf
 ENV PATH="/usr/local/go/bin:${PATH}"
 WORKDIR /src
+# Go modules live in the image, so builds in `docker run --rm` containers don't download them
+COPY go.mod go.sum ./
+RUN go mod download
 
 FROM base
 COPY . .

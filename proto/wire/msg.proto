@@ -1,0 +1,64 @@
+// Wire format of the messages replicas send each other (proto/node.go). Regenerate the Go code
+// with `make proto` after changing this file.
+syntax = "proto3";
+
+package wire;
+
+option go_package = "dqbench/proto/wire";
+
+enum Type {
+  TYPE_UNSPECIFIED = 0;
+  READ_REQ = 1;  // follower asks the leader to run a read
+  READ_RES = 2;
+  VOTE = 3;
+  VOTE_R = 4;
+  APP = 5;       // leader appends entries (bcast: references to broadcast entries)
+  APP_R = 6;
+  PROP = 7;      // follower forwards a write to the leader
+  BCAST = 8;     // receiving node broadcasts a write to every node
+  OACKS = 9;     // follower confirms durable positions to the receiving node
+  CMT = 10;      // receiving node announces its highest committed entry
+}
+
+message Entry {
+  uint64 term = 1;
+  string sql = 2;
+  string req = 3;
+  string origin = 4;
+  int64 seed = 5;
+  double ts = 6;
+  bool ref = 7;  // payload omitted; the receiver has it from the broadcast
+}
+
+message Ack {
+  uint64 idx = 1;
+  uint64 eterm = 2;
+  uint64 term = 3;  // term of the leader that delivered the entry
+}
+
+message Msg {
+  Type t = 1;
+  string from = 2;
+  uint64 term = 3;
+  uint64 last_idx = 4;
+  uint64 last_term = 5;
+  bool granted = 6;
+  uint64 prev = 7;
+  uint64 prev_term = 8;
+  repeated Entry entries = 9;
+  uint64 commit = 10;
+  map<uint64, string> digests = 11;
+  bool ok = 12;
+  uint64 match = 13;
+  uint64 hint = 14;
+  bool need_full = 15;
+  Entry e = 16;
+  uint64 idx = 17;
+  uint64 eterm = 18;
+  int64 sent = 19;
+  bool lease = 20;
+  repeated Ack acks = 21;
+  string read_id = 22;
+  string read_sql = 23;
+  bytes read_result = 24;  // JSON-encoded proto.Result (rows hold values of any SQL type)
+}

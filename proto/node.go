@@ -78,6 +78,16 @@ type Msg struct {
 	ETerm      uint64            `json:"et,omitempty"`
 	Sent       int64             `json:"sn,omitempty"` // leader's clock when it sent an append; echoed in the reply
 	Lease      bool              `json:"ls,omitempty"` // leader held a read lease when it sent this append
+	Acks       []Ack             `json:"a,omitempty"`  // oacks: positions confirmed by one durable write
+}
+
+// Ack confirms that log[Idx] (an entry of term ETerm) is durable here, delivered by the leader
+// of term Term. A follower bundles all the positions one log write made durable into one
+// message per receiver; handling the bundle in order is the same as handling single acks.
+type Ack struct {
+	Idx   uint64 `json:"i"`
+	ETerm uint64 `json:"et"`
+	Term  uint64 `json:"tm"`
 }
 
 type Result struct {
@@ -89,10 +99,10 @@ type Result struct {
 }
 
 type Stats struct {
-	Reads       int `json:"reads"`
-	ReadRefused int `json:"read_refused"`
-	Verified    int `json:"verified"`
-	Writes      int `json:"writes"`
+	Reads       int  `json:"reads"`
+	ReadRefused int  `json:"read_refused"`
+	Verified    int  `json:"verified"`
+	Writes      int  `json:"writes"`
 	Diag        Diag `json:"diag"`
 }
 
@@ -110,7 +120,7 @@ type Diag struct {
 	AckRTTOver100   int     `json:"ack_rtt_over_100"`
 	NoLeaseSends    int     `json:"no_lease_sends"` // leader: appends sent without a valid lease
 	LeaseSends      int     `json:"lease_sends"`
-	AppGapMaxMs     float64 `json:"app_gap_max_ms"` // follower: longest gap between any appends received
+	AppGapMaxMs     float64 `json:"app_gap_max_ms"`   // follower: longest gap between any appends received
 	LeaseGapMaxMs   float64 `json:"lease_gap_max_ms"` // follower: longest gap between lease-carrying appends
 	LeaseGapOver100 int     `json:"lease_gap_over_100"`
 	SendDrops       int     `json:"send_drops"` // peer queue full
@@ -173,10 +183,12 @@ type Node struct {
 	delivTerm   map[uint64]uint64 // follower: term of the leader that delivered log[i] (for oacks)
 	leaderMatch uint64            // follower: log[1..leaderMatch] matches the leader of term matchTerm
 	matchTerm   uint64
-	lastSent    int64             // follower: Sent of the latest append, echoed in deferred acks
-	lastAck     time.Time         // follower: when we last answered the leader (bcast: periodic acks)
-	pendCmt     uint64            // bcast: a commit notice for an index we don't hold yet...
-	pendCmtTerm uint64            // ...and that entry's term
+	lastSent    int64     // follower: Sent of the latest append, echoed in deferred acks
+	lastAck     time.Time // follower: when we last answered the leader (bcast: periodic acks)
+	pendCmt     uint64    // bcast: a commit notice for an index we don't hold yet...
+	pendCmtTerm uint64    // ...and that entry's term
+	cmtIdx      uint64    // bcast: our highest newly committed entry, not yet announced...
+	cmtTerm     uint64    // ...and its term
 	persistQ    chan persistOp
 	applyCh     chan struct{}
 	metaMu      sync.Mutex // the log database connection
@@ -184,7 +196,7 @@ type Node struct {
 }
 
 type persistOp struct {
-	start uint64  // truncate from here, then append es
+	start uint64 // truncate from here, then append es
 	es    []Entry
 	gen   uint64
 	end   uint64 // last index after this op
@@ -296,9 +308,7 @@ func (p *peer) run() {
 		conn.(*net.TCPConn).SetNoDelay(true)
 		w := bufio.NewWriterSize(conn, 1<<16)
 		for {
-			b := <-p.ch
-			w.Write(b)
-			w.WriteByte('\n')
+			w.Write(<-p.ch) // one length-prefixed frame (wire.go)
 			if len(p.ch) == 0 {
 				if err := w.Flush(); err != nil {
 					break
@@ -318,11 +328,27 @@ func (n *Node) send(to string, m *Msg) { // called with n.mu held
 		return
 	}
 	m.From = n.id
-	b, _ := json.Marshal(m)
+	b := encodeFrame(m)
 	select {
 	case p.ch <- b:
 	default: // queue full: drop, Raft retransmits
 		n.stats.Diag.SendDrops++
+	}
+}
+
+// sendAll sends m to every peer, encoding it once. Called with n.mu held.
+func (n *Node) sendAll(m *Msg) {
+	m.From = n.id
+	b := encodeFrame(m)
+	for id, p := range n.peers {
+		if n.dropped[id] {
+			continue
+		}
+		select {
+		case p.ch <- b:
+		default: // queue full: drop, Raft retransmits
+			n.stats.Diag.SendDrops++
+		}
 	}
 }
 
@@ -334,18 +360,18 @@ func (n *Node) acceptPeers(l net.Listener) {
 		}
 		go func(c net.Conn) {
 			defer c.Close()
-			sc := bufio.NewScanner(c)
-			sc.Buffer(make([]byte, 1<<20), 1<<26)
-			for sc.Scan() {
-				var m Msg
-				if json.Unmarshal(sc.Bytes(), &m) != nil {
-					continue
+			r := bufio.NewReaderSize(c, 1<<16)
+			var buf []byte
+			for {
+				m, err := readFrame(r, &buf)
+				if err != nil {
+					return // the peer redials
 				}
 				t0 := time.Now()
 				n.mu.Lock()
 				t1 := time.Now()
 				if !n.dropped[m.From] && !n.dropIn[m.From] {
-					n.step(&m)
+					n.step(m)
 				}
 				d := &n.stats.Diag
 				if w := ms(t1.Sub(t0)); w > 50 {
@@ -393,11 +419,14 @@ func (n *Node) step(m *Msg) {
 		if n.role == "leader" {
 			n.leaderAppend(*m.E)
 		}
-	case "oack":
-		n.onOack(m)
+	case "oacks":
+		for _, a := range m.Acks {
+			n.recordOack(a.Idx, m.From, a.Term)
+		}
 	case "cmt":
 		n.onCommitNotice(m.Idx, m.ETerm)
 	}
+	n.flushCommitNotice()
 }
 
 // ---------------------------------------------------------------- persistence
@@ -486,9 +515,14 @@ func (n *Node) onDurable(last persistOp) {
 		}
 		n.kick() // entries up to durable may now be sent
 	} else if n.leader != "" {
+		acks := map[string][]Ack{} // receiver -> positions this write made durable
 		for j := old + 1; j <= n.durable; j++ {
-			n.ackPosition(j)
+			n.ackPosition(j, acks)
 		}
+		for origin, as := range acks {
+			n.send(origin, &Msg{T: "oacks", Acks: as})
+		}
+		n.flushCommitNotice() // our own entries may have committed
 		if m := min(n.leaderMatch, n.durable); m > 0 && n.matchTerm == n.term && !n.cfg.Bcast {
 			n.send(n.leader, &Msg{T: "appR", Term: n.term, Sent: n.lastSent, OK: true, Match: m})
 		}
@@ -873,7 +907,7 @@ func (n *Node) checkPendingCommit() {
 // have it, and an ack now could let the old receiver commit a write that leader will
 // overwrite. TLC found this (tla/BcastRaft.tla, AckOldTerm). The write still commits
 // through the new leader if it keeps the entry.
-func (n *Node) ackPosition(j uint64) {
+func (n *Node) ackPosition(j uint64, acks map[string][]Ack) {
 	t, ok := n.delivTerm[j]
 	if !n.cfg.Bcast || !ok {
 		return
@@ -886,11 +920,9 @@ func (n *Node) ackPosition(j uint64) {
 	if e.Origin == n.id {
 		n.recordOack(j, n.id, t)
 	} else {
-		n.send(e.Origin, &Msg{T: "oack", Term: t, Idx: j, ETerm: e.Term})
+		acks[e.Origin] = append(acks[e.Origin], Ack{Idx: j, ETerm: e.Term, Term: t})
 	}
 }
-
-func (n *Node) onOack(m *Msg) { n.recordOack(m.Idx, m.From, m.Term) }
 
 func (n *Node) recordOack(idx uint64, from string, deliveredTerm uint64) {
 	if idx <= n.commit {
@@ -916,10 +948,19 @@ func (n *Node) recordOack(idx uint64, from string, deliveredTerm uint64) {
 	if c*2 > n.n && idx > n.commit {
 		n.commit = idx
 		n.signalApply()
-		for p := range n.peers {
-			n.send(p, &Msg{T: "cmt", Term: n.term, Idx: idx, ETerm: e.Term})
-		}
+		n.cmtIdx, n.cmtTerm = idx, e.Term // announced by flushCommitNotice
 	}
+}
+
+// flushCommitNotice tells every node the highest entry of ours committed since the last
+// notice. A notice covers everything before it (log matching), so one per batch of acks is
+// enough. Called with n.mu held, after handling a peer message or a durable log write.
+func (n *Node) flushCommitNotice() {
+	if n.cmtIdx == 0 {
+		return
+	}
+	n.sendAll(&Msg{T: "cmt", Term: n.term, Idx: n.cmtIdx, ETerm: n.cmtTerm})
+	n.cmtIdx = 0
 }
 
 // ---------------------------------------------------------------- applying
@@ -1183,9 +1224,7 @@ func (n *Node) readAfterBarrier(sql string) Result {
 func (n *Node) submit(e Entry) {
 	if n.cfg.Bcast && n.role != "leader" { // the leader ships its own writes in full
 		n.bcastPend[e.Req] = e
-		for p := range n.peers {
-			n.send(p, &Msg{T: "bcast", E: &e})
-		}
+		n.sendAll(&Msg{T: "bcast", E: &e})
 		return
 	}
 	if n.role == "leader" {

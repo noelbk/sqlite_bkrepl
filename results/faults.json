@@ -9,19 +9,19 @@
     "scenario": "concurrent-writes",
     "name": "writes acknowledged",
     "outcome": "PASS",
-    "detail": "acked=2270 attempted=2270 errors=map[]"
+    "detail": "acked=2349 attempted=2349 errors=map[]"
    },
    {
     "scenario": "concurrent-writes",
     "name": "replicas identical",
     "outcome": "PASS",
-    "detail": "map[0:bba2a3d66aa1 1:bba2a3d66aa1 2:bba2a3d66aa1 3:bba2a3d66aa1 4:bba2a3d66aa1]"
+    "detail": "map[0:2261b7afe069 1:2261b7afe069 2:2261b7afe069 3:2261b7afe069 4:2261b7afe069]"
    },
    {
     "scenario": "concurrent-writes",
     "name": "no acknowledged write lost",
     "outcome": "PASS",
-    "detail": "acked=2270 lost=0 [] (attempted=2270, rows=2270)"
+    "detail": "acked=2349 lost=0 [] (attempted=2349, rows=2349)"
    },
    {
     "scenario": "concurrent-writes",
@@ -33,7 +33,7 @@
     "scenario": "concurrent-writes",
     "name": "counter within acknowledged bounds",
     "outcome": "PASS",
-    "detail": "counter=2270 expected in [2270, 2270]"
+    "detail": "counter=2349 expected in [2349, 2349]"
    },
    {
     "scenario": "stale-reads-healthy",
@@ -45,19 +45,19 @@
     "scenario": "leader-kill",
     "name": "new leader elected",
     "outcome": "PASS",
-    "detail": "n0 -> n4; longest write outage 605ms"
+    "detail": "n0 -\u003e n2; longest write outage 604ms"
    },
    {
     "scenario": "leader-kill",
     "name": "replicas identical",
     "outcome": "PASS",
-    "detail": "map[0:c5af5d02b19f 1:c5af5d02b19f 2:c5af5d02b19f 3:c5af5d02b19f 4:c5af5d02b19f]"
+    "detail": "map[0:93eaa1872c4a 1:93eaa1872c4a 2:93eaa1872c4a 3:93eaa1872c4a 4:93eaa1872c4a]"
    },
    {
     "scenario": "leader-kill",
     "name": "no acknowledged write lost",
     "outcome": "PASS",
-    "detail": "acked=1814 lost=0 [] (attempted=1815, rows=4085)"
+    "detail": "acked=1847 lost=0 [] (attempted=1848, rows=4197)"
    },
    {
     "scenario": "leader-kill",
@@ -69,19 +69,19 @@
     "scenario": "leader-kill",
     "name": "counter within acknowledged bounds",
     "outcome": "PASS",
-    "detail": "counter=4084 expected in [4084, 4084]"
+    "detail": "counter=4196 expected in [4196, 4196]"
    },
    {
     "scenario": "partition-leader-minority",
     "name": "majority side elects a leader",
     "outcome": "PASS",
-    "detail": "n3 after 518ms"
+    "detail": "n2 -\u003e n4 after 526ms"
    },
    {
     "scenario": "partition-leader-minority",
     "name": "minority-side reads after the majority moved on",
     "outcome": "PASS",
-    "detail": "served=9 (of which >300ms after cut: 0) refused=5"
+    "detail": "served=8 (of which \u003e300ms after cut: 0) refused=5"
    },
    {
     "scenario": "partition-leader-minority",
@@ -93,13 +93,13 @@
     "scenario": "partition-leader-minority",
     "name": "replicas identical",
     "outcome": "PASS",
-    "detail": "map[0:40f6b4566f24 1:40f6b4566f24 2:40f6b4566f24 3:40f6b4566f24 4:40f6b4566f24]"
+    "detail": "map[0:6b68f1e36bb6 1:6b68f1e36bb6 2:6b68f1e36bb6 3:6b68f1e36bb6 4:6b68f1e36bb6]"
    },
    {
     "scenario": "partition-leader-minority",
     "name": "no acknowledged write lost",
     "outcome": "PASS",
-    "detail": "acked=5094 lost=0 [] (attempted=5094, rows=9179)"
+    "detail": "acked=5324 lost=0 [] (attempted=5326, rows=9521)"
    },
    {
     "scenario": "partition-leader-minority",
@@ -111,13 +111,13 @@
     "scenario": "partition-leader-minority",
     "name": "counter within acknowledged bounds",
     "outcome": "PASS",
-    "detail": "counter=9176 expected in [9176, 9178]"
+    "detail": "counter=9520 expected in [9520, 9520]"
    },
    {
     "scenario": "isolated-server",
     "name": "isolated node's reads",
     "outcome": "PASS",
-    "detail": "served=5 (started >300ms after isolation: 0; last served read started 82ms after) refused=4; cut took 29ms to install"
+    "detail": "served=5 (started \u003e300ms after isolation: 0; last served read started 82ms after) refused=4; cut took 28ms to install"
    },
    {
     "scenario": "isolated-server",
@@ -129,19 +129,19 @@
     "scenario": "isolated-server",
     "name": "rest of cluster keeps writing",
     "outcome": "PASS",
-    "detail": "longest write outage 6ms"
+    "detail": "longest write outage 8ms"
    },
    {
     "scenario": "isolated-server",
     "name": "replicas identical",
     "outcome": "PASS",
-    "detail": "map[0:cd9152c9925d 1:cd9152c9925d 2:cd9152c9925d 3:cd9152c9925d 4:cd9152c9925d]"
+    "detail": "map[0:3c90bef46bef 1:3c90bef46bef 2:3c90bef46bef 3:3c90bef46bef 4:3c90bef46bef]"
    },
    {
     "scenario": "isolated-server",
     "name": "no acknowledged write lost",
     "outcome": "PASS",
-    "detail": "acked=4153 lost=0 [] (attempted=4153, rows=13332)"
+    "detail": "acked=4232 lost=0 [] (attempted=4233, rows=13754)"
    },
    {
     "scenario": "isolated-server",
@@ -153,7 +153,7 @@
     "scenario": "isolated-server",
     "name": "counter within acknowledged bounds",
     "outcome": "PASS",
-    "detail": "counter=13329 expected in [13328, 13329]"
+    "detail": "counter=13752 expected in [13752, 13752]"
    },
    {
     "scenario": "isolated-client",
@@ -165,19 +165,19 @@
     "scenario": "isolated-client",
     "name": "client recovers after heal",
     "outcome": "PASS",
-    "detail": "acks after heal: 310; acked=1417 attempted=1417 errors=map[]"
+    "detail": "acks after heal: 332; acked=1507 attempted=1507 errors=map[]"
    },
    {
     "scenario": "isolated-client",
     "name": "replicas identical",
     "outcome": "PASS",
-    "detail": "map[0:b2b73241a602 1:b2b73241a602 2:b2b73241a602 3:b2b73241a602 4:b2b73241a602]"
+    "detail": "map[0:1b74d9426bd1 1:1b74d9426bd1 2:1b74d9426bd1 3:1b74d9426bd1 4:1b74d9426bd1]"
    },
    {
     "scenario": "isolated-client",
     "name": "no acknowledged write lost",
     "outcome": "PASS",
-    "detail": "acked=1417 lost=0 [] (attempted=1417, rows=14749)"
+    "detail": "acked=1507 lost=0 [] (attempted=1507, rows=15261)"
    },
    {
     "scenario": "isolated-client",
@@ -189,7 +189,7 @@
     "scenario": "isolated-client",
     "name": "counter within acknowledged bounds",
     "outcome": "PASS",
-    "detail": "counter=14746 expected in [14746, 14746]"
+    "detail": "counter=15259 expected in [15259, 15259]"
    }
   ]
  },
@@ -239,7 +239,7 @@
     "scenario": "leader-kill",
     "name": "new leader elected",
     "outcome": "PASS",
-    "detail": "n0 -> n2; longest write outage 5.629s"
+    "detail": "n0 -\u003e n2; longest write outage 5.629s"
    },
    {
     "scenario": "leader-kill",
@@ -275,7 +275,7 @@
     "scenario": "partition-leader-minority",
     "name": "minority-side reads after the majority moved on",
     "outcome": "PASS",
-    "detail": "served=0 (of which >300ms after cut: 0) refused=1"
+    "detail": "served=0 (of which \u003e300ms after cut: 0) refused=1"
    },
    {
     "scenario": "partition-leader-minority",
@@ -311,7 +311,7 @@
     "scenario": "isolated-server",
     "name": "isolated node's reads",
     "outcome": "PASS",
-    "detail": "served=0 (started >300ms after isolation: 0; last served read started 0s after) refused=1; cut took 52ms to install"
+    "detail": "served=0 (started \u003e300ms after isolation: 0; last served read started 0s after) refused=1; cut took 52ms to install"
    },
    {
     "scenario": "isolated-server",
@@ -433,7 +433,7 @@
     "scenario": "leader-kill",
     "name": "new leader elected",
     "outcome": "PASS",
-    "detail": "n0 -> n2; longest write outage 2.334s"
+    "detail": "n0 -\u003e n2; longest write outage 2.334s"
    },
    {
     "scenario": "leader-kill",
@@ -469,7 +469,7 @@
     "scenario": "partition-leader-minority",
     "name": "minority-side reads after the majority moved on",
     "outcome": "INFO",
-    "detail": "served=20 (of which >300ms after cut: 8) refused=188"
+    "detail": "served=20 (of which \u003e300ms after cut: 8) refused=188"
    },
    {
     "scenario": "partition-leader-minority",
@@ -505,7 +505,7 @@
     "scenario": "isolated-server",
     "name": "isolated node's reads",
     "outcome": "PASS",
-    "detail": "served=0 (started >300ms after isolation: 0; last served read started 0s after) refused=1; cut took 38ms to install"
+    "detail": "served=0 (started \u003e300ms after isolation: 0; last served read started 0s after) refused=1; cut took 38ms to install"
    },
    {
     "scenario": "isolated-server",
@@ -627,7 +627,7 @@
     "scenario": "leader-kill",
     "name": "new leader elected",
     "outcome": "PASS",
-    "detail": "n2 -> n0; longest write outage 20.195s"
+    "detail": "n2 -\u003e n0; longest write outage 20.195s"
    },
    {
     "scenario": "leader-kill",
@@ -663,7 +663,7 @@
     "scenario": "partition-leader-minority",
     "name": "minority-side reads after the majority moved on",
     "outcome": "INFO",
-    "detail": "served=203 (of which >300ms after cut: 190) refused=0"
+    "detail": "served=203 (of which \u003e300ms after cut: 190) refused=0"
    },
    {
     "scenario": "partition-leader-minority",
@@ -699,7 +699,7 @@
     "scenario": "isolated-server",
     "name": "isolated node's reads",
     "outcome": "INFO",
-    "detail": "served=137 (started >300ms after isolation: 125; last served read started 3.975s after) refused=0; cut took 39ms to install"
+    "detail": "served=137 (started \u003e300ms after isolation: 125; last served read started 3.975s after) refused=0; cut took 39ms to install"
    },
    {
     "scenario": "isolated-server",
@@ -821,7 +821,7 @@
     "scenario": "leader-kill",
     "name": "new leader elected",
     "outcome": "PASS",
-    "detail": "n3 -> n1; longest write outage 4.011s"
+    "detail": "n3 -\u003e n1; longest write outage 4.011s"
    },
    {
     "scenario": "leader-kill",
@@ -857,7 +857,7 @@
     "scenario": "partition-leader-minority",
     "name": "minority-side reads after the majority moved on",
     "outcome": "PASS",
-    "detail": "served=0 (of which >300ms after cut: 0) refused=1"
+    "detail": "served=0 (of which \u003e300ms after cut: 0) refused=1"
    },
    {
     "scenario": "partition-leader-minority",
@@ -893,7 +893,7 @@
     "scenario": "isolated-server",
     "name": "isolated node's reads",
     "outcome": "PASS",
-    "detail": "served=0 (started >300ms after isolation: 0; last served read started 0s after) refused=1; cut took 44ms to install"
+    "detail": "served=0 (started \u003e300ms after isolation: 0; last served read started 0s after) refused=1; cut took 44ms to install"
    },
    {
     "scenario": "isolated-server",
@@ -1015,7 +1015,7 @@
     "scenario": "leader-kill",
     "name": "new leader elected",
     "outcome": "FAIL",
-    "detail": "n0 -> n-1; longest write outage 1m10.187s"
+    "detail": "n0 -\u003e n-1; longest write outage 1m10.187s"
    },
    {
     "scenario": "leader-kill",
@@ -1051,7 +1051,7 @@
     "scenario": "partition-leader-minority",
     "name": "minority-side reads after the majority moved on",
     "outcome": "INFO",
-    "detail": "served=241 (of which >300ms after cut: 226) refused=0"
+    "detail": "served=241 (of which \u003e300ms after cut: 226) refused=0"
    },
    {
     "scenario": "partition-leader-minority",
@@ -1087,7 +1087,7 @@
     "scenario": "isolated-server",
     "name": "isolated node's reads",
     "outcome": "INFO",
-    "detail": "served=181 (started >300ms after isolation: 167; last served read started 3.995s after) refused=0; cut took 45ms to install"
+    "detail": "served=181 (started \u003e300ms after isolation: 167; last served read started 3.995s after) refused=0; cut took 45ms to install"
    },
    {
     "scenario": "isolated-server",
@@ -1209,7 +1209,7 @@
     "scenario": "leader-kill",
     "name": "new leader elected",
     "outcome": "PASS",
-    "detail": "n0 -> n3; longest write outage 16.484s"
+    "detail": "n0 -\u003e n3; longest write outage 16.484s"
    },
    {
     "scenario": "leader-kill",
@@ -1239,13 +1239,13 @@
     "scenario": "partition-leader-minority",
     "name": "majority side elects a leader",
     "outcome": "FAIL",
-    "detail": "n3 -> n-1 after 1m0.004s"
+    "detail": "n3 -\u003e n-1 after 1m0.004s"
    },
    {
     "scenario": "partition-leader-minority",
     "name": "minority-side reads after the majority moved on",
     "outcome": "INFO",
-    "detail": "served=238 (of which >300ms after cut: 223) refused=0"
+    "detail": "served=238 (of which \u003e300ms after cut: 223) refused=0"
    },
    {
     "scenario": "partition-leader-minority",
@@ -1281,7 +1281,7 @@
     "scenario": "isolated-server",
     "name": "isolated node's reads",
     "outcome": "INFO",
-    "detail": "served=194 (started >300ms after isolation: 179; last served read started 3.996s after) refused=0; cut took 33ms to install"
+    "detail": "served=194 (started \u003e300ms after isolation: 179; last served read started 3.996s after) refused=0; cut took 33ms to install"
    },
    {
     "scenario": "isolated-server",
@@ -1403,7 +1403,7 @@
     "scenario": "leader-kill",
     "name": "new leader elected",
     "outcome": "PASS",
-    "detail": "n0 -> n1; longest write outage 56ms"
+    "detail": "n0 -\u003e n1; longest write outage 56ms"
    },
    {
     "scenario": "leader-kill",
@@ -1439,7 +1439,7 @@
     "scenario": "partition-leader-minority",
     "name": "minority-side reads after the majority moved on",
     "outcome": "INFO",
-    "detail": "served=245 (of which >300ms after cut: 230) refused=0"
+    "detail": "served=245 (of which \u003e300ms after cut: 230) refused=0"
    },
    {
     "scenario": "partition-leader-minority",
@@ -1475,7 +1475,7 @@
     "scenario": "isolated-server",
     "name": "isolated node's reads",
     "outcome": "INFO",
-    "detail": "served=195 (started >300ms after isolation: 180; last served read started 3.984s after) refused=0; cut took 42ms to install"
+    "detail": "served=195 (started \u003e300ms after isolation: 180; last served read started 3.984s after) refused=0; cut took 42ms to install"
    },
    {
     "scenario": "isolated-server",
@@ -1523,7 +1523,7 @@
     "scenario": "isolated-client",
     "name": "client recovers after heal",
     "outcome": "FAIL",
-    "detail": "acks after heal: 0; acked=0 attempted=542 errors=map[dial tcp 127.0.2.1:0->127.0.1.2:8888: connect: connection re:208 dial tcp 127.0.3.2:0->127.0.1.2:8888: connect: connection re:334]"
+    "detail": "acks after heal: 0; acked=0 attempted=542 errors=map[dial tcp 127.0.2.1:0-\u003e127.0.1.2:8888: connect: connection re:208 dial tcp 127.0.3.2:0-\u003e127.0.1.2:8888: connect: connection re:334]"
    },
    {
     "scenario": "isolated-client",
