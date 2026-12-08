@@ -5,8 +5,6 @@ tags: [sqlite, raft, distributed-systems, databases, benchmarks]
 description: "Comparison of distributed SQLite systems, including etcd, PostgreSQL, and my own sqlite_bkrepl: latency, behaviour under failures, and network overhead."
 ---
 
-*Published at [burton-krahn.com/20261206-replicated-sqlite](https://burton-krahn.com/20261206-replicated-sqlite).*
-
 ## Introduction
 
 There are several systems that replicate [SQLite](https://www.sqlite.org/)
@@ -18,11 +16,13 @@ it to other replicated SQLite systems, PostgreSQL, and etcd.  I tested
 latency (speed) of reads and writes, how they handled faults, and
 network overhead.
 
-Complete results are below, but here's a summary at 10 nodes, 10%
+Complete [results are below](#results), but here's a summary at 10 nodes, 10%
 writes and 90% reads, 1 ms one-way delay between nodes.
 
 ![Read and write latency, failover time and replication overhead on 10 nodes at 10% writes](fig-summary.svg)
 
+GitHub: [sqlite_bkrepl](https://github.com/noelbk/sqlite_bkrepl)<br/>
+Posted: [Comparing Replicated SQLite](https://burton-krahn.com/20261206-replicated-sqlite)
 
 ## The Contenders
 
@@ -201,10 +201,11 @@ the write and the commit notice to every node.
   that send reads to the leader (rqlite, dqlite) pay a network round trip, and etcd's
   linearizable reads take about 10 ms. A local read can miss writes the leader has already
   committed: by at most the lease in sqlite_bkrepl, and with no limit in the others.
-- **Any read can be stale by the time the client uses it.** Even when the leader confirms a read,
-  a write can change the data before the answer reaches the client. Reading from the leader
-  shortens that window; it does not close it. A check that must hold when the application acts
-  on it belongs inside the write itself, for example as a condition in the `UPDATE`.
+- **Then again, any read can be stale.** A write can always land after a read runs but before
+  the client acts on the answer. Reading from the leader shortens that window, but it does not
+  close it. Read-then-update is a race unless both happen in one transaction or one statement,
+  so updates should do their own reading, as in `UPDATE ... SET v = v + 1` or
+  `UPDATE ... SET v = 6 WHERE v = 5`.
 - **Every replicated write costs at least a network round trip.** A write goes from about 0.1 ms
   on one node to 2.5–6 ms on five (dqlite: 25 ms). Bedrock is fastest because it doesn't wait
   for any follower, which is also why it was the only system to lose acknowledged writes.
