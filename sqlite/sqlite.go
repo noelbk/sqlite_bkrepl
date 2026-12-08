@@ -183,8 +183,6 @@ func (d *DB) Query(sql string, args ...any) ([][]any, error) {
 	}
 }
 
-func (d *DB) Changes() int64 { return int64(C.sqlite3_changes64(d.db)) }
-
 func (d *DB) InTxn() bool { return C.sqlite3_get_autocommit(d.db) == 0 }
 
 // RegisterFunc defines (or overrides a built-in) SQL function on this connection.

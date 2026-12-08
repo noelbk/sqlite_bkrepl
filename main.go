@@ -1,4 +1,4 @@
-// dqbench: prototype nodes, a dqlite node wrapper, a delay proxy, and the test/benchmark
+// dqbench: prototype nodes, a dqlite node wrapper, and the test/benchmark
 // harness, all in one binary.
 //
 //	dqbench proto  -i 0 -n 5 -dir D [-bcast]   prototype replica on 127.0.1.(i+1)
@@ -31,7 +31,7 @@ import (
 func main() {
 	log.SetFlags(log.Lmicroseconds)
 	if len(os.Args) < 2 {
-		fmt.Println("usage: dqbench proxy|proto|dqnode|test|bench ...")
+		fmt.Println("usage: dqbench proto|dqnode|test|matrix|faults|sqlserve ...")
 		os.Exit(2)
 	}
 	cmd, args := os.Args[1], os.Args[2:]

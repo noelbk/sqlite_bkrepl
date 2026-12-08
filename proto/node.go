@@ -25,7 +25,6 @@ import (
 	"net"
 	"os"
 	"path/filepath"
-	"sort"
 	"sync"
 	"time"
 
@@ -36,7 +35,7 @@ type Config struct {
 	ID          string
 	PeerListen  string            // address peers connect to
 	ClientAdr   string            // address clients connect to
-	Peers       map[string]string // peer id -> address to dial (may be a delay proxy)
+	Peers       map[string]string // peer id -> address to dial
 	Dir         string
 	Bcast       bool // commit path: false = raft, true = bcast
 	LeaderReads bool // leader-local serializable reads, matching dqlite documented semantics
@@ -1349,13 +1348,4 @@ func (n *Node) acceptClients(l net.Listener) {
 			}
 		}(c)
 	}
-}
-
-func SortedKeys[M ~map[string]V, V any](m M) []string {
-	k := make([]string, 0, len(m))
-	for x := range m {
-		k = append(k, x)
-	}
-	sort.Strings(k)
-	return k
 }

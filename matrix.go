@@ -44,8 +44,8 @@ type MatrixResult struct {
 	PooledReadP99  float64 `json:"pooled_read_p99_ms"`
 	PooledWriteP50 float64 `json:"pooled_write_p50_ms"`
 	PooledWriteP99 float64 `json:"pooled_write_p99_ms"`
-	IdleWriteP50 float64 `json:"idle_write_p50_ms"` // one client on a non-leader node, idle cluster
-	IdleReadP50  float64 `json:"idle_read_p50_ms"`
+	IdleWriteP50   float64 `json:"idle_write_p50_ms"` // one client on a non-leader node, idle cluster
+	IdleReadP50    float64 `json:"idle_read_p50_ms"`
 	// bytes sent between hosts during the measured window, per completed operation
 	ReplBytesPerOp float64 `json:"repl_bytes_per_op"` // node -> node only
 	NetBytesPerOp  float64 `json:"net_bytes_per_op"`  // all cross-host traffic, clients included

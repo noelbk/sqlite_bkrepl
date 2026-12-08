@@ -176,7 +176,6 @@ func (sm *SM) Exec(sql string, seed int64, ts float64) ExecResult {
 }
 
 func (sm *SM) Begin() error { return sm.db.Exec("BEGIN IMMEDIATE") }
-func (sm *SM) Rollback()    { sm.db.Exec("ROLLBACK") }
 func (sm *SM) CommitAt(idx uint64) error {
 	if _, err := sm.db.Query("INSERT OR REPLACE INTO _raft VALUES('applied', ?)", int64(idx)); err != nil {
 		return err

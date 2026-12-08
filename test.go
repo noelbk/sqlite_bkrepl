@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"dqbench/proto"
-	"dqbench/sqlite"
 )
 
 type checker struct {
@@ -465,5 +464,3 @@ func runTests(args []string) {
 		os.Exit(1)
 	}
 }
-
-var _ = sqlite.Open
