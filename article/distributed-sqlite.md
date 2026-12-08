@@ -5,6 +5,7 @@ tags: [sqlite, raft, distributed-systems, databases, benchmarks]
 description: "Comparison of distributed SQLite systems, including etcd, PostgreSQL, and my own sqlite_bkrepl: latency, behaviour under failures, and network overhead."
 ---
 
+*Published at [burton-krahn.com/20261206-replicated-sqlite](https://burton-krahn.com/20261206-replicated-sqlite).*
 
 ## Introduction
 

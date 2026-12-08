@@ -11,7 +11,8 @@ network overhead.
 
 Here's a summary at 10 nodes, 10% writes and 90% reads, 1 ms one-way
 delay between nodes. The full report, with the contenders, method,
-caveats, detailed results and conclusions, is
+caveats, detailed results and conclusions, is published at
+[burton-krahn.com/20261206-replicated-sqlite](https://burton-krahn.com/20261206-replicated-sqlite); its source is
 [article/distributed-sqlite.md](article/distributed-sqlite.md).
 
 ![Read and write latency, failover time and replication overhead on 10 nodes at 10% writes](article/fig-summary.svg)
