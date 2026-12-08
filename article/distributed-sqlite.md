@@ -83,9 +83,9 @@ with their own local storage.  They must choose:
   It streams SQLite's WAL to object storage as a backup, with no replicas serving traffic and no
   failover.
 
-## How I measured
+## Methodology
 
-- **One host, many nodes.** Tested on my MacBook Air M4: 10 cores,
+- **One host, virtual nodes.** Tested on my MacBook Air M4: 10 cores,
   24 GB.  Every node is its own process with its own loopback address,
   in one Docker container with 10 CPUs. `tc netem` adds 1 ms of
   one-way delay between nodes, `iptables` cuts links for partitions
@@ -102,7 +102,7 @@ with their own local storage.  They must choose:
 - **Images.** etcd, Consul, LiteFS and libSQL run from their official Docker images; rqlite and
   Bedrock are built from pinned sources.
 
-## Caveats
+### Caveats
 
 - **One machine.** At 20 nodes with mostly reads, the host's CPU is 82–96% busy, so those numbers
   partly measure the host. A `kill -9` on one host is also kinder than a real machine failure:
