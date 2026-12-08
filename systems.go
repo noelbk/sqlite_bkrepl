@@ -241,6 +241,16 @@ func freshDir(name string) string {
 	if !strings.HasPrefix(dir, dataRoot) {
 		log.Fatalf("refusing data dir %s", dir)
 	}
+	// Only one cluster runs at a time: drop every other cluster's data so the tmpfs
+	// doesn't fill up over a full matrix (4 systems x 4 sizes).
+	top := strings.SplitN(strings.TrimPrefix(dir, dataRoot), "/", 2)[0]
+	if ents, err := os.ReadDir(dataRoot); err == nil {
+		for _, e := range ents {
+			if e.Name() != top {
+				os.RemoveAll(filepath.Join(dataRoot, e.Name()))
+			}
+		}
+	}
 	os.RemoveAll(dir)
 	os.MkdirAll(dir, 0o755)
 	return dir
@@ -911,13 +921,11 @@ func (s *pgSys) Start() {
 		log.Fatalf("postgres/patroni cluster did not come up (primary=%d)", s.Leader())
 	}
 	if s.n > s.pm() {
-		var wg sync.WaitGroup
+		// One at a time: concurrent pg_basebackups each force a checkpoint and WAL switch,
+		// and every clone then carries all the WAL written during the others (~200 MB each).
+		// Start each right after its clone, before the primary recycles the WAL it needs.
 		for i := s.pm(); i < s.n; i++ {
-			wg.Add(1)
-			go func(i int) { defer wg.Done(); s.cloneReplica(i) }(i)
-		}
-		wg.Wait()
-		for i := s.pm(); i < s.n; i++ {
+			s.cloneReplica(i)
 			s.startReplica(i)
 		}
 		ok = waitFor(120*time.Second, func() bool {
@@ -1004,6 +1012,9 @@ max_wal_senders = 120
 max_replication_slots = 20
 max_connections = 300
 shared_buffers = 128MB
+min_wal_size = 32MB
+max_wal_size = 64MB
+checkpoint_timeout = 60s
 primary_conninfo = 'host=%s port=%s user=postgres application_name=n%d target_session_attrs=read-write connect_timeout=2'
 recovery_target_timeline = 'latest'
 `, nodeIP(i), pgPort, d, filepath.Join(data, "pg_hba.conf"), filepath.Join(data, "pg_ident.conf"),
@@ -1062,7 +1073,10 @@ bootstrap:
         wal_log_hints: "on"
         max_wal_senders: 120
         max_replication_slots: 20
-        wal_keep_size: 1GB
+        wal_keep_size: 128MB   # node data is on a RAM tmpfs shared by all nodes; slots cover failover
+        min_wal_size: 32MB
+        max_wal_size: 128MB
+        checkpoint_timeout: 60s
         max_connections: 300
         shared_buffers: 128MB
         synchronous_commit: "on"
@@ -1283,7 +1297,7 @@ func (p *pgSession) Close() {
 var systemFactories = map[string]func(name string, n int) System{
 	"proto-raft": newProto, "proto-bcast": newProto, "proto-raft-lease": newProto, "proto-bcast-lease": newProto,
 	"dqlite": newDqlite, "rqlite-none": newRqlite, "rqlite-weak": newRqlite, "rqlite-linearizable": newRqlite,
-	"postgres": newPG,
+	"postgres": newPG, "etcd": newEtcd, "sqld": newSqld, "litefs": newLitefs, "bedrock": newBedrock,
 }
 
 func newSystem(name string, n int) System {

@@ -867,12 +867,21 @@ func (n *Node) checkPendingCommit() {
 
 // ackPosition: in bcast mode, once log[j] is durable, confirm its position straight to the
 // receiver, tagged with the term of the leader that delivered it.
+//
+// Only while still in the term it was delivered in: once we have moved to a newer term we
+// may have voted (on our durable log, which lacked this entry) for a leader that doesn't
+// have it, and an ack now could let the old receiver commit a write that leader will
+// overwrite. TLC found this (tla/BcastRaft.tla, AckOldTerm). The write still commits
+// through the new leader if it keeps the entry.
 func (n *Node) ackPosition(j uint64) {
 	t, ok := n.delivTerm[j]
 	if !n.cfg.Bcast || !ok {
 		return
 	}
 	delete(n.delivTerm, j)
+	if t != n.term {
+		return
+	}
 	e := n.log[j]
 	if e.Origin == n.id {
 		n.recordOack(j, n.id, t)

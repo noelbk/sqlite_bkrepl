@@ -3,7 +3,7 @@
 
     python3 tools/charts.py results article
 
-Writes <out>/fig-throughput.svg, fig-latency.svg, fig-bandwidth.svg, fig-failover.svg.
+Writes <out>/fig-summary.svg, fig-throughput.svg, fig-latency.svg, fig-bandwidth.svg, fig-failover.svg.
 Colours: the validated categorical palette from the dataviz reference (light and dark steps;
 the SVGs switch with prefers-color-scheme). Every bar is labelled with its system and value, and
 the exact numbers are in tables.md (python3 tools/report.py article results article).
@@ -18,24 +18,30 @@ sys.path.insert(0, os.path.dirname(__file__))
 from report import load_matrix  # noqa: E402
 
 # system key -> (label, slot); colour follows the system in every figure
-SYSTEMS = [
+SYSTEMS = [  # display order; the slot (colour) stays with the system
+    ("postgres", "PostgreSQL", 4),
     ("proto-bcast-lease", "sqlite_bkrepl", 1),
     ("rqlite-weak", "rqlite", 2),
     ("dqlite", "dqlite", 3),
-    ("postgres", "PostgreSQL", 4),
+    ("litefs", "LiteFS", 8),
+    ("sqld", "libSQL", 7),
+    ("bedrock", "Bedrock", 5),
+    ("etcd", "etcd", 6),
 ]
-LIGHT = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]
-DARK = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b"]
+# the reference categorical palette's eight slots; the display order above (slots 4,1,2,3,8,7,5,6)
+# passes the adjacent-pair checks of dataviz/scripts/validate_palette.js in both modes
+LIGHT = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+DARK = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]
 SIZES = [1, 5, 10, 20]
 FONT = "font-family:system-ui,-apple-system,'Segoe UI',sans-serif"
 
 
 def style():
     css = [f"text{{{FONT};font-size:12px}}",
-           ".t{fill:#191919}.m{fill:#666}.g{stroke:#ebebeb}.ax{stroke:#bdbdbd}.h{font-weight:600;font-size:13px}"]
+           ".t{fill:#191919}.m{fill:#666}.g{stroke:#ebebeb}.ax{stroke:#bdbdbd}.k{stroke:#191919}.h{font-weight:600;font-size:13px}"]
     for i, c in enumerate(LIGHT, 1):
         css.append(f".s{i}{{stroke:{c};fill:{c}}}")
-    dark = [".t{fill:#efefef}.m{fill:#9c9c9c}.g{stroke:#2e2e2e}.ax{stroke:#555}"]
+    dark = [".t{fill:#efefef}.m{fill:#9c9c9c}.g{stroke:#2e2e2e}.ax{stroke:#555}.k{stroke:#efefef}"]
     for i, c in enumerate(DARK, 1):
         dark.append(f".s{i}{{stroke:{c};fill:{c}}}")
     return "<style>" + "".join(css) + "@media (prefers-color-scheme: dark){" + "".join(dark) + "}</style>"
@@ -80,13 +86,15 @@ def hbar_panel(x0, y0, w, title, groups, lo, hi, ticks, unit="", L=150, axis="",
     y = top
     for slot, label, items in groups:
         out.append(f'<text class="t" x="{x0}" y="{y+bar-1:.1f}">{label}</text>')
-        for name, v in items:
+        for it in items:  # (row label, value[, slot overriding the group's])
+            name, v = it[0], it[1]
+            sl = it[2] if len(it) > 2 else slot
             if name:
                 out.append(f'<text class="m" x="{x0+L-6}" y="{y+bar-1:.1f}" text-anchor="end">{name}</text>')
             if v and v > 0:
                 wpx = max(px(v) - px(lo), 1.5 if linear else 5)
                 r = min(3, wpx / 2, bar / 2)
-                out.append(f'<path class="s{slot}" d="M{px(lo):.1f},{y:.1f}h{wpx-r:.1f}a{r},{r} 0 0 1 {r},{r}v{bar-2*r}'
+                out.append(f'<path class="s{sl}" d="M{px(lo):.1f},{y:.1f}h{wpx-r:.1f}a{r},{r} 0 0 1 {r},{r}v{bar-2*r}'
                            f'a{r},{r} 0 0 1 -{r},{r}h{-(wpx-r):.1f}Z"><title>{label}{", " + name if name else ""}: '
                            f'{nice(float(f"{v:.3g}"), unit)}</title></path>')
                 out.append(f'<text class="t" style="font-size:11px" x="{px(lo)+wpx+4:.1f}" y="{y+bar-1:.1f}">'
@@ -225,17 +233,18 @@ def failover(faults, dst):
             continue
         crash = part = None
         for c in rep["checks"]:
+            # (seconds, elected?): a failed check means no new leader before the harness gave up
             if c["scenario"] == "leader-kill" and c["name"] == "new leader elected":
-                crash = dur(re.search(r"outage (\S+)", c["detail"]).group(1))
+                crash = (dur(re.search(r"outage (\S+)", c["detail"]).group(1)), c["outcome"] != "FAIL")
             if c["scenario"] == "partition-leader-minority" and c["name"] == "majority side elects a leader":
-                part = dur(re.search(r"after (\S+)", c["detail"]).group(1))
+                part = (dur(re.search(r"after (\S+)", c["detail"]).group(1)), c["outcome"] != "FAIL")
         if key == "postgres":
             label += " (3 nodes)"
         rows.append((slot, label, crash, part))
     bar, gap, L = 14, 8, 200
     body = [f'<text class="t" style="font-size:16px;font-weight:600" x="0" y="20">Failover: how long writes stop (shorter is better)</text>',
-            f'<text class="m" x="0" y="40">5 nodes (PostgreSQL: its 3 Patroni nodes), writers on every node; seconds</text>']
-    top, xmax = 50, 30
+            f'<text class="m" x="0" y="40">5 nodes (PostgreSQL: its 3 Patroni nodes), writers on every node; seconds, log scale</text>']
+    top, xmin, xmax = 50, 0.1, 30  # log scale: sub-second and 20+ s outages on one axis
     pw = W - L - 60
     for title, idx in [("Leader crash: longest write outage", 2),
                        ("Partition: time until the majority side elects a leader", 3)]:
@@ -243,24 +252,235 @@ def failover(faults, dst):
         body.append(f'<text class="t h" x="0" y="{top-12}">{title}</text>')
 
         def px(v):
-            return L + v / xmax * pw
+            v = min(max(v, xmin), xmax)
+            return L + (math.log10(v) - math.log10(xmin)) / (math.log10(xmax) - math.log10(xmin)) * pw
         ph = len(rows) * (bar + gap)
-        for t in range(0, xmax + 1, 5):
+        for t in (0.1, 0.3, 1, 3, 10, 30):
             body.append(f'<line class="g" x1="{px(t):.1f}" x2="{px(t):.1f}" y1="{top}" y2="{top+ph}"/>')
-            body.append(f'<text class="m" x="{px(t):.1f}" y="{top+ph+14}" text-anchor="middle">{t} s</text>')
+            body.append(f'<text class="m" x="{px(t):.1f}" y="{top+ph+14}" text-anchor="middle">{t:g} s</text>')
         for i, r in enumerate(rows):
             y = top + i * (bar + gap) + gap / 2
             body.append(f'<text class="t" x="{L-10}" y="{y+bar/2+4:.1f}" text-anchor="end">{r[1]}</text>')
-            v = r[idx]
-            wpx = max(v / xmax * pw, 5)
-            # bar anchored at 0 (square), rounded at the data end
-            body.append(f'<path class="s{r[0]}" d="M{px(0):.1f},{y:.1f}h{wpx-4:.1f}a4,4 0 0 1 4,4v{bar-8}a4,4 0 0 1 -4,4h{-(wpx-4):.1f}Z">'
+            v, elected = r[idx]
+            if not elected:  # nothing to measure: say what happened instead of drawing a duration
+                note = (f"no failover: writes stopped until the leader was restarted ({v:.0f} s)" if idx == 2
+                        else f"no leader elected within the {v:.0f} s limit")
+                body.append(f'<text class="m" x="{px(xmin)+6:.1f}" y="{y+bar/2+4:.1f}">{note}</text>')
+                continue
+            wpx = max(px(v) - px(xmin), 5)
+            # bar anchored at the axis start (square), rounded at the data end
+            body.append(f'<path class="s{r[0]}" d="M{px(xmin):.1f},{y:.1f}h{wpx-4:.1f}a4,4 0 0 1 4,4v{bar-8}a4,4 0 0 1 -4,4h{-(wpx-4):.1f}Z">'
                         f'<title>{r[1]}: {v:.2f} s</title></path>')
-            body.append(f'<text class="t" x="{px(0)+wpx+6:.1f}" y="{y+bar/2+4:.1f}">{v:.1f} s</text>')
+            body.append(f'<text class="t" x="{px(xmin)+wpx+6:.1f}" y="{y+bar/2+4:.1f}">{v:.1f} s</text>')
         top += ph + 30
     h = top
     open(os.path.join(dst, "fig-failover.svg"), "w").write(
         svg(W, h, body, "Write outage after a leader crash and time to elect after a partition, seconds"))
+
+
+def logpx(lo, hi, w):
+    """Map v in [lo, hi] (log scale) to 0..w."""
+    return lambda v: (math.log10(min(max(v, lo), hi)) - math.log10(lo)) / (math.log10(hi) - math.log10(lo)) * w
+
+
+def hbar(x, y, w, h, slot, left=False, tip=""):
+    """A bar from x, w px long (leftwards if left), square at the axis and rounded at the data end."""
+    w = max(w, 4)
+    r = min(3, w / 2, h / 2)
+    if left:
+        d = (f"M{x:.1f},{y:.1f}h{-(w-r):.1f}a{r},{r} 0 0 0 -{r},{r}v{h-2*r}a{r},{r} 0 0 0 {r},{r}h{w-r:.1f}Z")
+    else:
+        d = (f"M{x:.1f},{y:.1f}h{w-r:.1f}a{r},{r} 0 0 1 {r},{r}v{h-2*r}a{r},{r} 0 0 1 -{r},{r}h{-(w-r):.1f}Z")
+    return f'<path class="s{slot}" d="{d}"><title>{tip}</title></path>', w
+
+
+def chunked(y0, W, title, sizes, sides, C=96):
+    """Bars in chunks headed by cluster size, one row per system.
+
+    sides: [(heading, fn(key, n) -> value, unit, lo, hi, ticks)], one (bars to the right of the
+    system names) or two (a butterfly: the first grows leftwards from the names, the second
+    rightwards). Returns (svg parts, height)."""
+    bar, gap, head = 13, 4, 26
+    out = []
+    two = len(sides) == 2
+    cx = (W - C) / 2 if two else 0          # left edge of the name column
+    sw = (W - C) / 2 if two else W - C       # width of a side
+    xs = [cx, cx + C] if two else [C]        # axis origin of each side
+    out.append(f'<text class="t h" x="0" y="{y0+12}">{title}</text>')
+    y = y0 + 24
+    for k, (hd, *_r) in enumerate(sides):
+        if two and k == 0:
+            out.append(f'<text class="m" x="{xs[0]-4}" y="{y+10}" text-anchor="end">\u2190 {hd}</text>')
+        else:
+            out.append(f'<text class="m" x="{xs[k]+4}" y="{y+10}">{hd} \u2192</text>' if two else
+                       f'<text class="m" x="{xs[k]}" y="{y+10}">{hd}</text>')
+    y += 18
+    top = y
+    rows = []
+    for n in sizes:
+        rows.append(("head", n, y))
+        y += head
+        for key, label, slot in SYSTEMS:
+            rows.append(("bar", (key, label, slot, n), y))
+            y += bar + gap
+    bottom = y
+    # grid lines and ticks per side
+    for k, (_hd, _fn, unit, lo, hi, ticks) in enumerate(sides):
+        px = logpx(lo, hi, sw - 44)
+        for t in ticks:
+            x = xs[k] - px(t) if two and k == 0 else xs[k] + px(t)
+            out.append(f'<line class="g" x1="{x:.1f}" x2="{x:.1f}" y1="{top}" y2="{bottom}"/>')
+            out.append(f'<text class="m" x="{x:.1f}" y="{bottom+14}" text-anchor="middle">{nice(t)}{unit.strip() and " " + unit.strip() if t == ticks[-1] else ""}</text>')
+    for kind, v, ry in rows:
+        if kind == "head":
+            out.append(f'<line class="ax" x1="0" x2="{W}" y1="{ry+6}" y2="{ry+6}"/>')
+            out.append(f'<text class="t" style="font-weight:600" x="{cx + C/2 if two else 0}" y="{ry+20}" '
+                       f'text-anchor="{"middle" if two else "start"}">{v} node{"s" if v > 1 else ""}</text>')
+            continue
+        key, label, slot, n = v
+        out.append(f'<text class="t" x="{cx + C/2 if two else C-8}" y="{ry+bar-2}" '
+                   f'text-anchor="{"middle" if two else "end"}">{label}</text>')
+        for k, (hd, fn, unit, lo, hi, _t) in enumerate(sides):
+            val = fn(key, n)
+            if not val:
+                continue
+            px = logpx(lo, hi, sw - 44)
+            left = two and k == 0
+            o = xs[k] - 4 if left else xs[k] + 4
+            path, wpx = hbar(o, ry, px(val), bar, slot, left, f"{label}, {n} nodes, {hd}: {nice(float(f'{val:.3g}'), unit)}")
+            out.append(path)
+            tx = o - wpx - 4 if left else o + wpx + 4
+            out.append(f'<text class="t" style="font-size:11px" x="{tx:.1f}" y="{ry+bar-2}" '
+                       f'text-anchor="{"end" if left else "start"}">{nice(float(f"{val:.2g}"), unit)}</text>')
+    return out, bottom - y0 + 20
+
+
+def per_replica(y0, W, rows, sizes, C=96):
+    """One bar per system: replication bytes per write per replica (bytes / (n-1)), averaged over
+    the cluster sizes, labelled with its range across them."""
+    bar, gap = 13, 4
+    lo, hi, ticks = 100, 30000, [100, 1000, 10000]
+    px = logpx(lo, hi, W - C - 120)
+    out = [f'<text class="t h" x="0" y="{y0+12}">Replication overhead</text>',
+           f'<text class="m" x="{C}" y="{y0+34}">bytes sent between nodes per write, per replica; mean over {", ".join(map(str, sizes))} nodes (range)</text>']
+    top = y0 + 44
+    y = top + 4
+    for key, label, slot in SYSTEMS:
+        vs = [bytes_per_write(rows, key, n) / (n - 1) for n in sizes if bytes_per_write(rows, key, n)]
+        if not vs:
+            continue
+        v = sum(vs) / len(vs)
+        out.append(f'<text class="t" x="{C-8}" y="{y+bar-2}" text-anchor="end">{label}</text>')
+        path, wpx = hbar(C + 4, y, px(v), bar, slot, False,
+                         f"{label}: " + ", ".join(f"{n} nodes {x:.0f} B" for n, x in zip(sizes, vs)))
+        out.append(path)
+        out.append(f'<text class="t" style="font-size:11px" x="{C+4+wpx+4:.1f}" y="{y+bar-2}">'
+                   f'{nice(float(f"{v:.2g}"), "B")}  <tspan class="m">({nice(float(f"{min(vs):.2g}"))}\u2013{nice(float(f"{max(vs):.2g}"), "B")})</tspan></text>')
+        y += bar + gap
+    for t in ticks:
+        x = C + 4 + px(t)
+        out.insert(2, f'<line class="g" x1="{x:.1f}" x2="{x:.1f}" y1="{top}" y2="{y}"/>')
+        out.append(f'<text class="m" x="{x:.1f}" y="{y+14}" text-anchor="middle">{nice(t, "B")}</text>')
+    return out, y - y0 + 20
+
+
+def failover_times(faults):
+    """system key -> {"crash": (s, elected), "partition": (s, elected)} from the fault run."""
+    out = {}
+    for rep in faults:
+        d = out.setdefault(rep["system"], {})
+        for c in rep["checks"]:
+            if c["scenario"] == "leader-kill" and c["name"] == "new leader elected":
+                d["crash"] = (dur(re.search(r"outage (\S+)", c["detail"]).group(1)), c["outcome"] != "FAIL")
+            if c["scenario"] == "partition-leader-minority" and c["name"] == "majority side elects a leader":
+                d["partition"] = (dur(re.search(r"after (\S+)", c["detail"]).group(1)), c["outcome"] != "FAIL")
+    return out
+
+
+def summary(rows, faults, dst, n=10):
+    """The article's first-page figure: two tables, one row per system and a small log-scale bar
+    per column. Top: median read and write latency per client at 10% writes on n nodes. Bottom: failover times from the fault run (5 nodes) and replication bytes per
+    replica on n nodes."""
+    wf = 0.10
+    W, C, bar, gap = 760, 104, 14, 8
+    fo = failover_times(faults)
+
+    def lat(f):
+        return lambda k: ((cell(rows, k, n, wf) or {}).get(f), True)
+
+    def fail(which):
+        return lambda k: fo.get(k, {}).get(which, (None, True))
+
+    def per_rep(k):
+        b = bytes_per_write(rows, k, n)
+        return (b / (n - 1) if b else None), True
+    ms = lambda v: nice(float(f"{v:.2g}"), " ms")
+    sec = lambda v: f"{v:.2f} s" if v < 1 else f"{v:.1f} s" if v < 10 else f"{v:.0f} s"
+    by = lambda v: nice(float(f"{v:.2g}"), " B")
+
+    def table(y0, title, notes, cols):
+        """cols: (heading, unit line, value fn -> (v, ok), (lo, hi) log scale, label fn, idle fn,
+        text when not ok). Returns (svg parts, bottom y)."""
+        cw = (W - C) / len(cols)
+        out = [f'<text class="t" style="font-size:14px;font-weight:600" x="0" y="{y0+14}">{title}</text>']
+        y = y0 + 14
+        for t in notes:
+            y += 16
+            out.append(f'<text class="m" x="0" y="{y}">{t}</text>')
+        top = y + 14
+        for j, (hd, sub, *_r) in enumerate(cols):
+            x = C + j * cw
+            out.append(f'<text class="t" style="font-weight:600" x="{x+6:.1f}" y="{top+12}">{hd}</text>')
+            out.append(f'<text class="m" style="font-size:11px" x="{x+6:.1f}" y="{top+26}">{sub}</text>')
+        y = top + 38
+        out.append(f'<line class="ax" x1="0" x2="{W}" y1="{y}" y2="{y}"/>')
+        y += gap
+        for key, label, slot in SYSTEMS:
+            out.append(f'<text class="t" x="{C-8}" y="{y+bar-3}" text-anchor="end">{label}</text>')
+            for j, (hd, _s, fn, (lo, hi), fmt, idl, none) in enumerate(cols):
+                x = C + j * cw + 6
+                v, ok = fn(key)
+                if v is None:
+                    continue
+                if not ok:  # no new leader: nothing to draw
+                    out.append(f'<text class="m" style="font-size:11px" x="{x:.1f}" y="{y+bar-3}">{none(v)}</text>')
+                    continue
+                px = logpx(lo, hi, cw - 70)
+                iv = idl(key) if idl else None
+                path, wpx = hbar(x, y, px(v), bar, slot, False,
+                                 f"{label}, {hd}: {fmt(v)}" + (f"; idle {fmt(iv)}" if iv else ""))
+                out.append(path)
+                if iv:  # idle latency: one client on a non-leader node, nothing else running
+                    ix = x + max(px(iv), 2)
+                    out.append(f'<line class="k" stroke-width="2" x1="{ix:.1f}" x2="{ix:.1f}" y1="{y-3}" y2="{y+bar+3}">'
+                               f'<title>{label}, {hd}, idle: {fmt(iv)}</title></line>')
+                    wpx = max(wpx, ix - x)
+                out.append(f'<text class="t" style="font-size:11px" x="{x+wpx+4:.1f}" y="{y+bar-3}">{fmt(v)}</text>')
+            y += bar + gap
+        for j in range(1, len(cols)):
+            x = C + j * cw
+            out.append(f'<line class="g" x1="{x:.1f}" x2="{x:.1f}" y1="{top}" y2="{y}"/>')
+        out.append(f'<line class="ax" x1="0" x2="{W}" y1="{y}" y2="{y}"/>')
+        return out, y
+
+    body = [f'<text class="t" style="font-size:16px;font-weight:600" x="0" y="20">At a glance: {n} nodes, 10% writes (lower is better)</text>',
+            f'<text class="m" x="0" y="40">2 clients per node, 1 ms one-way delay between nodes; medians of three runs; bars on log scales.</text>']
+    p1, y = table(60, "Latency", [
+        "Median per client under load: every client weighs the same, however many queries it made."], [
+        ("Read", "median per client", lat("read_p50_ms"), (0.03, 300), ms, None, None),
+        ("Write", "median per client", lat("write_p50_ms"), (0.03, 300), ms, None, None),
+    ])
+    p2, y = table(y + 30, "Failure recovery and network overhead", [
+        f"Failover from the fault tests on 5 nodes (PostgreSQL: its 3 Patroni nodes); replication on {n} nodes."], [
+        ("Failover: crash", "writes stopped", fail("crash"), (0.03, 60), sec, None, lambda v: "none until restarted"),
+        ("Failover: partition", "until new leader", fail("partition"), (0.03, 60), sec, None, lambda v: f"none in {v:.0f} s"),
+        ("Replication", "bytes/write/replica", per_rep, (30, 10000), by, None, None),
+    ])
+    body += p1 + p2
+    body.append(f'<text class="m" style="font-size:11px" x="0" y="{y+18}">Bedrock\u2019s 0.06 s crash failover lost 3 acknowledged writes; '
+                f'libSQL has no failover by design. Other node counts and write mixes: tables.md.</text>')
+    open(os.path.join(dst, "fig-summary.svg"), "w").write(
+        svg(W, y + 30, body, f"Median read and write latency, failover time and replication bytes per replica, {n} nodes at 10% writes"))
 
 
 def dur(s):
@@ -272,11 +492,13 @@ def dur(s):
 def main():
     src, dst = sys.argv[1], sys.argv[2]
     rows = load_matrix(src)
-    for linear in (True, False):  # the article uses the linear versions; -log for comparison
+    for linear in (True, False):  # the article uses the -log versions (values span 2-4 decades)
         throughput(rows, dst, linear)
         latency(rows, dst, linear)
         bandwidth(rows, dst, linear)
-    failover(json.load(open(os.path.join(src, "faults.json"))), dst)
+    faults = json.load(open(os.path.join(src, "faults.json")))
+    summary(rows, faults, dst)
+    failover(faults, dst)
 
 
 if __name__ == "__main__":

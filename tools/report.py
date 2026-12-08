@@ -17,10 +17,14 @@ import sys
 MODES = {
     # display order: system key, label, colour
     "article": [
+        ("postgres", "PostgreSQL (3 Patroni + async replicas)", "#6d597a"),
         ("proto-bcast-lease", "sqlite_bkrepl", "#2a9d8f"),
         ("rqlite-weak", "rqlite (weak reads, the default)", "#f4a261"),
         ("dqlite", "dqlite", "#e76f51"),
-        ("postgres", "PostgreSQL (3 Patroni + async replicas)", "#6d597a"),
+        ("litefs", "LiteFS (Consul lease, async replicas)", "#ec4647"),
+        ("sqld", "libSQL sqld (fixed primary, async replicas)", "#6a4ce2"),
+        ("bedrock", "Bedrock (async commit)", "#ee7fac"),
+        ("etcd", "etcd (key-value, linearizable reads)", "#008a17"),
     ],
     "variants": [
         ("proto-bcast-lease", "bcast commit + lease reads", "#2a9d8f"),
@@ -100,11 +104,14 @@ class Report:
         return "\n".join(out)
 
     def latency_table(self, rows, wf):
-        out = ["| system | nodes | read p50 / p99 (ms) | write p50 / p99 (ms) | idle write from a follower (ms) | idle read (ms) | errors |",
-               "|---|---|---|---|---|---|---|"]
+        # p50/p99 weigh every client equally; "pooled" counts every sample once (earlier runs only had that)
+        out = ["| system | nodes | read p50 / p99 (ms) | write p50 / p99 (ms) | pooled read / write p50 (ms) | idle write from a follower (ms) | idle read (ms) | errors |",
+               "|---|---|---|---|---|---|---|---|"]
         for r in sorted([r for r in rows if r["write_frac"] == wf], key=lambda r: (self.order[r["system"]], r["nodes"])):
+            pooled = (f"{ms(r['pooled_read_p50_ms'])} / {ms(r['pooled_write_p50_ms'])}"
+                      if r.get("pooled_read_p50_ms") else "—")
             out.append(f"| {self.label[r['system']]} | {r['nodes']} | {ms(r['read_p50_ms'])} / {ms(r['read_p99_ms'])} | "
-                       f"{ms(r['write_p50_ms'])} / {ms(r['write_p99_ms'])} | {ms(r['idle_write_p50_ms'])} | {ms(r['idle_read_p50_ms'])} | {r['errors']} |")
+                       f"{ms(r['write_p50_ms'])} / {ms(r['write_p99_ms'])} | {pooled} | {ms(r['idle_write_p50_ms'])} | {ms(r['idle_read_p50_ms'])} | {r['errors']} |")
         return "\n".join(out)
 
     @staticmethod

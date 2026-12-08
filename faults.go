@@ -454,7 +454,7 @@ func runFaultSystem(name string, n int, delay time.Duration, only map[string]boo
 		// 2. stale-read probe on a healthy cluster
 		f.scenario = "stale-reads-healthy"
 		if n > 1 {
-			leader := sys.Leader()
+			leader := settledLeader(sys)
 			reads, stale, lag, errs := f.staleProbe(without(nodes, leader), 100)
 			f.check("read after acknowledged write (other nodes)", f.judgeStale(stale, lag),
 				fmt.Sprintf("reads=%d stale=%d max-lag=%v errors=%d (claim: %s)", reads, stale, lag.Round(time.Millisecond), errs, readClaim[name]))
@@ -466,7 +466,7 @@ func runFaultSystem(name string, n int, delay time.Duration, only map[string]boo
 		f.scenario = "leader-kill"
 		logs = nil
 		base = f.counter()
-		leader = sys.Leader()
+		leader = settledLeader(sys)
 		w = f.startWriters(localWriters(nodes))
 		time.Sleep(time.Second)
 		tKill := time.Now()
@@ -487,7 +487,7 @@ func runFaultSystem(name string, n int, delay time.Duration, only map[string]boo
 		f.scenario = "partition-leader-minority"
 		logs = nil
 		base = f.counter()
-		leader = sys.Leader()
+		leader = settledLeader(sys)
 		minority := []int{leader}
 		if n >= 5 {
 			minority = append(minority, (leader+1)%n)
@@ -539,7 +539,7 @@ func runFaultSystem(name string, n int, delay time.Duration, only map[string]boo
 			}
 			return nl >= 0 && !contains(minority, nl)
 		})
-		f.check("majority side elects a leader", passFail(ok), fmt.Sprintf("n%d after %v", nl, time.Since(tCut).Round(time.Millisecond)))
+		f.check("majority side elects a leader", passFail(ok), fmt.Sprintf("n%d -> n%d after %v", leader, nl, time.Since(tCut).Round(time.Millisecond)))
 		sr := <-staleRes
 		outcome := "PASS"
 		if sr[1] > 0 {
@@ -572,7 +572,7 @@ func runFaultSystem(name string, n int, delay time.Duration, only map[string]boo
 		f.scenario = "isolated-server"
 		logs = nil
 		base = f.counter()
-		leader = sys.Leader()
+		leader = settledLeader(sys)
 		iso := (leader + 1) % n
 		w = f.startWriters(localWriters(nodes))
 		time.Sleep(500 * time.Millisecond)
@@ -629,7 +629,7 @@ func runFaultSystem(name string, n int, delay time.Duration, only map[string]boo
 		f.scenario = "isolated-client"
 		logs = nil
 		base = f.counter()
-		leader = sys.Leader()
+		leader = settledLeader(sys)
 		entry := (leader + 1) % n
 		w = f.startWriters([]host{clientHost(0), host(entry)}, []int{entry, entry})
 		time.Sleep(time.Second)
@@ -672,7 +672,7 @@ func indexOf(a []int, x int) int {
 
 func runFaults(args []string) {
 	fs := flag.NewFlagSet("faults", flag.ExitOnError)
-	systems := fs.String("systems", "proto-bcast-lease,dqlite,rqlite-weak,postgres", "systems")
+	systems := fs.String("systems", "proto-bcast-lease,dqlite,rqlite-weak,postgres,litefs,sqld,bedrock,etcd", "systems")
 	n := fs.Int("n", 5, "cluster size (postgres: 3)")
 	delay := fs.Duration("delay", time.Millisecond, "one-way delay")
 	out := fs.String("out", "results/faults.json", "results file (merged by system)")
@@ -719,4 +719,13 @@ func runFaults(args []string) {
 			}
 		}
 	}
+}
+
+// settledLeader waits (up to 30 s) for the system to report a leader before a scenario aims
+// a fault at it; right after a previous scenario a system may briefly report none, and a
+// scenario built around "node -1" would never cut off the real leader.
+func settledLeader(sys System) int {
+	l := -1
+	waitFor(30*time.Second, func() bool { l = sys.Leader(); return l >= 0 })
+	return l
 }

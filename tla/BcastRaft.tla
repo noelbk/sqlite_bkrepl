@@ -15,12 +15,29 @@
 (* acknowledged write that a later leader overwrites.                      *)
 (*                                                                         *)
 (* Network: a set of in-flight messages, delivered in any order or dropped *)
-(* (loss, reordering).  Duplicates are not modelled.  Crashes are covered  *)
-(* by nodes simply not taking steps (term, vote, log are durable).         *)
+(* (loss, reordering).  Duplicates are not modelled.                       *)
+(*                                                                         *)
+(* Durability: appends update the in-memory log; Persist writes it to disk *)
+(* later (the prototype's background log writer).  durLen[i] is how much   *)
+(* of log[i] is on disk.  Crash(i) loses everything else in memory: the    *)
+(* unpersisted log suffix, order-acks, votes received.  Rules the          *)
+(* prototype follows and the model checks:                                 *)
+(*  - followers send order-acks only for entries on disk, and report only  *)
+(*    durable entries as matching (AckBeforeDurable = TRUE breaks this;    *)
+(*    TLC then finds a lost acknowledged write);                           *)
+(*  - the leader sends only entries on its own disk;                       *)
+(*  - elections compare the durable log;                                   *)
+(*  - an order-ack is sent only in the term the entry was delivered in      *)
+(*    (AckOldTerm = TRUE drops this; TLC finds a lost acknowledged write).  *)
+(* Commit notices: a receiver that commits (idx, term) tells every node;   *)
+(* a node holding that entry may commit up to idx (log matching).          *)
+(* Order-acks also go to the leader for its own writes.  Append replies    *)
+(* (AER) may be dropped like any message, which covers periodic acks.      *)
 (***************************************************************************)
 EXTENDS Naturals, Sequences, FiniteSets, TLC
 
-CONSTANTS Server, Value, MaxTerm, MaxLogLen, MaxMsgs, CheckDeliveredTerm, Nil
+CONSTANTS Server, Value, MaxTerm, MaxLogLen, MaxMsgs, CheckDeliveredTerm, Nil,
+          MaxCrashes, AckBeforeDurable, AckOldTerm
 
 VARIABLES
     currentTerm, role, votedFor, log, commitIndex,
@@ -29,15 +46,20 @@ VARIABLES
     msgs,        \* the network
     acked,       \* ghost: writes acknowledged to a client, as [idx, entry]
     leaderCommitted, \* ghost: entries the leader committed, as [idx, entry]
-    written      \* ghost: values already submitted by clients
+    written,     \* ghost: values already submitted by clients
+    durLen,      \* durLen[i]: log[i][1..durLen[i]] is on disk
+    dterm,       \* dterm[i][k]: term of the leader that delivered log[i][k] (0: none pending)
+    crashes      \* number of crashes so far (bounded by MaxCrashes)
 
 vars == <<currentTerm, role, votedFor, log, commitIndex, votesGranted,
-          matchIndex, oacks, msgs, acked, leaderCommitted, written>>
+          matchIndex, oacks, msgs, acked, leaderCommitted, written, durLen, dterm, crashes>>
+pvars == <<durLen, dterm, crashes>>
 
 Quorum(S) == Cardinality(S) * 2 > Cardinality(Server)
 LastTerm(l) == IF Len(l) = 0 THEN 0 ELSE l[Len(l)].term
 Min(a, b) == IF a < b THEN a ELSE b
 Max(a, b) == IF a > b THEN a ELSE b
+DLog(i) == SubSeq(log[i], 1, durLen[i])
 
 Send(m) == msgs' = msgs \cup {m}
 Reply(req, m) == msgs' = (msgs \ {req}) \cup {m}
@@ -45,6 +67,7 @@ Reply(req, m) == msgs' = (msgs \ {req}) \cup {m}
 Drop(m) ==
     /\ msgs' = msgs \ {m}
     /\ UNCHANGED <<currentTerm, role, votedFor, log, commitIndex, votesGranted, matchIndex, oacks, acked, leaderCommitted, written>>
+    /\ UNCHANGED pvars
 
 Init ==
     /\ currentTerm = [s \in Server |-> 0]
@@ -59,6 +82,9 @@ Init ==
     /\ acked = {}
     /\ leaderCommitted = {}
     /\ written = {}
+    /\ durLen = [s \in Server |-> 0]
+    /\ dterm = [s \in Server |-> [k \in 1..MaxLogLen |-> 0]]
+    /\ crashes = 0
 
 ---------------------------------------------------------------------------
 (* Elections *)
@@ -71,8 +97,9 @@ Timeout(i) ==
     /\ votedFor' = [votedFor EXCEPT ![i] = i]
     /\ votesGranted' = [votesGranted EXCEPT ![i] = {i}]
     /\ msgs' = msgs \cup {[type |-> "RV", from |-> i, to |-> j, term |-> currentTerm[i] + 1,
-                           lastIdx |-> Len(log[i]), lastTerm |-> LastTerm(log[i])] : j \in Server \ {i}}
+                           lastIdx |-> durLen[i], lastTerm |-> LastTerm(DLog(i))] : j \in Server \ {i}}
     /\ UNCHANGED <<log, commitIndex, matchIndex, oacks, acked, leaderCommitted, written>>
+    /\ UNCHANGED pvars
 
 \* Any message with a higher term makes the receiver adopt it and step down.
 UpdateTerm(i, m) ==
@@ -82,27 +109,31 @@ UpdateTerm(i, m) ==
     /\ role' = [role EXCEPT ![i] = "follower"]
     /\ votedFor' = [votedFor EXCEPT ![i] = Nil]
     /\ UNCHANGED <<log, commitIndex, votesGranted, matchIndex, oacks, msgs, acked, leaderCommitted, written>>
+    /\ UNCHANGED pvars
 
 HandleRV(i, m) ==
     /\ m.type = "RV" /\ m.to = i /\ m.term = currentTerm[i]
-    /\ LET upToDate == \/ m.lastTerm > LastTerm(log[i])
-                       \/ m.lastTerm = LastTerm(log[i]) /\ m.lastIdx >= Len(log[i])
+    /\ LET upToDate == \/ m.lastTerm > LastTerm(DLog(i))
+                       \/ m.lastTerm = LastTerm(DLog(i)) /\ m.lastIdx >= durLen[i]
            grant == upToDate /\ votedFor[i] \in {Nil, m.from}
        IN /\ votedFor' = [votedFor EXCEPT ![i] = IF grant THEN m.from ELSE @]
           /\ Reply(m, [type |-> "RVR", from |-> i, to |-> m.from, term |-> currentTerm[i], granted |-> grant])
     /\ UNCHANGED <<currentTerm, role, log, commitIndex, votesGranted, matchIndex, oacks, acked, leaderCommitted, written>>
+    /\ UNCHANGED pvars
 
 HandleRVR(i, m) ==
     /\ m.type = "RVR" /\ m.to = i /\ m.term = currentTerm[i] /\ role[i] = "candidate" /\ m.granted
     /\ votesGranted' = [votesGranted EXCEPT ![i] = @ \cup {m.from}]
     /\ msgs' = msgs \ {m}
     /\ UNCHANGED <<currentTerm, role, votedFor, log, commitIndex, matchIndex, oacks, acked, leaderCommitted, written>>
+    /\ UNCHANGED pvars
 
 BecomeLeader(i) ==
     /\ role[i] = "candidate" /\ Quorum(votesGranted[i])
     /\ role' = [role EXCEPT ![i] = "leader"]
     /\ matchIndex' = [matchIndex EXCEPT ![i] = [t \in Server |-> 0]]
     /\ UNCHANGED <<currentTerm, votedFor, log, commitIndex, votesGranted, oacks, msgs, acked, leaderCommitted, written>>
+    /\ UNCHANGED pvars
 
 ---------------------------------------------------------------------------
 (* Writes *)
@@ -114,6 +145,7 @@ ClientWrite(r, v) ==
     /\ written' = written \cup {v}
     /\ Send([type |-> "BC", from |-> r, val |-> v])
     /\ UNCHANGED <<currentTerm, role, votedFor, log, commitIndex, votesGranted, matchIndex, oacks, acked, leaderCommitted>>
+    /\ UNCHANGED pvars
 
 \* The leader orders a broadcast write by appending it.
 LeaderAppend(i, m) ==
@@ -123,40 +155,78 @@ LeaderAppend(i, m) ==
     /\ log' = [log EXCEPT ![i] = Append(@, [term |-> currentTerm[i], val |-> m.val, origin |-> m.from])]
     /\ msgs' = msgs \ {m}
     /\ UNCHANGED <<currentTerm, role, votedFor, commitIndex, votesGranted, matchIndex, oacks, acked, leaderCommitted, written>>
+    /\ UNCHANGED pvars
 
-\* The leader sends an append for any prefix point p (over-approximates nextIndex).
+\* The leader sends an append for any prefix point p (over-approximates nextIndex),
+\* carrying an entry only if it is on the leader's disk.
 SendAppend(i, j, p) ==
     /\ role[i] = "leader" /\ i # j /\ p <= Len(log[i])
-    /\ LET ents == IF p < Len(log[i]) THEN <<log[i][p + 1]>> ELSE <<>>
+    /\ LET ents == IF p < durLen[i] THEN <<log[i][p + 1]>> ELSE <<>>
        IN Send([type |-> "AE", from |-> i, to |-> j, term |-> currentTerm[i],
                 prevIdx |-> p, prevTerm |-> IF p = 0 THEN 0 ELSE log[i][p].term,
                 ents |-> ents, commit |-> Min(commitIndex[i], p + Len(ents))])
     /\ UNCHANGED <<currentTerm, role, votedFor, log, commitIndex, votesGranted, matchIndex, oacks, acked, leaderCommitted, written>>
+    /\ UNCHANGED pvars
 
 HandleAE(i, m) ==
     /\ m.type = "AE" /\ m.to = i /\ m.term = currentTerm[i]
     /\ m.prevIdx <= Len(log[i])
     /\ IF m.prevIdx = 0 THEN TRUE ELSE log[i][m.prevIdx].term = m.prevTerm
     /\ LET idx == m.prevIdx + 1
-           newLog == IF m.ents = <<>> THEN log[i]
-                     ELSE IF Len(log[i]) >= idx /\ log[i][idx].term = m.ents[1].term THEN log[i]
-                     ELSE Append(SubSeq(log[i], 1, m.prevIdx), m.ents[1])
+           new == m.ents # <<>> /\ ~(Len(log[i]) >= idx /\ log[i][idx].term = m.ents[1].term)
+           newLog == IF new THEN Append(SubSeq(log[i], 1, m.prevIdx), m.ents[1]) ELSE log[i]
+           newDur == IF new THEN Min(durLen[i], m.prevIdx) ELSE durLen[i]
+           ackDur == IF AckBeforeDurable THEN Len(newLog) ELSE newDur
            match == m.prevIdx + Len(m.ents)
            e == m.ents[1]
            ack == [type |-> "OA", from |-> i, to |-> e.origin, idx |-> idx,
                    eterm |-> e.term, dterm |-> m.term]
        IN /\ log' = [log EXCEPT ![i] = newLog]
+          /\ durLen' = [durLen EXCEPT ![i] = newDur]
+          /\ dterm' = IF new /\ ~AckBeforeDurable THEN [dterm EXCEPT ![i][idx] = m.term] ELSE dterm
           /\ role' = [role EXCEPT ![i] = "follower"]
           /\ commitIndex' = [commitIndex EXCEPT ![i] = Max(@, Min(m.commit, match))]
-          /\ msgs' = (msgs \ {m}) \cup {[type |-> "AER", from |-> i, to |-> m.from, term |-> currentTerm[i], match |-> match]}
-                          \cup (IF m.ents # <<>> /\ e.origin # m.from THEN {ack} ELSE {})
-    /\ UNCHANGED <<currentTerm, votedFor, votesGranted, matchIndex, oacks, acked, leaderCommitted, written>>
+          /\ msgs' = (msgs \ {m}) \cup {[type |-> "AER", from |-> i, to |-> m.from, term |-> currentTerm[i], match |-> Min(match, ackDur)]}
+                          \cup (IF new /\ AckBeforeDurable THEN {ack} ELSE {})
+    /\ UNCHANGED <<currentTerm, votedFor, votesGranted, matchIndex, oacks, acked, leaderCommitted, written, crashes>>
+
+\* The background log writer: everything in memory reaches the disk; a follower then sends
+\* the order-acks that waited for it (to the entry's receiver, the leader included), but only
+\* while it is still in the term in which the entry was delivered.  Without that check
+\* (AckOldTerm = TRUE) TLC finds: a follower holds an entry only in memory, votes (on its
+\* durable log) for a candidate that lacks it, then persists it and acks the old leader, which
+\* commits a write the new leader doesn't have.
+Persist(i) ==
+    /\ durLen[i] < Len(log[i])
+    /\ durLen' = [durLen EXCEPT ![i] = Len(log[i])]
+    /\ dterm' = [dterm EXCEPT ![i] = [k \in 1..MaxLogLen |-> IF k > durLen[i] /\ k <= Len(log[i]) THEN 0 ELSE @[k]]]
+    /\ msgs' = msgs \cup {[type |-> "OA", from |-> i, to |-> log[i][k].origin, idx |-> k,
+                           eterm |-> log[i][k].term, dterm |-> dterm[i][k]] :
+                          k \in {k \in durLen[i] + 1 .. Len(log[i]) :
+                                    role[i] # "leader" /\
+                                    IF AckOldTerm THEN dterm[i][k] # 0 ELSE dterm[i][k] = currentTerm[i]}}
+    /\ UNCHANGED <<currentTerm, role, votedFor, log, commitIndex, votesGranted, matchIndex, oacks, acked, leaderCommitted, written, crashes>>
+
+\* A crash loses what is only in memory.  On restart commitIndex is the applied index,
+\* which never exceeds the durable log.
+Crash(i) ==
+    /\ crashes < MaxCrashes
+    /\ crashes' = crashes + 1
+    /\ log' = [log EXCEPT ![i] = DLog(i)]
+    /\ commitIndex' = [commitIndex EXCEPT ![i] = Min(@, durLen[i])]
+    /\ role' = [role EXCEPT ![i] = "follower"]
+    /\ votesGranted' = [votesGranted EXCEPT ![i] = {}]
+    /\ matchIndex' = [matchIndex EXCEPT ![i] = [t \in Server |-> 0]]
+    /\ oacks' = [oacks EXCEPT ![i] = {}]
+    /\ dterm' = [dterm EXCEPT ![i] = [k \in 1..MaxLogLen |-> 0]]
+    /\ UNCHANGED <<currentTerm, votedFor, msgs, acked, leaderCommitted, written, durLen>>
 
 HandleAER(i, m) ==
     /\ m.type = "AER" /\ m.to = i /\ m.term = currentTerm[i] /\ role[i] = "leader"
     /\ matchIndex' = [matchIndex EXCEPT ![i][m.from] = Max(@, m.match)]
     /\ msgs' = msgs \ {m}
     /\ UNCHANGED <<currentTerm, role, votedFor, log, commitIndex, votesGranted, oacks, acked, leaderCommitted, written>>
+    /\ UNCHANGED pvars
 
 \* Ordinary Raft commit by the leader.
 LeaderCommit(i, idx) ==
@@ -166,6 +236,7 @@ LeaderCommit(i, idx) ==
     /\ commitIndex' = [commitIndex EXCEPT ![i] = idx]
     /\ leaderCommitted' = leaderCommitted \cup {[idx |-> k, entry |-> log[i][k]] : k \in 1..idx}
     /\ UNCHANGED <<currentTerm, role, votedFor, log, votesGranted, matchIndex, oacks, msgs, acked, written>>
+    /\ UNCHANGED pvars
 
 \* The receiver collects order-acks.
 HandleOA(o, m) ==
@@ -173,6 +244,7 @@ HandleOA(o, m) ==
     /\ oacks' = [oacks EXCEPT ![o] = @ \cup {m}]
     /\ msgs' = msgs \ {m}
     /\ UNCHANGED <<currentTerm, role, votedFor, log, commitIndex, votesGranted, matchIndex, acked, leaderCommitted, written>>
+    /\ UNCHANGED pvars
 
 \* The receiver commits its own write on a majority and acknowledges the client.
 \* Counted: the leader of the entry's term (which appended it) + valid order-acks.
@@ -185,14 +257,27 @@ OriginCommit(o, idx) ==
        IN /\ Cardinality(ackers) + 1 > Cardinality(Server) \div 2
           /\ commitIndex' = [commitIndex EXCEPT ![o] = idx]
           /\ acked' = acked \cup {[idx |-> idx, entry |-> e]}
-    /\ UNCHANGED <<currentTerm, role, votedFor, log, votesGranted, matchIndex, oacks, msgs, leaderCommitted, written>>
+          /\ msgs' = msgs \cup {[type |-> "CN", from |-> o, to |-> j, idx |-> idx, eterm |-> e.term] : j \in Server \ {o}}
+    /\ UNCHANGED <<currentTerm, role, votedFor, log, votesGranted, matchIndex, oacks, leaderCommitted, written>>
+    /\ UNCHANGED pvars
+
+\* A commit notice: if we hold the entry (same index and term), everything up to it is
+\* committed (log matching).  Otherwise the notice waits (or is lost).
+HandleCN(i, m) ==
+    /\ m.type = "CN" /\ m.to = i
+    /\ m.idx <= Len(log[i]) /\ log[i][m.idx].term = m.eterm
+    /\ commitIndex' = [commitIndex EXCEPT ![i] = Max(@, m.idx)]
+    /\ msgs' = msgs \ {m}
+    /\ UNCHANGED <<currentTerm, role, votedFor, log, votesGranted, matchIndex, oacks, acked, leaderCommitted, written>>
+    /\ UNCHANGED pvars
 
 ---------------------------------------------------------------------------
 Next ==
-    \/ \E i \in Server : Timeout(i) \/ BecomeLeader(i)
+    \/ \E i \in Server : Timeout(i) \/ BecomeLeader(i) \/ Persist(i) \/ Crash(i)
     \/ \E i \in Server, m \in msgs :
           \/ UpdateTerm(i, m) \/ HandleRV(i, m) \/ HandleRVR(i, m)
           \/ LeaderAppend(i, m) \/ HandleAE(i, m) \/ HandleAER(i, m) \/ HandleOA(i, m)
+          \/ HandleCN(i, m)
     \/ \E m \in msgs : Drop(m)
     \/ \E r \in Server, v \in Value : ClientWrite(r, v)
     \/ \E i, j \in Server, p \in 0..MaxLogLen : SendAppend(i, j, p)

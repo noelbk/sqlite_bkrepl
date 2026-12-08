@@ -32,10 +32,18 @@ type MatrixResult struct {
 	OpsPerSec    float64 `json:"ops_per_s"`
 	ReadsPerSec  float64 `json:"reads_per_s"`
 	WritesPerSec float64 `json:"writes_per_s"`
-	ReadP50      float64 `json:"read_p50_ms"`
-	ReadP99      float64 `json:"read_p99_ms"`
-	WriteP50     float64 `json:"write_p50_ms"`
-	WriteP99     float64 `json:"write_p99_ms"`
+	// Percentiles weight every client equally: each sample counts 1/(that client's sample count).
+	// Closed-loop clients with fast requests (e.g. on the leader's node) would otherwise supply
+	// most of the samples and pull the pooled percentiles towards their latency.
+	ReadP50  float64 `json:"read_p50_ms"`
+	ReadP99  float64 `json:"read_p99_ms"`
+	WriteP50 float64 `json:"write_p50_ms"`
+	WriteP99 float64 `json:"write_p99_ms"`
+	// the same percentiles over all samples pooled, as earlier runs reported them
+	PooledReadP50  float64 `json:"pooled_read_p50_ms"`
+	PooledReadP99  float64 `json:"pooled_read_p99_ms"`
+	PooledWriteP50 float64 `json:"pooled_write_p50_ms"`
+	PooledWriteP99 float64 `json:"pooled_write_p99_ms"`
 	IdleWriteP50 float64 `json:"idle_write_p50_ms"` // one client on a non-leader node, idle cluster
 	IdleReadP50  float64 `json:"idle_read_p50_ms"`
 	// bytes sent between hosts during the measured window, per completed operation
@@ -53,7 +61,7 @@ var fixedSize = map[string]int{"postgres": 3}
 
 func runMatrix(args []string) {
 	fs := flag.NewFlagSet("matrix", flag.ExitOnError)
-	systems := fs.String("systems", "proto-bcast-lease,rqlite-weak,dqlite,postgres", "systems")
+	systems := fs.String("systems", "proto-bcast-lease,rqlite-weak,dqlite,postgres,litefs,sqld,bedrock,etcd", "systems")
 	sizes := fs.String("sizes", "1,5,10,20", "cluster sizes")
 	writes := fs.String("writes", "0,0.05,0.1,0.5,0.9,1", "write fractions")
 	perNode := fs.Int("clients-per-node", 2, "closed-loop clients per node (a single node gets one client)")
@@ -162,8 +170,10 @@ func idleLatency(sys System, leader int) (float64, float64) {
 	var ws, rs []time.Duration
 	for i := 0; i < 30; i++ {
 		t0 := time.Now()
-		if c.Exec(d.WriteKV(rand.Intn(1000)+1)) == nil {
+		if err := c.Exec(d.WriteKV(rand.Intn(1000) + 1)); err == nil {
 			ws = append(ws, time.Since(t0))
+		} else if i == 0 {
+			log.Printf("%s: idle write from n%d: %v", sys.Name(), f, err)
 		}
 	}
 	for i := 0; i < 100; i++ {
@@ -187,7 +197,7 @@ func loadCell(sys System, wf float64, clients int, warm, dur time.Duration) Matr
 		}
 	}
 	var mu sync.Mutex
-	var wl, rl []time.Duration
+	var wl, rl [][]time.Duration // per client
 	var nr, nw int
 	start := time.Now()
 	measure := start.Add(warm)
@@ -245,7 +255,7 @@ func loadCell(sys System, wf float64, clients int, warm, dur time.Duration) Matr
 				}
 			}
 			mu.Lock()
-			wl, rl = append(wl, lw...), append(rl, lr...)
+			wl, rl = append(wl, lw), append(rl, lr)
 			nr, nw = nr+cr, nw+cw
 			res.Errors += errs
 			if sample != "" {
@@ -256,8 +266,11 @@ func loadCell(sys System, wf float64, clients int, warm, dur time.Duration) Matr
 	}
 	wg.Wait()
 	secs := dur.Seconds()
-	res.WriteP50, res.WriteP99 = pct(wl, 0.5), pct(wl, 0.99)
-	res.ReadP50, res.ReadP99 = pct(rl, 0.5), pct(rl, 0.99)
+	res.WriteP50, res.WriteP99 = wpct(wl, 0.5), wpct(wl, 0.99)
+	res.ReadP50, res.ReadP99 = wpct(rl, 0.5), wpct(rl, 0.99)
+	pw, pr := flatten(wl), flatten(rl)
+	res.PooledWriteP50, res.PooledWriteP99 = pct(pw, 0.5), pct(pw, 0.99)
+	res.PooledReadP50, res.PooledReadP99 = pct(pr, 0.5), pct(pr, 0.99)
 	res.ReadsPerSec, res.WritesPerSec = float64(nr)/secs, float64(nw)/secs
 	res.OpsPerSec = res.ReadsPerSec + res.WritesPerSec
 	if b := <-counters; nr+nw > 0 {
@@ -302,6 +315,46 @@ func pct(d []time.Duration, p float64) float64 {
 	}
 	sort.Slice(d, func(i, j int) bool { return d[i] < d[j] })
 	return float64(d[int(p*float64(len(d)-1))].Microseconds()) / 1000
+}
+
+func flatten(per [][]time.Duration) []time.Duration {
+	var out []time.Duration
+	for _, d := range per {
+		out = append(out, d...)
+	}
+	return out
+}
+
+// wpct: the p-quantile of the samples of all clients, each client's samples together weighing
+// the same (a client with no samples of this kind is left out).
+func wpct(per [][]time.Duration, p float64) float64 {
+	type ws struct {
+		d time.Duration
+		w float64
+	}
+	var all []ws
+	clients := 0
+	for _, d := range per {
+		if len(d) == 0 {
+			continue
+		}
+		clients++
+		for _, x := range d {
+			all = append(all, ws{x, 1 / float64(len(d))})
+		}
+	}
+	if len(all) == 0 {
+		return 0
+	}
+	sort.Slice(all, func(i, j int) bool { return all[i].d < all[j].d })
+	target, acc := p*float64(clients), 0.0
+	for _, x := range all {
+		acc += x.w
+		if acc >= target {
+			return float64(x.d.Microseconds()) / 1000
+		}
+	}
+	return float64(all[len(all)-1].d.Microseconds()) / 1000
 }
 
 // cpuTicks: busy and total jiffies over all CPUs, from /proc/stat (0, 0 if unavailable).

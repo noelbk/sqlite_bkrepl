@@ -1,8 +1,10 @@
 # sqlite_bkrepl
 
 A prototype of SQLite replicated over its own Raft, with local reads under a leader lease, and a
-benchmark harness that compares it with [rqlite](https://rqlite.io), [dqlite](https://dqlite.io)
-and PostgreSQL 16 with [Patroni](https://patroni.readthedocs.io). The harness measures throughput
+benchmark harness that compares it with [rqlite](https://rqlite.io), [dqlite](https://dqlite.io),
+[LiteFS](https://fly.io/docs/litefs/), [libSQL's sqld](https://github.com/tursodatabase/libsql),
+[Bedrock](https://bedrockdb.com), [etcd](https://etcd.io) and PostgreSQL 16 with
+[Patroni](https://patroni.readthedocs.io). The harness measures throughput
 and latency at 0–100% writes on 1–20 nodes, replication bytes per write, and what each system does
 under crashes and partitions.
 
@@ -12,7 +14,11 @@ Everything runs in Docker. You need only `docker` and `make`:
 
 That runs the unit and cluster tests, the TLA+ model checks, the benchmark matrix (three times),
 the fault tests, and regenerates the report tables and charts in `article/`. A full run takes
-about 1.5 hours. `make help` lists the individual targets.
+about 1.5 hours: 30 minutes of TLA+ checks and an hour of benchmarks and fault tests.
+`make tla-long` runs the two large safe configurations, which take many hours.
+Nothing is installed on the host: everything is built and run inside `--rm` containers.
+`make clean` removes a run's scratch output (TLC output, logs); `make distclean` also removes
+the downloaded TLA+ tools and the Docker images the run built or pulled. `make help` lists the individual targets.
 
 **Status: research prototype.** No snapshots, log compaction or membership changes.
 
@@ -43,15 +49,35 @@ about 1.5 hours. `make help` lists the individual targets.
 
 ## TLA+ models
 
-`tla/BcastRaft.tla` models the broadcast commit path and `tla/LeaseRead.tla` the read lease.
-`make tla` runs TLC (in a Java container) on the configurations listed in the `Makefile`: the safe
-ones must pass, and each "bug" configuration must find the violation it documents (for example,
-counting order-acks delivered by a leader of a different term, Figure 8 of the Raft paper).
+`tla/BcastRaft.tla` models the broadcast commit path: asynchronous log writes (an entry is in
+memory before it is on disk), crashes that lose what was not yet written, order-acks to the
+receiving node and the leader, and commit notices. `tla/LeaseRead.tla` is a timed model of the
+read lease. `make tla` runs TLC (in a Java container) on the configurations listed in the
+`Makefile`: the safe ones must pass, and each "bug" configuration must find the violation it
+documents.
+
+| configuration | what it checks | result |
+|---|---|---|
+| `MCBcastRaftDurableSmall` | 3 nodes, 2 terms, 1 crash | passes, exhaustive |
+| `MCBcastRaftDurable` | 3 nodes, 3 terms, 2 crashes | no violation in 400M distinct states (not exhaustive) |
+| `MCBcastRaftSafe2` | 3 nodes, 4 terms, no crashes | no violation in 100M distinct states (not exhaustive) |
+| `MCBcastRaftBug2` | count acks from any leader, not the entry's own (Raft fig. 8) | violation |
+| `MCBcastRaftAckEarly` | followers ack entries before they are on disk | violation |
+| `MCBcastRaftAckOldTerm` | followers ack after moving to a newer term | violation |
+| `MCLease10_safe` | lease with 2 × lease + delay ≤ election timeout, sticky votes | passes, exhaustive |
+| `MCLease10_timing3`, `MCLease_leaderL`, `MCLeaseS_nosticky` | timing too tight; leader votes when its lease lapses; no stickiness | violations |
+
+`AckOldTerm` is a bug TLC found in the prototype: a follower holding an entry only in memory
+votes, on its durable log, for a candidate that lacks the entry, then writes the entry and
+acknowledges it under the old term, so the old leader can commit a write the new leader will
+overwrite. Followers now acknowledge only entries delivered in their current term.
 
 ## The benchmark harness
 
-`matrix.go`, `faults.go`, `systems.go`, `netsim.go` and `pgwire.go` run all four systems through
-one workload inside a single privileged container:
+`matrix.go`, `faults.go`, `systems.go`, `sys_*.go`, `netsim.go` and `pgwire.go` run all eight
+systems through one workload inside a single privileged container. Binaries come from each
+project's official Docker image (etcd 3.6.6, Consul 1.21.5, LiteFS 0.5.11, sqld 0.24.33); rqlite
+8.36.4 and Bedrock (no official image) are built from pinned sources in the `Dockerfile`.
 
 - **Nodes.** Every node is a separate process with its own loopback address (127.0.1.i+1) and OS
   user (uid 2000+i). Node data goes on a tmpfs, so one node's fsync can't stall another's, as it
@@ -64,6 +90,15 @@ one workload inside a single privileged container:
   their own standby.
 - **PostgreSQL.** Three Patroni nodes with etcd and one synchronous standby; additional nodes are
   plain asynchronous read replicas.
+- **LiteFS.** A Consul agent on every node (servers on the first three) holds the primary lease;
+  `dqbench sqlserve` stands in for the application that opens the database on each node's FUSE
+  mount. Clients read locally and send writes to the lease holder.
+- **libSQL (sqld).** Node 0 is the primary, the rest replicate from it over gRPC and forward
+  writes to it. sqld has no failover.
+- **Bedrock.** Every node is a full replica; followers escalate writes to the leader, which
+  commits without waiting for followers.
+- **etcd.** Not SQL: `sys_etcd.go` maps the workload's statements to keys. Writes are single-key
+  puts, reads are linearizable (etcd's default).
 - **Fault tests** (5 nodes; PostgreSQL on its 3 Patroni nodes): concurrent writes, leader
   `kill -9`, partition with the leader in the minority, an isolated server and an isolated
   client. After each heal the harness checks for lost acknowledged writes, phantom rows, counter

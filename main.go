@@ -6,6 +6,7 @@
 //	dqbench test   [-delay 1ms]                prototype-specific fault tests
 //	dqbench matrix [-systems ...] [-sizes 5,10,20] [-writes 0.05,0.1,0.5,0.9]   throughput matrix
 //	dqbench faults [-systems ...]              failure-mode tests for every system
+//	dqbench sqlserve -db F -addr A             SQLite over HTTP (the application on a LiteFS node)
 //
 // All commands except proto/dqnode must run as root in a privileged Linux container: they
 // set up per-node addresses, link delay and partitions with tc/iptables (see netsim.go).
@@ -54,6 +55,8 @@ func main() {
 		runMatrix(args)
 	case "faults":
 		runFaults(args)
+	case "sqlserve":
+		runSQLServe(args)
 	default:
 		log.Fatalf("unknown command %s", cmd)
 	}

@@ -11,32 +11,60 @@
 <text x="311.5" y="334" text-anchor="middle" fill="currentColor" fill-opacity="0.7">10 nodes</text>
 <text x="410.5" y="334" text-anchor="middle" fill="currentColor" fill-opacity="0.7">20 nodes</text>
 <text x="14" y="176" transform="rotate(-90 14 176)" text-anchor="middle" fill="currentColor" fill-opacity="0.7">operations / s (log)</text>
-<polyline fill="none" stroke="#2a9d8f" stroke-width="2" points="113.5,102.0 212.5,133.6 311.5,131.8 410.5,155.2"/>
-<circle cx="113.5" cy="102.0" r="3.5" fill="#2a9d8f"/>
-<circle cx="212.5" cy="133.6" r="3.5" fill="#2a9d8f"/>
-<circle cx="311.5" cy="131.8" r="3.5" fill="#2a9d8f"/>
-<circle cx="410.5" cy="155.2" r="3.5" fill="#2a9d8f"/>
-<rect x="472" y="28" width="14" height="3" fill="#2a9d8f"/>
-<text x="492" y="33" fill="currentColor">sqlite_bkrepl</text>
-<polyline fill="none" stroke="#f4a261" stroke-width="2" points="113.5,158.4 212.5,169.4 311.5,210.1 410.5,179.0"/>
-<circle cx="113.5" cy="158.4" r="3.5" fill="#f4a261"/>
-<circle cx="212.5" cy="169.4" r="3.5" fill="#f4a261"/>
-<circle cx="311.5" cy="210.1" r="3.5" fill="#f4a261"/>
-<circle cx="410.5" cy="179.0" r="3.5" fill="#f4a261"/>
-<rect x="472" y="46" width="14" height="3" fill="#f4a261"/>
-<text x="492" y="51" fill="currentColor">rqlite (weak reads, the default)</text>
-<polyline fill="none" stroke="#e76f51" stroke-width="2" points="113.5,135.4 212.5,247.1 311.5,249.7 410.5,285.2"/>
-<circle cx="113.5" cy="135.4" r="3.5" fill="#e76f51"/>
-<circle cx="212.5" cy="247.1" r="3.5" fill="#e76f51"/>
-<circle cx="311.5" cy="249.7" r="3.5" fill="#e76f51"/>
-<circle cx="410.5" cy="285.2" r="3.5" fill="#e76f51"/>
-<rect x="472" y="64" width="14" height="3" fill="#e76f51"/>
-<text x="492" y="69" fill="currentColor">dqlite</text>
-<polyline fill="none" stroke="#6d597a" stroke-width="2" points="113.5,92.6 212.5,95.2 311.5,73.1 410.5,55.1"/>
-<circle cx="113.5" cy="92.6" r="3.5" fill="#6d597a"/>
-<circle cx="212.5" cy="95.2" r="3.5" fill="#6d597a"/>
-<circle cx="311.5" cy="73.1" r="3.5" fill="#6d597a"/>
-<circle cx="410.5" cy="55.1" r="3.5" fill="#6d597a"/>
-<rect x="472" y="82" width="14" height="3" fill="#6d597a"/>
-<text x="492" y="87" fill="currentColor">PostgreSQL (3 Patroni + async replicas)</text>
+<polyline fill="none" stroke="#6d597a" stroke-width="2" points="113.5,123.5 212.5,90.1 311.5,62.2 410.5,45.2"/>
+<circle cx="113.5" cy="123.5" r="3.5" fill="#6d597a"/>
+<circle cx="212.5" cy="90.1" r="3.5" fill="#6d597a"/>
+<circle cx="311.5" cy="62.2" r="3.5" fill="#6d597a"/>
+<circle cx="410.5" cy="45.2" r="3.5" fill="#6d597a"/>
+<rect x="472" y="28" width="14" height="3" fill="#6d597a"/>
+<text x="492" y="33" fill="currentColor">PostgreSQL (3 Patroni + async replicas)</text>
+<polyline fill="none" stroke="#2a9d8f" stroke-width="2" points="113.5,124.5 212.5,97.9 311.5,89.7 410.5,110.4"/>
+<circle cx="113.5" cy="124.5" r="3.5" fill="#2a9d8f"/>
+<circle cx="212.5" cy="97.9" r="3.5" fill="#2a9d8f"/>
+<circle cx="311.5" cy="89.7" r="3.5" fill="#2a9d8f"/>
+<circle cx="410.5" cy="110.4" r="3.5" fill="#2a9d8f"/>
+<rect x="472" y="46" width="14" height="3" fill="#2a9d8f"/>
+<text x="492" y="51" fill="currentColor">sqlite_bkrepl</text>
+<polyline fill="none" stroke="#f4a261" stroke-width="2" points="113.5,158.9 212.5,164.8 311.5,152.7 410.5,153.3"/>
+<circle cx="113.5" cy="158.9" r="3.5" fill="#f4a261"/>
+<circle cx="212.5" cy="164.8" r="3.5" fill="#f4a261"/>
+<circle cx="311.5" cy="152.7" r="3.5" fill="#f4a261"/>
+<circle cx="410.5" cy="153.3" r="3.5" fill="#f4a261"/>
+<rect x="472" y="64" width="14" height="3" fill="#f4a261"/>
+<text x="492" y="69" fill="currentColor">rqlite (weak reads, the default)</text>
+<polyline fill="none" stroke="#e76f51" stroke-width="2" points="113.5,119.7 212.5,199.6 311.5,206.9 410.5,225.6"/>
+<circle cx="113.5" cy="119.7" r="3.5" fill="#e76f51"/>
+<circle cx="212.5" cy="199.6" r="3.5" fill="#e76f51"/>
+<circle cx="311.5" cy="206.9" r="3.5" fill="#e76f51"/>
+<circle cx="410.5" cy="225.6" r="3.5" fill="#e76f51"/>
+<rect x="472" y="82" width="14" height="3" fill="#e76f51"/>
+<text x="492" y="87" fill="currentColor">dqlite</text>
+<polyline fill="none" stroke="#ec4647" stroke-width="2" points="113.5,205.0 212.5,160.1 311.5,173.0 410.5,193.3"/>
+<circle cx="113.5" cy="205.0" r="3.5" fill="#ec4647"/>
+<circle cx="212.5" cy="160.1" r="3.5" fill="#ec4647"/>
+<circle cx="311.5" cy="173.0" r="3.5" fill="#ec4647"/>
+<circle cx="410.5" cy="193.3" r="3.5" fill="#ec4647"/>
+<rect x="472" y="100" width="14" height="3" fill="#ec4647"/>
+<text x="492" y="105" fill="currentColor">LiteFS (Consul lease, async replicas)</text>
+<polyline fill="none" stroke="#6a4ce2" stroke-width="2" points="113.5,241.8 212.5,177.5 311.5,175.0 410.5,189.4"/>
+<circle cx="113.5" cy="241.8" r="3.5" fill="#6a4ce2"/>
+<circle cx="212.5" cy="177.5" r="3.5" fill="#6a4ce2"/>
+<circle cx="311.5" cy="175.0" r="3.5" fill="#6a4ce2"/>
+<circle cx="410.5" cy="189.4" r="3.5" fill="#6a4ce2"/>
+<rect x="472" y="118" width="14" height="3" fill="#6a4ce2"/>
+<text x="492" y="123" fill="currentColor">libSQL sqld (fixed primary, async replicas)</text>
+<polyline fill="none" stroke="#ee7fac" stroke-width="2" points="113.5,176.0 212.5,103.7 311.5,103.6 410.5,118.5"/>
+<circle cx="113.5" cy="176.0" r="3.5" fill="#ee7fac"/>
+<circle cx="212.5" cy="103.7" r="3.5" fill="#ee7fac"/>
+<circle cx="311.5" cy="103.6" r="3.5" fill="#ee7fac"/>
+<circle cx="410.5" cy="118.5" r="3.5" fill="#ee7fac"/>
+<rect x="472" y="136" width="14" height="3" fill="#ee7fac"/>
+<text x="492" y="141" fill="currentColor">Bedrock (async commit)</text>
+<polyline fill="none" stroke="#008a17" stroke-width="2" points="113.5,200.5 212.5,301.1 311.5,262.9 410.5,228.9"/>
+<circle cx="113.5" cy="200.5" r="3.5" fill="#008a17"/>
+<circle cx="212.5" cy="301.1" r="3.5" fill="#008a17"/>
+<circle cx="311.5" cy="262.9" r="3.5" fill="#008a17"/>
+<circle cx="410.5" cy="228.9" r="3.5" fill="#008a17"/>
+<rect x="472" y="154" width="14" height="3" fill="#008a17"/>
+<text x="492" y="159" fill="currentColor">etcd (key-value, linearizable reads)</text>
 </svg>
