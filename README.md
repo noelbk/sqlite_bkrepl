@@ -1,16 +1,16 @@
 # sqlite_bkrepl
 
-There are several distributed database systems based on distributing
-[SQLite](https://www.sqlite.org/).  Each makes different trade-offs.
+There are several systems that replicate [SQLite](https://www.sqlite.org/)
+across machines.  Each makes different trade-offs.
 I was curious how they were implemented and how they compared to each
 other.  I wrote my own prototype,
-[sqlite_bkrepl](https://github.com/noelbk/sqlite_bkrepl) and compared
+[sqlite_bkrepl](https://github.com/noelbk/sqlite_bkrepl), and compared
 it to other replicated SQLite systems, PostgreSQL, and etcd.  I tested
 latency (speed) of reads and writes, how they handled faults, and
 network overhead.
 
-Here's a summary at 10 nodes, 10% writes and 90% reads, 1ms network
-latency between nodes. The full report, with the contenders, method,
+Here's a summary at 10 nodes, 10% writes and 90% reads, 1 ms one-way
+delay between nodes. The full report, with the contenders, method,
 caveats, detailed results and conclusions, is
 [article/distributed-sqlite.md](article/distributed-sqlite.md).
 
@@ -31,7 +31,7 @@ Everything runs in Docker. You need only `docker` and `make`:
     make run
 
 That runs the unit and cluster tests, the TLA+ model checks, the benchmark matrix (three times),
-the fault tests, and regenerates the report tables and charts in `article/`. A full run takes
+the fault tests, and regenerates the report tables and charts in [`article/`](article/). A full run takes
 about 1.5 hours: 30 minutes of TLA+ checks and an hour of benchmarks and fault tests.
 `make tla-long` runs the two large safe configurations, which take many hours.
 Nothing is installed on the host: everything is built and run inside `--rm` containers.
@@ -42,7 +42,7 @@ the downloaded TLA+ tools and the Docker images the run built or pulled. `make h
 
 ## The prototype
 
-`proto/` is the replica (Go, with a small cgo binding to SQLite in `sqlite/`).
+[`proto/`](proto/) is the replica (Go, with a small cgo binding to SQLite in [`sqlite/`](sqlite/)).
 
 - **Writes (broadcast commit).** The node that receives a write broadcasts it to every node. The
   leader assigns its log position and sends followers only a reference. Each follower, once the
@@ -67,23 +67,23 @@ the downloaded TLA+ tools and the Docker images the run built or pulled. `make h
 
 ## TLA+ models
 
-`tla/BcastRaft.tla` models the broadcast commit path: asynchronous log writes (an entry is in
+[`tla/BcastRaft.tla`](tla/BcastRaft.tla) models the broadcast commit path: asynchronous log writes (an entry is in
 memory before it is on disk), crashes that lose what was not yet written, order-acks to the
-receiving node and the leader, and commit notices. `tla/LeaseRead.tla` is a timed model of the
+receiving node and the leader, and commit notices. [`tla/LeaseRead.tla`](tla/LeaseRead.tla) is a timed model of the
 read lease. `make tla` runs TLC (in a Java container) on the configurations listed in the
-`Makefile`: the safe ones must pass, and each "bug" configuration must find the violation it
+[`Makefile`](Makefile): the safe ones must pass, and each "bug" configuration must find the violation it
 documents.
 
 | configuration | what it checks | result |
 |---|---|---|
-| `MCBcastRaftDurableSmall` | 3 nodes, 2 terms, 1 crash | passes, exhaustive |
-| `MCBcastRaftDurable` | 3 nodes, 3 terms, 2 crashes | no violation in 400M distinct states (not exhaustive) |
-| `MCBcastRaftSafe2` | 3 nodes, 4 terms, no crashes | no violation in 100M distinct states (not exhaustive) |
-| `MCBcastRaftBug2` | count acks from any leader, not the entry's own (Raft fig. 8) | violation |
-| `MCBcastRaftAckEarly` | followers ack entries before they are on disk | violation |
-| `MCBcastRaftAckOldTerm` | followers ack after moving to a newer term | violation |
-| `MCLease10_safe` | lease with 2 × lease + delay ≤ election timeout, sticky votes | passes, exhaustive |
-| `MCLease10_timing3`, `MCLease_leaderL`, `MCLeaseS_nosticky` | timing too tight; leader votes when its lease lapses; no stickiness | violations |
+| [`MCBcastRaftDurableSmall`](tla/MCBcastRaftDurableSmall.cfg) | 3 nodes, 2 terms, 1 crash | passes, exhaustive |
+| [`MCBcastRaftDurable`](tla/MCBcastRaftDurable.cfg) | 3 nodes, 3 terms, 2 crashes | no violation in 400M distinct states (not exhaustive) |
+| [`MCBcastRaftSafe2`](tla/MCBcastRaftSafe2.cfg) | 3 nodes, 4 terms, no crashes | no violation in 100M distinct states (not exhaustive) |
+| [`MCBcastRaftBug2`](tla/MCBcastRaftBug2.cfg) | count acks from any leader, not the entry's own (Raft fig. 8) | violation |
+| [`MCBcastRaftAckEarly`](tla/MCBcastRaftAckEarly.cfg) | followers ack entries before they are on disk | violation |
+| [`MCBcastRaftAckOldTerm`](tla/MCBcastRaftAckOldTerm.cfg) | followers ack after moving to a newer term | violation |
+| [`MCLease10_safe`](tla/MCLease10_safe.cfg) | lease with 2 × lease + delay ≤ election timeout, sticky votes | passes, exhaustive |
+| [`MCLease10_timing3`](tla/MCLease10_timing3.cfg), [`MCLease_leaderL`](tla/MCLease_leaderL.cfg), [`MCLeaseS_nosticky`](tla/MCLeaseS_nosticky.cfg) | timing too tight; leader votes when its lease lapses; no stickiness | violations |
 
 `AckOldTerm` is a bug TLC found in the prototype: a follower holding an entry only in memory
 votes, on its durable log, for a candidate that lacks the entry, then writes the entry and
@@ -92,10 +92,10 @@ overwrite. Followers now acknowledge only entries delivered in their current ter
 
 ## The benchmark harness
 
-`matrix.go`, `faults.go`, `systems.go`, `sys_*.go`, `netsim.go` and `pgwire.go` run all eight
+[`matrix.go`](matrix.go), [`faults.go`](faults.go), [`systems.go`](systems.go), `sys_*.go`, [`netsim.go`](netsim.go) and [`pgwire.go`](pgwire.go) run all eight
 systems through one workload inside a single privileged container. Binaries come from each
 project's official Docker image (etcd 3.6.6, Consul 1.21.5, LiteFS 0.5.11, sqld 0.24.33); rqlite
-8.36.4 and Bedrock (no official image) are built from pinned sources in the `Dockerfile`.
+8.36.4 and Bedrock (no official image) are built from pinned sources in the [`Dockerfile`](Dockerfile).
 
 - **Nodes.** Every node is a separate process with its own loopback address (127.0.1.i+1) and OS
   user (uid 2000+i). Node data goes on a tmpfs, so one node's fsync can't stall another's, as it
@@ -115,15 +115,15 @@ project's official Docker image (etcd 3.6.6, Consul 1.21.5, LiteFS 0.5.11, sqld 
   writes to it. sqld has no failover.
 - **Bedrock.** Every node is a full replica; followers escalate writes to the leader, which
   commits without waiting for followers.
-- **etcd.** Not SQL: `sys_etcd.go` maps the workload's statements to keys. Writes are single-key
+- **etcd.** Not SQL: [`sys_etcd.go`](sys_etcd.go) maps the workload's statements to keys. Writes are single-key
   puts, reads are linearizable (etcd's default).
 - **Fault tests** (5 nodes; PostgreSQL on its 3 Patroni nodes): concurrent writes, leader
   `kill -9`, partition with the leader in the minority, an isolated server and an isolated
   client. After each heal the harness checks for lost acknowledged writes, phantom rows, counter
   drift and replicas that differ, and records stale reads and write outages.
 
-Results land in `results/` (JSON, plus logs that are not tracked); `make report` runs
-`tools/report.py` and `tools/charts.py` to turn them into `article/tables.md` and the SVG figures. Narrow a run with, for example:
+Results land in [`results/`](results/) (JSON, plus logs that are not tracked); `make report` runs
+[`tools/report.py`](tools/report.py) and [`tools/charts.py`](tools/charts.py) to turn them into [`article/tables.md`](article/tables.md) and the SVG figures. Narrow a run with, for example:
 
     make matrix MATRIX_ARGS="-systems proto-bcast-lease -sizes 5,20 -writes 0.05 -diag" RUNS=matrix
 
@@ -133,15 +133,15 @@ Results land in `results/` (JSON, plus logs that are not tracked); `make report`
 
 | path | what |
 |---|---|
-| `proto/` | the replica: Raft, broadcast commit, lease reads, state machine |
-| `proto/wire/` | peer message schema (`msg.proto`) and its generated protobuf/vtprotobuf code; `make proto` regenerates it |
-| `sqlite/` | minimal cgo binding to the system libsqlite3 |
-| `godqlite/` | trimmed copy of canonical/go-dqlite v1.21.0 (Apache-2.0, see `godqlite/LICENSE`) |
-| `tla/` | TLA+ models and TLC configurations |
+| [`proto/`](proto/) | the replica: Raft, broadcast commit, lease reads, state machine |
+| [`proto/wire/`](proto/wire/) | peer message schema ([`msg.proto`](proto/wire/msg.proto)) and its generated protobuf/vtprotobuf code; `make proto` regenerates it |
+| [`sqlite/`](sqlite/) | minimal cgo binding to the system libsqlite3 |
+| [`godqlite/`](godqlite/) | trimmed copy of canonical/go-dqlite v1.21.0 (Apache-2.0, see [`godqlite/LICENSE`](godqlite/LICENSE)) |
+| [`tla/`](tla/) | TLA+ models and TLC configurations |
 | `*.go` (root) | the `dqbench` harness: node launchers, network simulation, matrix, fault tests |
-| `tools/` | report tables and charts (Python, standard library only) |
-| `results/` | benchmark and fault-test results |
-| `article/` | the write-up (`distributed-sqlite.md`), with `tables.md` and the figures generated from `results/` |
+| [`tools/`](tools/) | report tables and charts (Python, standard library only) |
+| [`results/`](results/) | benchmark and fault-test results |
+| [`article/`](article/) | the write-up ([`distributed-sqlite.md`](article/distributed-sqlite.md)), with [`tables.md`](article/tables.md) and the figures generated from [`results/`](results/) |
 
 Note: go-dqlite's `init()` switches SQLite to single-thread mode for the whole process; `main()`
 switches back to multi-thread mode for every subcommand except `dqnode`.

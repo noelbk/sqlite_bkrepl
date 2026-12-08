@@ -1,42 +1,43 @@
 ---
+title: Comparing Replicated SQLite
 date: 2026-12-06
 tags: [sqlite, raft, distributed-systems, databases, benchmarks]
 description: "Comparison of distributed SQLite systems, including etcd, PostgreSQL, and my own sqlite_bkrepl: latency, behaviour under failures, and network overhead."
 ---
 
-# Comparing Replicated SQLite
 
 ## Introduction
 
-There are several distributed database systems based on distributing
-[SQLite](https://www.sqlite.org/).  Each makes different trade-offs.
+There are several systems that replicate [SQLite](https://www.sqlite.org/)
+across machines.  Each makes different trade-offs.
 I was curious how they were implemented and how they compared to each
 other.  I wrote my own prototype,
-[sqlite_bkrepl](https://github.com/noelbk/sqlite_bkrepl) and compared
+[sqlite_bkrepl](https://github.com/noelbk/sqlite_bkrepl), and compared
 it to other replicated SQLite systems, PostgreSQL, and etcd.  I tested
 latency (speed) of reads and writes, how they handled faults, and
 network overhead.
 
 Complete results are below, but here's a summary at 10 nodes, 10%
-writes and 90% reads, 1ms network latency between nodes.
+writes and 90% reads, 1 ms one-way delay between nodes.
 
 ![Read and write latency, failover time and replication overhead on 10 nodes at 10% writes](fig-summary.svg)
 
 
 ## The Contenders
 
-These replicated SQLite systems sychronize multiple instances each
+These replicated SQLite systems synchronize multiple instances each
 with their own local storage.  They must choose:
 
-  - How are reads and writes synchronized?  Serve reads from local
-    storage, or always ask the leader?
-  - What is synchronized?  SQL statements or the stored results on
-    disk?  If SQL statements, how do you handle random() and timestamp
-    that would produce different results on different hosts?
-  - How is leadership determined and failures handled?
+1. How are reads and writes synchronized?  Serve reads from local
+   storage, or always ask the leader?
+2. What is synchronized?  SQL statements or the stored results on
+   disk?  If SQL statements, how do you handle functions like
+   `random()` and the current time, which give different results on
+   different hosts?
+3. How is leadership determined and failures handled?
 
 - **[sqlite_bkrepl](https://github.com/noelbk/sqlite_bkrepl)** (my own prototype) replicates SQL
-  statements, using raft to elect a single leader, and broadcasting updates.
+  statements, using Raft to elect a single leader, and broadcasting updates.
   - **Reads are local, under a leader lease.** Every node answers reads from its own SQLite as
     long as it has heard from the leader within the last two heartbeats (100 ms). Reads are fast
     on every node, at the cost of being slightly stale: at most about 100 ms, and 3 ms in
@@ -84,7 +85,7 @@ with their own local storage.  They must choose:
 ## How I measured
 
 - **One host, many nodes.** Tested on my MacBook Air M4: 10 cores,
-  24Gb.  Every node is its own process with its own loopback address,
+  24 GB.  Every node is its own process with its own loopback address,
   in one Docker container with 10 CPUs. `tc netem` adds 1 ms of
   one-way delay between nodes, `iptables` cuts links for partitions
   and counts bytes, and node data sits on tmpfs so one node's fsync
