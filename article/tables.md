@@ -4,117 +4,117 @@
 
 | system | 1 nodes | 5 nodes | 10 nodes | 20 nodes |
 |---|---|---|---|---|
-| PostgreSQL (3 Patroni + async replicas) | 23k (23k · 0) <small>[23k–24k]</small> | 114k (114k · 0) <small>[83k–115k]</small> | 187k (187k · 0) <small>[171k–207k]</small> | 235k (235k · 0) <small>[140k–238k]</small> |
-| sqlite_bkrepl | 26k (26k · 0) <small>[26k–28k]</small> | 107k (107k · 0) <small>[106k–111k]</small> | 193k (193k · 0) <small>[155k–200k]</small> | 210k (210k · 0) <small>[138k–212k]</small> |
-| rqlite (weak reads, the default) | 14k (14k · 0) <small>[13k–15k]</small> | 21k (21k · 0) <small>[20k–30k]</small> | 23k (23k · 0) <small>[21k–28k]</small> | 22k (22k · 0) <small>[19k–29k]</small> |
-| dqlite | 28k (28k · 0) <small>[28k–28k]</small> | 88k (88k · 0) <small>[87k–91k]</small> | 88k (88k · 0) <small>[87k–89k]</small> | 85k (85k · 0) <small>[85k–86k]</small> |
-| LiteFS (Consul lease, async replicas) | 7.0k (7.0k · 0) <small>[7.0k–7.0k]</small> | 27k (27k · 0) <small>[24k–27k]</small> | 57k (57k · 0) <small>[45k–59k]</small> | 74k (74k · 0) <small>[54k–78k]</small> |
-| libSQL sqld (fixed primary, async replicas) | 3.4k (3.4k · 0) <small>[3.4k–3.4k]</small> | 13k (13k · 0) <small>[7.9k–13k]</small> | 14k (14k · 0) <small>[8.5k–15k]</small> | 13k (13k · 0) <small>[11k–14k]</small> |
-| Bedrock (async commit) | 10k (10k · 0) <small>[10k–10k]</small> | 46k (46k · 0) <small>[46k–47k]</small> | 53k (53k · 0) <small>[51k–56k]</small> | 52k (52k · 0) <small>[44k–56k]</small> |
-| etcd (key-value, linearizable reads) | 6.9k (6.9k · 0) <small>[6.5k–7.0k]</small> | 1.2k (1.2k · 0) <small>[1.2k–1.2k]</small> | 2.2k (2.2k · 0) <small>[2.2k–2.3k]</small> | 4.4k (4.4k · 0) <small>[4.1k–4.4k]</small> |
+| PostgreSQL (3 Patroni + async replicas) | 22k (22k · 0) <small>[22k–23k]</small> | 76k (76k · 0) <small>[76k–77k]</small> | 109k (109k · 0) <small>[108k–110k]</small> | 192k (192k · 0) <small>[180k–203k]</small> |
+| sqlite_bkrepl | 26k (26k · 0) <small>[26k–26k]</small> | 67k (67k · 0) <small>[67k–68k]</small> | 88k (88k · 0) <small>[88k–100k]</small> | 160k (160k · 0) <small>[157k–161k]</small> |
+| rqlite (weak reads, the default) | 15k (15k · 0) <small>[14k–15k]</small> | 19k (19k · 0) <small>[19k–19k]</small> | 21k (21k · 0) <small>[21k–21k]</small> | 26k (26k · 0) <small>[24k–26k]</small> |
+| dqlite | 28k (28k · 0) <small>[28k–28k]</small> | 37k (37k · 0) <small>[36k–37k]</small> | 45k (45k · 0) <small>[45k–46k]</small> | 61k (61k · 0) <small>[61k–61k]</small> |
+| LiteFS (Consul lease, async replicas) | 6.9k (6.9k · 0) <small>[6.9k–6.9k]</small> | 17k (17k · 0) <small>[17k–17k]</small> | 34k (34k · 0) <small>[33k–34k]</small> | 64k (64k · 0) <small>[62k–64k]</small> |
+| libSQL sqld (fixed primary, async replicas) | 3.4k (3.4k · 0) <small>[3.3k–3.4k]</small> | 10k (10k · 0) <small>[10k–10k]</small> | 12k (12k · 0) <small>[12k–13k]</small> | 12k (12k · 0) <small>[10k–12k]</small> |
+| Bedrock (async commit) | 9.9k (9.9k · 0) <small>[9.8k–10.0k]</small> | 34k (34k · 0) <small>[34k–34k]</small> | 45k (45k · 0) <small>[44k–45k]</small> | 51k (51k · 0) <small>[48k–52k]</small> |
+| etcd (key-value, linearizable reads) | 6.7k (6.7k · 0) <small>[6.6k–6.8k]</small> | 4.1k (4.1k · 0) <small>[4.1k–4.1k]</small> | 6.0k (6.0k · 0) <small>[6.0k–6.3k]</small> | 6.2k (6.2k · 0) <small>[6.0k–6.7k]</small> |
 
 **5% writes** — operations/s (reads · writes)
 
 | system | 1 nodes | 5 nodes | 10 nodes | 20 nodes |
 |---|---|---|---|---|
-| PostgreSQL (3 Patroni + async replicas) | 24k (23k · 1.2k) <small>[23k–24k]</small> | 41k (39k · 2.1k) <small>[37k–41k]</small> | 65k (62k · 3.2k) <small>[61k–67k]</small> | 86k (82k · 4.3k) <small>[56k–90k]</small> |
-| sqlite_bkrepl | 23k (22k · 1.2k) <small>[23k–25k]</small> | 36k (34k · 1.8k) <small>[36k–38k]</small> | 42k (40k · 2.1k) <small>[37k–44k]</small> | 39k (37k · 1.9k) <small>[32k–39k]</small> |
-| rqlite (weak reads, the default) | 13k (13k · 674) <small>[13k–14k]</small> | 12k (11k · 603) <small>[12k–13k]</small> | 15k (14k · 720) <small>[14k–16k]</small> | 15k (14k · 722) <small>[13k–19k]</small> |
-| dqlite | 25k (24k · 1.3k) <small>[25k–26k]</small> | 6.8k (6.4k · 343) <small>[6.3k–7.0k]</small> | 6.0k (5.7k · 298) <small>[5.8k–6.1k]</small> | 4.4k (4.2k · 214) <small>[4.3k–4.5k]</small> |
-| LiteFS (Consul lease, async replicas) | 6.2k (5.9k · 307) <small>[6.2k–6.2k]</small> | 13k (12k · 652) <small>[11k–13k]</small> | 11k (10.0k · 527) <small>[8.3k–11k]</small> | 7.5k (7.2k · 360) <small>[6.2k–7.6k]</small> |
-| libSQL sqld (fixed primary, async replicas) | 3.4k (3.2k · 175) <small>[3.4k–3.4k]</small> | 9.7k (9.3k · 498) <small>[5.8k–9.9k]</small> | 10k (9.6k · 519) <small>[6.8k–10k]</small> | 8.0k (7.6k · 404) <small>[7.1k–8.6k]</small> |
-| Bedrock (async commit) | 10.0k (9.5k · 508) <small>[10.0k–10k]</small> | 33k (31k · 1.6k) <small>[32k–33k]</small> | 33k (31k · 1.6k) <small>[33k–36k]</small> | 26k (24k · 1.3k) <small>[21k–26k]</small> |
-| etcd (key-value, linearizable reads) | 6.7k (6.3k · 335) <small>[6.2k–6.8k]</small> | 1.3k (1.2k · 65) <small>[1.3k–1.3k]</small> | 2.4k (2.3k · 118) <small>[2.4k–2.4k]</small> | 4.2k (4.0k · 212) <small>[3.8k–4.2k]</small> |
+| PostgreSQL (3 Patroni + async replicas) | 19k (18k · 974) <small>[19k–19k]</small> | 36k (35k · 1.8k) <small>[36k–37k]</small> | 54k (51k · 2.7k) <small>[53k–55k]</small> | 64k (61k · 3.2k) <small>[60k–73k]</small> |
+| sqlite_bkrepl | 20k (19k · 982) <small>[20k–20k]</small> | 33k (31k · 1.6k) <small>[33k–33k]</small> | 36k (35k · 1.8k) <small>[36k–43k]</small> | 29k (27k · 1.4k) <small>[29k–29k]</small> |
+| rqlite (weak reads, the default) | 11k (11k · 574) <small>[11k–12k]</small> | 12k (11k · 582) <small>[11k–12k]</small> | 14k (14k · 708) <small>[14k–14k]</small> | 16k (15k · 830) <small>[14k–17k]</small> |
+| dqlite | 21k (20k · 1.1k) <small>[21k–21k]</small> | 13k (12k · 652) <small>[13k–13k]</small> | 12k (11k · 572) <small>[11k–12k]</small> | 6.8k (6.5k · 343) <small>[6.6k–6.9k]</small> |
+| LiteFS (Consul lease, async replicas) | 5.2k (4.9k · 257) <small>[5.1k–5.2k]</small> | 8.0k (7.6k · 398) <small>[7.9k–8.0k]</small> | 7.8k (7.4k · 392) <small>[7.8k–7.9k]</small> | 5.5k (5.3k · 270) <small>[5.5k–5.7k]</small> |
+| libSQL sqld (fixed primary, async replicas) | 3.2k (3.0k · 160) <small>[3.2k–3.3k]</small> | 7.6k (7.2k · 378) <small>[7.5k–7.8k]</small> | 8.5k (8.1k · 424) <small>[8.4k–8.6k]</small> | 6.9k (6.5k · 345) <small>[6.2k–7.3k]</small> |
+| Bedrock (async commit) | 9.9k (9.4k · 494) <small>[9.8k–10.0k]</small> | 27k (25k · 1.3k) <small>[26k–27k]</small> | 31k (29k · 1.6k) <small>[31k–32k]</small> | 26k (25k · 1.3k) <small>[26k–29k]</small> |
+| etcd (key-value, linearizable reads) | 6.4k (6.1k · 316) <small>[6.2k–6.4k]</small> | 3.9k (3.7k · 198) <small>[3.9k–4.0k]</small> | 5.6k (5.3k · 284) <small>[5.5k–5.8k]</small> | 5.2k (5.0k · 262) <small>[5.1k–5.6k]</small> |
 
 **10% writes** — operations/s (reads · writes)
 
 | system | 1 nodes | 5 nodes | 10 nodes | 20 nodes |
 |---|---|---|---|---|
-| PostgreSQL (3 Patroni + async replicas) | 23k (21k · 2.3k) <small>[23k–23k]</small> | 24k (21k · 2.4k) <small>[24k–24k]</small> | 40k (36k · 4.0k) <small>[38k–40k]</small> | 56k (51k · 5.6k) <small>[40k–59k]</small> |
-| sqlite_bkrepl | 22k (19k · 2.2k) <small>[22k–23k]</small> | 22k (19k · 2.2k) <small>[21k–22k]</small> | 24k (22k · 2.4k) <small>[21k–26k]</small> | 21k (19k · 2.1k) <small>[18k–22k]</small> |
-| rqlite (weak reads, the default) | 13k (12k · 1.3k) <small>[12k–14k]</small> | 8.9k (8.0k · 900) <small>[8.8k–9.0k]</small> | 11k (10k · 1.2k) <small>[11k–12k]</small> | 12k (11k · 1.2k) <small>[11k–16k]</small> |
-| dqlite | 23k (20k · 2.3k) <small>[22k–23k]</small> | 3.3k (3.0k · 333) <small>[3.0k–3.4k]</small> | 2.8k (2.6k · 270) <small>[2.7k–2.9k]</small> | 2.0k (1.8k · 200) <small>[2.0k–2.0k]</small> |
-| LiteFS (Consul lease, async replicas) | 5.6k (5.1k · 552) <small>[5.6k–5.7k]</small> | 8.1k (7.3k · 806) <small>[7.0k–8.2k]</small> | 6.2k (5.6k · 616) <small>[4.8k–6.2k]</small> | 4.1k (3.7k · 410) <small>[3.5k–4.3k]</small> |
-| libSQL sqld (fixed primary, async replicas) | 3.4k (3.0k · 342) <small>[3.3k–3.4k]</small> | 8.1k (7.3k · 816) <small>[4.9k–8.2k]</small> | 7.6k (6.8k · 741) <small>[6.1k–7.7k]</small> | 5.6k (5.1k · 552) <small>[5.6k–6.1k]</small> |
-| Bedrock (async commit) | 9.9k (8.9k · 994) <small>[9.8k–9.9k]</small> | 26k (24k · 2.6k) <small>[26k–26k]</small> | 25k (23k · 2.6k) <small>[24k–27k]</small> | 18k (16k · 1.8k) <small>[15k–18k]</small> |
-| etcd (key-value, linearizable reads) | 6.7k (6.1k · 668) <small>[6.1k–6.8k]</small> | 1.4k (1.2k · 143) <small>[1.3k–1.4k]</small> | 2.6k (2.3k · 258) <small>[2.6k–2.6k]</small> | 4.1k (3.7k · 408) <small>[3.7k–4.1k]</small> |
+| PostgreSQL (3 Patroni + async replicas) | 17k (15k · 1.7k) <small>[17k–17k]</small> | 24k (21k · 2.4k) <small>[23k–24k]</small> | 36k (32k · 3.5k) <small>[35k–36k]</small> | 43k (39k · 4.3k) <small>[42k–49k]</small> |
+| sqlite_bkrepl | 16k (15k · 1.6k) <small>[16k–16k]</small> | 22k (20k · 2.2k) <small>[22k–22k]</small> | 23k (21k · 2.3k) <small>[23k–28k]</small> | 18k (16k · 1.8k) <small>[18k–18k]</small> |
+| rqlite (weak reads, the default) | 9.5k (8.5k · 985) <small>[9.5k–9.6k]</small> | 8.8k (7.9k · 877) <small>[8.8k–8.8k]</small> | 11k (10k · 1.1k) <small>[11k–11k]</small> | 12k (11k · 1.2k) <small>[12k–13k]</small> |
+| dqlite | 17k (15k · 1.7k) <small>[17k–17k]</small> | 7.4k (6.6k · 732) <small>[7.2k–7.5k]</small> | 5.7k (5.1k · 569) <small>[5.5k–5.7k]</small> | 3.3k (2.9k · 336) <small>[3.2k–3.5k]</small> |
+| LiteFS (Consul lease, async replicas) | 4.1k (3.7k · 415) <small>[4.1k–4.1k]</small> | 5.1k (4.6k · 511) <small>[5.1k–5.2k]</small> | 4.5k (4.0k · 439) <small>[4.3k–4.5k]</small> | 2.9k (2.6k · 295) <small>[2.9k–2.9k]</small> |
+| libSQL sqld (fixed primary, async replicas) | 3.0k (2.8k · 298) <small>[3.0k–3.1k]</small> | 6.2k (5.6k · 629) <small>[6.2k–6.2k]</small> | 6.2k (5.6k · 614) <small>[6.0k–6.3k]</small> | 4.5k (4.1k · 450) <small>[3.8k–5.1k]</small> |
+| Bedrock (async commit) | 9.8k (8.8k · 984) <small>[9.8k–9.8k]</small> | 22k (20k · 2.2k) <small>[22k–23k]</small> | 23k (21k · 2.3k) <small>[23k–24k]</small> | 19k (17k · 1.9k) <small>[19k–19k]</small> |
+| etcd (key-value, linearizable reads) | 6.1k (5.5k · 602) <small>[6.0k–6.1k]</small> | 3.8k (3.5k · 374) <small>[3.8k–3.8k]</small> | 5.3k (4.8k · 519) <small>[5.3k–5.5k]</small> | 4.8k (4.3k · 481) <small>[4.7k–5.1k]</small> |
 
 **50% writes** — operations/s (reads · writes)
 
 | system | 1 nodes | 5 nodes | 10 nodes | 20 nodes |
 |---|---|---|---|---|
-| PostgreSQL (3 Patroni + async replicas) | 21k (10k · 10k) <small>[21k–21k]</small> | 5.3k (2.7k · 2.7k) <small>[4.9k–5.3k]</small> | 9.8k (4.9k · 4.9k) <small>[9.5k–9.8k]</small> | 16k (8.1k · 8.2k) <small>[14k–16k]</small> |
-| sqlite_bkrepl | 15k (7.2k · 7.3k) <small>[14k–15k]</small> | 5.3k (2.6k · 2.7k) <small>[4.9k–5.4k]</small> | 5.8k (2.9k · 2.9k) <small>[5.2k–6.3k]</small> | 4.8k (2.4k · 2.4k) <small>[4.0k–5.1k]</small> |
-| rqlite (weak reads, the default) | 10k (5.1k · 5.1k) <small>[9.5k–11k]</small> | 3.2k (1.6k · 1.6k) <small>[2.9k–3.2k]</small> | 5.8k (2.9k · 2.9k) <small>[5.7k–6.0k]</small> | 6.5k (3.3k · 3.3k) <small>[5.8k–8.8k]</small> |
-| dqlite | 13k (6.5k · 6.5k) <small>[13k–13k]</small> | 657 (325 · 332) <small>[588–689]</small> | 566 (286 · 280) <small>[551–589]</small> | 372 (182 · 190) <small>[363–380]</small> |
-| LiteFS (Consul lease, async replicas) | 3.2k (1.6k · 1.6k) <small>[3.2k–3.2k]</small> | 2.3k (1.2k · 1.1k) <small>[2.1k–2.3k]</small> | 1.8k (876 · 890) <small>[1.4k–1.8k]</small> | 1.0k (520 · 515) <small>[832–1.1k]</small> |
-| libSQL sqld (fixed primary, async replicas) | 3.3k (1.7k · 1.7k) <small>[3.3k–3.3k]</small> | 1.7k (827 · 825) <small>[1.6k–1.7k]</small> | 1.7k (832 · 824) <small>[1.6k–1.7k]</small> | 1.5k (759 · 721) <small>[1.4k–1.5k]</small> |
-| Bedrock (async commit) | 9.0k (4.5k · 4.5k) <small>[8.9k–9.1k]</small> | 13k (6.4k · 6.3k) <small>[13k–13k]</small> | 9.2k (4.6k · 4.6k) <small>[8.7k–9.8k]</small> | 5.1k (2.5k · 2.6k) <small>[4.1k–5.1k]</small> |
-| etcd (key-value, linearizable reads) | 6.8k (3.4k · 3.4k) <small>[6.3k–6.8k]</small> | 2.0k (1.0k · 1.0k) <small>[2.0k–2.0k]</small> | 3.9k (1.9k · 1.9k) <small>[3.9k–3.9k]</small> | 4.8k (2.4k · 2.4k) <small>[4.0k–4.8k]</small> |
+| PostgreSQL (3 Patroni + async replicas) | 8.2k (4.1k · 4.1k) <small>[8.2k–8.3k]</small> | 6.4k (3.2k · 3.2k) <small>[6.4k–6.4k]</small> | 10k (5.1k · 5.1k) <small>[10k–10k]</small> | 15k (7.3k · 7.3k) <small>[14k–16k]</small> |
+| sqlite_bkrepl | 6.8k (3.4k · 3.4k) <small>[6.8k–6.9k]</small> | 5.9k (2.9k · 3.0k) <small>[5.9k–5.9k]</small> | 6.6k (3.3k · 3.3k) <small>[6.6k–7.5k]</small> | 4.9k (2.4k · 2.4k) <small>[4.6k–4.9k]</small> |
+| rqlite (weak reads, the default) | 4.2k (2.1k · 2.1k) <small>[4.1k–4.2k]</small> | 3.5k (1.8k · 1.7k) <small>[3.5k–3.5k]</small> | 4.8k (2.4k · 2.4k) <small>[4.8k–4.9k]</small> | 5.9k (2.9k · 3.0k) <small>[5.4k–6.1k]</small> |
+| dqlite | 6.6k (3.3k · 3.3k) <small>[6.6k–6.7k]</small> | 1.6k (806 · 812) <small>[1.6k–1.6k]</small> | 1.1k (563 · 578) <small>[1.1k–1.2k]</small> | 630 (313 · 317) <small>[621–680]</small> |
+| LiteFS (Consul lease, async replicas) | 1.6k (813 · 817) <small>[1.6k–1.6k]</small> | 1.3k (659 · 648) <small>[1.3k–1.3k]</small> | 1.0k (520 · 496) <small>[1.0k–1.0k]</small> | 701 (351 · 350) <small>[669–720]</small> |
+| libSQL sqld (fixed primary, async replicas) | 2.2k (1.1k · 1.1k) <small>[2.2k–2.3k]</small> | 1.4k (701 · 700) <small>[1.4k–1.4k]</small> | 1.3k (668 · 661) <small>[1.3k–1.3k]</small> | 724 (364 · 360) <small>[2–1.2k]</small> |
+| Bedrock (async commit) | 8.9k (4.4k · 4.5k) <small>[8.8k–8.9k]</small> | 11k (5.6k · 5.7k) <small>[11k–11k]</small> | 9.9k (4.9k · 5.0k) <small>[9.3k–9.9k]</small> | 5.7k (2.9k · 2.9k) <small>[5.6k–6.0k]</small> |
+| etcd (key-value, linearizable reads) | 4.3k (2.2k · 2.2k) <small>[4.3k–4.3k]</small> | 3.2k (1.6k · 1.6k) <small>[3.2k–3.2k]</small> | 4.3k (2.1k · 2.1k) <small>[4.3k–4.4k]</small> | 4.2k (2.1k · 2.1k) <small>[4.0k–4.5k]</small> |
 
 **90% writes** — operations/s (reads · writes)
 
 | system | 1 nodes | 5 nodes | 10 nodes | 20 nodes |
 |---|---|---|---|---|
-| PostgreSQL (3 Patroni + async replicas) | 20k (2.0k · 18k) <small>[19k–21k]</small> | 2.9k (287 · 2.6k) <small>[2.7k–2.9k]</small> | 5.5k (538 · 4.9k) <small>[5.0k–5.6k]</small> | 9.5k (950 · 8.6k) <small>[8.5k–9.7k]</small> |
-| sqlite_bkrepl | 11k (1.1k · 10.0k) <small>[11k–11k]</small> | 3.0k (303 · 2.7k) <small>[2.9k–3.1k]</small> | 3.4k (339 · 3.1k) <small>[3.0k–3.6k]</small> | 2.3k (241 · 2.1k) <small>[2.3k–2.7k]</small> |
-| rqlite (weak reads, the default) | 8.3k (825 · 7.4k) <small>[8.1k–9.5k]</small> | 2.1k (218 · 1.9k) <small>[1.9k–2.2k]</small> | 4.1k (411 · 3.7k) <small>[3.9k–4.2k]</small> | 4.5k (443 · 4.0k) <small>[3.8k–6.0k]</small> |
-| dqlite | 9.5k (959 · 8.5k) <small>[9.4k–9.6k]</small> | 376 (37 · 338) <small>[344–380]</small> | 323 (33 · 290) <small>[311–330]</small> | 209 (21 · 188) <small>[185–212]</small> |
-| LiteFS (Consul lease, async replicas) | 2.2k (231 · 2.0k) <small>[2.2k–2.2k]</small> | 1.3k (133 · 1.2k) <small>[1.3k–1.4k]</small> | 1.1k (107 · 947) <small>[801–1.1k]</small> | 629 (65 · 564) <small>[464–650]</small> |
-| libSQL sqld (fixed primary, async replicas) | 3.3k (329 · 2.9k) <small>[3.2k–3.3k]</small> | 892 (91 · 801) <small>[889–927]</small> | 900 (94 · 806) <small>[892–910]</small> | 832 (87 · 746) <small>[830–856]</small> |
-| Bedrock (async commit) | 8.3k (826 · 7.4k) <small>[8.2k–8.4k]</small> | 9.2k (925 · 8.2k) <small>[9.0k–9.2k]</small> | 5.3k (532 · 4.8k) <small>[5.3k–5.9k]</small> | 3.1k (301 · 2.8k) <small>[2.5k–3.1k]</small> |
-| etcd (key-value, linearizable reads) | 6.9k (685 · 6.2k) <small>[6.4k–6.9k]</small> | 2.4k (244 · 2.2k) <small>[2.4k–2.5k]</small> | 4.5k (445 · 4.0k) <small>[4.4k–4.5k]</small> | 5.7k (562 · 5.2k) <small>[4.8k–5.8k]</small> |
+| PostgreSQL (3 Patroni + async replicas) | 5.5k (553 · 4.9k) <small>[5.4k–5.5k]</small> | 3.7k (380 · 3.3k) <small>[3.7k–3.7k]</small> | 5.9k (602 · 5.3k) <small>[5.8k–5.9k]</small> | 9.0k (912 · 8.1k) <small>[8.9k–9.6k]</small> |
+| sqlite_bkrepl | 4.4k (424 · 3.9k) <small>[4.4k–4.4k]</small> | 3.4k (342 · 3.1k) <small>[3.2k–3.4k]</small> | 3.9k (405 · 3.5k) <small>[3.9k–4.3k]</small> | 2.8k (278 · 2.6k) <small>[2.7k–2.9k]</small> |
+| rqlite (weak reads, the default) | 2.7k (263 · 2.4k) <small>[2.7k–2.7k]</small> | 2.2k (223 · 2.0k) <small>[2.2k–2.2k]</small> | 3.2k (318 · 2.9k) <small>[3.1k–3.2k]</small> | 3.9k (385 · 3.5k) <small>[3.6k–4.0k]</small> |
+| dqlite | 4.1k (400 · 3.7k) <small>[4.1k–4.1k]</small> | 935 (92 · 842) <small>[930–948]</small> | 655 (64 · 590) <small>[641–664]</small> | 345 (37 · 308) <small>[330–387]</small> |
+| LiteFS (Consul lease, async replicas) | 1.0k (107 · 931) <small>[1.0k–1.0k]</small> | 699 (68 · 631) <small>[693–711]</small> | 527 (53 · 474) <small>[524–552]</small> | 387 (36 · 351) <small>[385–407]</small> |
+| libSQL sqld (fixed primary, async replicas) | 1.8k (180 · 1.6k) <small>[1.8k–1.8k]</small> | 772 (74 · 698) <small>[772–775]</small> | 746 (73 · 673) <small>[745–748]</small> | 473 (46 · 427) <small>[0–664]</small> |
+| Bedrock (async commit) | 8.1k (816 · 7.3k) <small>[8.1k–8.1k]</small> | 8.0k (793 · 7.2k) <small>[8.0k–8.1k]</small> | 6.2k (617 · 5.6k) <small>[5.6k–6.2k]</small> | 3.4k (341 · 3.1k) <small>[3.3k–3.5k]</small> |
+| etcd (key-value, linearizable reads) | 3.4k (342 · 3.0k) <small>[3.4k–3.4k]</small> | 2.9k (279 · 2.6k) <small>[2.8k–2.9k]</small> | 3.9k (394 · 3.5k) <small>[3.9k–4.1k]</small> | 4.4k (449 · 4.0k) <small>[4.4k–4.6k]</small> |
 
 **100% writes** — operations/s (reads · writes)
 
 | system | 1 nodes | 5 nodes | 10 nodes | 20 nodes |
 |---|---|---|---|---|
-| PostgreSQL (3 Patroni + async replicas) | 20k (0 · 20k) <small>[19k–21k]</small> | 2.6k (0 · 2.6k) <small>[2.4k–2.6k]</small> | 4.8k (0 · 4.8k) <small>[4.4k–5.0k]</small> | 8.6k (0 · 8.6k) <small>[7.8k–8.8k]</small> |
-| sqlite_bkrepl | 10k (0 · 10k) <small>[10k–10k]</small> | 2.7k (0 · 2.7k) <small>[2.6k–2.8k]</small> | 3.1k (0 · 3.1k) <small>[2.7k–3.3k]</small> | 2.4k (0 · 2.4k) <small>[2.3k–2.6k]</small> |
-| rqlite (weak reads, the default) | 7.1k (0 · 7.1k) <small>[6.6k–7.5k]</small> | 2.0k (0 · 2.0k) <small>[1.8k–2.0k]</small> | 3.7k (0 · 3.7k) <small>[3.7k–3.8k]</small> | 4.0k (0 · 4.0k) <small>[3.7k–5.4k]</small> |
-| dqlite | 8.8k (0 · 8.8k) <small>[8.8k–9.0k]</small> | 341 (0 · 341) <small>[305–341]</small> | 286 (0 · 286) <small>[282–289]</small> | 192 (0 · 192) <small>[153–194]</small> |
-| LiteFS (Consul lease, async replicas) | 2.1k (0 · 2.1k) <small>[2.1k–2.1k]</small> | 1.3k (0 · 1.3k) <small>[1.1k–1.3k]</small> | 959 (0 · 959) <small>[706–979]</small> | 568 (0 · 568) <small>[395–580]</small> |
-| libSQL sqld (fixed primary, async replicas) | 3.3k (0 · 3.3k) <small>[3.2k–3.3k]</small> | 799 (0 · 799) <small>[797–827]</small> | 801 (0 · 801) <small>[796–831]</small> | 749 (0 · 749) <small>[746–774]</small> |
-| Bedrock (async commit) | 8.1k (0 · 8.1k) <small>[8.0k–8.2k]</small> | 8.6k (0 · 8.6k) <small>[8.3k–8.6k]</small> | 4.7k (0 · 4.7k) <small>[4.5k–5.3k]</small> | 2.8k (0 · 2.8k) <small>[2.2k–2.8k]</small> |
-| etcd (key-value, linearizable reads) | 6.9k (0 · 6.9k) <small>[6.5k–7.0k]</small> | 2.5k (0 · 2.5k) <small>[2.5k–2.5k]</small> | 4.5k (0 · 4.5k) <small>[4.5k–4.5k]</small> | 5.8k (0 · 5.8k) <small>[4.8k–5.9k]</small> |
+| PostgreSQL (3 Patroni + async replicas) | 5.1k (0 · 5.1k) <small>[5.0k–5.1k]</small> | 3.4k (0 · 3.4k) <small>[3.4k–3.4k]</small> | 5.3k (0 · 5.3k) <small>[5.3k–5.4k]</small> | 8.3k (0 · 8.3k) <small>[8.2k–8.8k]</small> |
+| sqlite_bkrepl | 4.0k (0 · 4.0k) <small>[4.0k–4.0k]</small> | 3.0k (0 · 3.0k) <small>[3.0k–3.1k]</small> | 3.6k (0 · 3.6k) <small>[3.6k–3.8k]</small> | 2.6k (0 · 2.6k) <small>[2.5k–2.6k]</small> |
+| rqlite (weak reads, the default) | 2.5k (0 · 2.5k) <small>[2.5k–2.5k]</small> | 2.0k (0 · 2.0k) <small>[2.0k–2.0k]</small> | 2.9k (0 · 2.9k) <small>[2.8k–3.0k]</small> | 3.4k (0 · 3.4k) <small>[3.3k–3.6k]</small> |
+| dqlite | 3.8k (0 · 3.8k) <small>[3.8k–3.8k]</small> | 851 (0 · 851) <small>[851–852]</small> | 592 (0 · 592) <small>[579–600]</small> | 297 (0 · 297) <small>[288–330]</small> |
+| LiteFS (Consul lease, async replicas) | 949 (0 · 949) <small>[949–949]</small> | 608 (0 · 608) <small>[603–614]</small> | 491 (0 · 491) <small>[484–497]</small> | 355 (0 · 355) <small>[347–363]</small> |
+| libSQL sqld (fixed primary, async replicas) | 1.7k (0 · 1.7k) <small>[1.7k–1.7k]</small> | 698 (0 · 698) <small>[698–698]</small> | 669 (0 · 669) <small>[663–670]</small> | 591 (0 · 591) <small>[0–612]</small> |
+| Bedrock (async commit) | 8.0k (0 · 8.0k) <small>[8.0k–8.1k]</small> | 7.4k (0 · 7.4k) <small>[7.3k–7.5k]</small> | 5.5k (0 · 5.5k) <small>[5.0k–5.7k]</small> | 3.0k (0 · 3.0k) <small>[3.0k–3.1k]</small> |
+| etcd (key-value, linearizable reads) | 3.2k (0 · 3.2k) <small>[3.2k–3.2k]</small> | 2.8k (0 · 2.8k) <small>[2.7k–2.8k]</small> | 3.9k (0 · 3.9k) <small>[3.8k–4.0k]</small> | 4.5k (0 · 4.5k) <small>[4.4k–4.8k]</small> |
 
 
 ## Latency under load, 0% writes
 
 | system | nodes | read p50 / p99 (ms) | write p50 / p99 (ms) | pooled read / write p50 (ms) | idle write from a follower (ms) | idle read (ms) | errors |
 |---|---|---|---|---|---|---|---|
-| PostgreSQL (3 Patroni + async replicas) | 1 | 0.04 / 0.05 | 0.00 / 0.00 | 0.04 / 0.00 | 0.11 | 0.07 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 5 | 0.08 / 0.22 | 0.00 / 0.00 | 0.08 / 0.00 | 4.71 | 0.06 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 10 | 0.09 / 0.34 | 0.00 / 0.00 | 0.09 / 0.00 | 4.64 | 0.06 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 20 | 0.13 / 0.77 | 0.00 / 0.00 | 0.13 / 0.00 | 4.78 | 0.05 | 0 |
-| sqlite_bkrepl | 1 | 0.04 / 0.05 | 0.00 / 0.00 | 0.04 / 0.00 | 0.27 | 0.08 | 0 |
-| sqlite_bkrepl | 5 | 0.09 / 0.24 | 0.00 / 0.00 | 0.09 / 0.00 | 3.61 | 0.06 | 0 |
-| sqlite_bkrepl | 10 | 0.08 / 0.39 | 0.00 / 0.00 | 0.08 / 0.00 | 3.79 | 0.05 | 0 |
-| sqlite_bkrepl | 20 | 0.12 / 1.07 | 0.00 / 0.00 | 0.12 / 0.00 | 3.70 | 0.04 | 0 |
-| rqlite (weak reads, the default) | 1 | 0.07 / 0.14 | 0.00 / 0.00 | 0.07 / 0.00 | 0.27 | 0.13 | 0 |
-| rqlite (weak reads, the default) | 5 | 2.23 / 2.55 | 0.00 / 0.00 | 0.11 / 0.00 | 5.15 | 2.59 | 0 |
-| rqlite (weak reads, the default) | 10 | 2.27 / 2.70 | 0.00 / 0.00 | 0.16 / 0.00 | 5.09 | 2.51 | 0 |
-| rqlite (weak reads, the default) | 20 | 2.47 / 4.06 | 0.00 / 0.00 | 2.37 / 0.00 | 4.75 | 2.39 | 0 |
-| dqlite | 1 | 0.04 / 0.04 | 0.00 / 0.00 | 0.04 / 0.00 | 0.08 | 0.02 | 0 |
-| dqlite | 5 | 2.03 / 2.06 | 0.00 / 0.00 | 0.02 / 0.00 | 4.90 | 2.35 | 0 |
-| dqlite | 10 | 2.04 / 2.07 | 0.00 / 0.00 | 0.02 / 0.00 | 5.53 | 2.68 | 0 |
-| dqlite | 20 | 2.04 / 2.08 | 0.00 / 0.00 | 0.03 / 0.00 | 5.97 | 2.66 | 0 |
-| LiteFS (Consul lease, async replicas) | 1 | 0.14 / 0.18 | 0.00 / 0.00 | 0.14 / 0.00 | 0.65 | 0.13 | 0 |
-| LiteFS (Consul lease, async replicas) | 5 | 0.36 / 0.78 | 0.00 / 0.00 | 0.36 / 0.00 | 3.04 | 0.15 | 0 |
-| LiteFS (Consul lease, async replicas) | 10 | 0.28 / 1.22 | 0.00 / 0.00 | 0.28 / 0.00 | 3.17 | 0.15 | 0 |
-| LiteFS (Consul lease, async replicas) | 20 | 0.34 / 2.84 | 0.00 / 0.00 | 0.34 / 0.00 | 3.14 | 0.15 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 1 | 0.29 / 0.42 | 0.00 / 0.00 | 0.29 / 0.00 | 0.31 | 0.29 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 5 | 0.74 / 1.59 | 0.00 / 0.00 | 0.74 / 0.00 | 5.82 | 0.37 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 10 | 1.32 / 3.20 | 0.00 / 0.00 | 1.32 / 0.00 | 6.22 | 0.38 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 20 | 3.03 / 8.35 | 0.00 / 0.00 | 3.03 / 0.00 | 6.67 | 0.41 | 0 |
-| Bedrock (async commit) | 1 | 0.10 / 0.12 | 0.00 / 0.00 | 0.10 / 0.00 | 0.13 | 0.10 | 0 |
-| Bedrock (async commit) | 5 | 0.20 / 0.48 | 0.00 / 0.00 | 0.20 / 0.00 | 3.10 | 0.23 | 0 |
-| Bedrock (async commit) | 10 | 0.34 / 0.99 | 0.00 / 0.00 | 0.34 / 0.00 | 3.04 | 0.21 | 0 |
-| Bedrock (async commit) | 20 | 0.58 / 3.33 | 0.00 / 0.00 | 0.58 / 0.00 | 2.94 | 0.15 | 0 |
-| etcd (key-value, linearizable reads) | 1 | 0.14 / 0.30 | 0.00 / 0.00 | 0.14 / 0.00 | 0.15 | 0.15 | 0 |
-| etcd (key-value, linearizable reads) | 5 | 9.88 / 10.6 | 0.00 / 0.00 | 9.80 / 0.00 | 5.27 | 6.16 | 0 |
-| etcd (key-value, linearizable reads) | 10 | 9.79 / 10.6 | 0.00 / 0.00 | 9.74 / 0.00 | 5.66 | 5.95 | 0 |
-| etcd (key-value, linearizable reads) | 20 | 9.34 / 11.7 | 0.00 / 0.00 | 9.31 / 0.00 | 5.10 | 5.23 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 1 | 0.04 / 0.05 | 0.00 / 0.00 | 0.04 / 0.00 | 0.29 | 0.06 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 5 | 0.06 / 0.13 | 0.00 / 0.00 | 0.06 / 0.00 | 1.84 | 0.04 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 10 | 0.09 / 0.21 | 0.00 / 0.00 | 0.09 / 0.00 | 1.78 | 0.04 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 20 | 0.09 / 0.33 | 0.00 / 0.00 | 0.09 / 0.00 | 1.70 | 0.01 | 0 |
+| sqlite_bkrepl | 1 | 0.04 / 0.05 | 0.00 / 0.00 | 0.04 / 0.00 | 0.38 | 0.06 | 0 |
+| sqlite_bkrepl | 5 | 0.07 / 0.16 | 0.00 / 0.00 | 0.07 / 0.00 | 1.45 | 0.04 | 0 |
+| sqlite_bkrepl | 10 | 0.10 / 0.28 | 0.00 / 0.00 | 0.10 / 0.00 | 1.53 | 0.04 | 0 |
+| sqlite_bkrepl | 20 | 0.09 / 0.57 | 0.00 / 0.00 | 0.09 / 0.00 | 1.76 | 0.04 | 0 |
+| rqlite (weak reads, the default) | 1 | 0.07 / 0.11 | 0.00 / 0.00 | 0.07 / 0.00 | 0.61 | 0.10 | 0 |
+| rqlite (weak reads, the default) | 5 | 0.65 / 0.81 | 0.00 / 0.00 | 0.08 / 0.00 | 2.24 | 0.74 | 0 |
+| rqlite (weak reads, the default) | 10 | 0.72 / 1.02 | 0.00 / 0.00 | 0.67 / 0.00 | 2.18 | 0.74 | 0 |
+| rqlite (weak reads, the default) | 20 | 0.84 / 1.72 | 0.00 / 0.00 | 0.81 / 0.00 | 2.23 | 0.75 | 0 |
+| dqlite | 1 | 0.04 / 0.04 | 0.00 / 0.00 | 0.04 / 0.00 | 0.30 | 0.04 | 0 |
+| dqlite | 5 | 0.54 / 0.58 | 0.00 / 0.00 | 0.04 / 0.00 | 1.65 | 0.78 | 0 |
+| dqlite | 10 | 0.54 / 0.58 | 0.00 / 0.00 | 0.04 / 0.00 | 1.62 | 0.78 | 0 |
+| dqlite | 20 | 0.55 / 0.60 | 0.00 / 0.00 | 0.53 / 0.00 | 1.73 | 0.77 | 0 |
+| LiteFS (Consul lease, async replicas) | 1 | 0.14 / 0.18 | 0.00 / 0.00 | 0.14 / 0.00 | 1.17 | 0.15 | 0 |
+| LiteFS (Consul lease, async replicas) | 5 | 0.28 / 0.50 | 0.00 / 0.00 | 0.28 / 0.00 | 2.08 | 0.15 | 0 |
+| LiteFS (Consul lease, async replicas) | 10 | 0.28 / 0.73 | 0.00 / 0.00 | 0.28 / 0.00 | 2.49 | 0.16 | 0 |
+| LiteFS (Consul lease, async replicas) | 20 | 0.23 / 1.34 | 0.00 / 0.00 | 0.23 / 0.00 | 3.01 | 0.16 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 1 | 0.29 / 0.39 | 0.00 / 0.00 | 0.29 / 0.00 | 0.61 | 0.30 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 5 | 0.47 / 0.81 | 0.00 / 0.00 | 0.47 / 0.00 | 2.40 | 0.31 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 10 | 0.76 / 1.62 | 0.00 / 0.00 | 0.76 / 0.00 | 2.59 | 0.31 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 20 | 1.66 / 4.05 | 0.00 / 0.00 | 1.66 / 0.00 | 2.82 | 0.32 | 0 |
+| Bedrock (async commit) | 1 | 0.10 / 0.13 | 0.00 / 0.00 | 0.10 / 0.00 | 0.13 | 0.10 | 0 |
+| Bedrock (async commit) | 5 | 0.14 / 0.27 | 0.00 / 0.00 | 0.14 / 0.00 | 1.28 | 0.18 | 0 |
+| Bedrock (async commit) | 10 | 0.21 / 0.49 | 0.00 / 0.00 | 0.21 / 0.00 | 1.20 | 0.16 | 0 |
+| Bedrock (async commit) | 20 | 0.35 / 1.00 | 0.00 / 0.00 | 0.35 / 0.00 | 1.08 | 0.12 | 0 |
+| etcd (key-value, linearizable reads) | 1 | 0.15 / 0.30 | 0.00 / 0.00 | 0.15 / 0.00 | 0.31 | 0.16 | 0 |
+| etcd (key-value, linearizable reads) | 5 | 1.38 / 1.63 | 0.00 / 0.00 | 1.36 / 0.00 | 1.67 | 1.66 | 0 |
+| etcd (key-value, linearizable reads) | 10 | 1.70 / 2.49 | 0.00 / 0.00 | 1.69 / 0.00 | 1.76 | 1.60 | 0 |
+| etcd (key-value, linearizable reads) | 20 | 3.15 / 5.85 | 0.00 / 0.00 | 3.12 / 0.00 | 1.89 | 1.57 | 0 |
 
 
 
@@ -122,38 +122,38 @@
 
 | system | nodes | read p50 / p99 (ms) | write p50 / p99 (ms) | pooled read / write p50 (ms) | idle write from a follower (ms) | idle read (ms) | errors |
 |---|---|---|---|---|---|---|---|
-| PostgreSQL (3 Patroni + async replicas) | 1 | 0.04 / 0.05 | 0.05 / 0.06 | 0.04 / 0.05 | 0.11 | 0.07 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 5 | 0.06 / 0.15 | 4.20 / 4.47 | 0.06 / 4.19 | 5.02 | 0.08 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 10 | 0.09 / 0.32 | 4.34 / 5.11 | 0.09 / 4.33 | 4.64 | 0.06 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 20 | 0.15 / 1.35 | 4.78 / 7.62 | 0.15 / 4.77 | 4.78 | 0.05 | 0 |
-| sqlite_bkrepl | 1 | 0.04 / 0.05 | 0.10 / 0.12 | 0.04 / 0.10 | 0.27 | 0.08 | 0 |
-| sqlite_bkrepl | 5 | 0.09 / 0.42 | 3.65 / 4.37 | 0.09 / 3.66 | 3.61 | 0.06 | 0 |
-| sqlite_bkrepl | 10 | 0.12 / 2.48 | 5.91 / 10.6 | 0.11 / 5.82 | 3.79 | 0.05 | 0 |
-| sqlite_bkrepl | 20 | 0.15 / 7.40 | 13.7 / 30.7 | 0.14 / 13.5 | 3.58 | 0.04 | 0 |
-| rqlite (weak reads, the default) | 1 | 0.07 / 0.15 | 0.11 / 0.41 | 0.07 / 0.11 | 0.27 | 0.13 | 0 |
-| rqlite (weak reads, the default) | 5 | 2.21 / 2.56 | 4.48 / 6.25 | 0.12 / 2.38 | 5.15 | 2.59 | 0 |
-| rqlite (weak reads, the default) | 10 | 2.28 / 2.86 | 4.72 / 6.52 | 0.69 / 4.41 | 5.09 | 2.51 | 0 |
-| rqlite (weak reads, the default) | 20 | 2.83 / 6.47 | 5.99 / 10.6 | 2.69 / 5.73 | 4.75 | 2.39 | 0 |
-| dqlite | 1 | 0.04 / 0.04 | 0.10 / 0.12 | 0.04 / 0.10 | 0.08 | 0.02 | 0 |
-| dqlite | 5 | 2.11 / 4.74 | 23.6 / 248 | 0.04 / 5.55 | 4.90 | 2.35 | 0 |
-| dqlite | 10 | 2.12 / 5.43 | 45.4 / 350 | 0.06 / 15.7 | 5.38 | 2.42 | 0 |
-| dqlite | 20 | 2.33 / 12.6 | 136 / 1053 | 2.10 / 47.2 | 6.14 | 2.44 | 0 |
-| LiteFS (Consul lease, async replicas) | 1 | 0.14 / 0.23 | 0.41 / 0.57 | 0.14 / 0.41 | 0.69 | 0.14 | 0 |
-| LiteFS (Consul lease, async replicas) | 5 | 0.34 / 2.03 | 4.11 / 60.2 | 0.34 / 4.09 | 3.04 | 0.15 | 0 |
-| LiteFS (Consul lease, async replicas) | 10 | 0.37 / 3.52 | 8.21 / 351 | 0.37 / 8.24 | 3.17 | 0.15 | 0 |
-| LiteFS (Consul lease, async replicas) | 20 | 0.40 / 56.5 | 61.2 / 721 | 0.39 / 61.3 | 3.14 | 0.15 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 1 | 0.29 / 0.41 | 0.31 / 0.44 | 0.29 / 0.31 | 0.33 | 0.29 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 5 | 0.77 / 1.73 | 5.75 / 8.18 | 0.77 / 5.72 | 5.82 | 0.37 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 10 | 1.52 / 4.38 | 7.32 / 13.6 | 1.52 / 7.31 | 6.29 | 0.41 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 20 | 4.35 / 12.6 | 12.1 / 23.1 | 4.35 / 12.2 | 6.67 | 0.41 | 0 |
-| Bedrock (async commit) | 1 | 0.10 / 0.12 | 0.13 / 0.17 | 0.10 / 0.13 | 0.12 | 0.10 | 0 |
-| Bedrock (async commit) | 5 | 0.20 / 0.57 | 2.46 / 3.02 | 0.20 / 2.44 | 3.28 | 0.23 | 0 |
-| Bedrock (async commit) | 10 | 0.39 / 1.82 | 3.05 / 5.31 | 0.39 / 3.04 | 3.04 | 0.21 | 0 |
-| Bedrock (async commit) | 20 | 0.76 / 7.92 | 5.68 / 20.9 | 0.76 / 5.67 | 2.94 | 0.15 | 0 |
-| etcd (key-value, linearizable reads) | 1 | 0.15 / 0.31 | 0.15 / 0.33 | 0.15 / 0.15 | 0.15 | 0.15 | 0 |
-| etcd (key-value, linearizable reads) | 5 | 9.79 / 10.6 | 4.98 / 5.49 | 9.62 / 4.91 | 6.15 | 6.24 | 0 |
-| etcd (key-value, linearizable reads) | 10 | 9.65 / 10.6 | 4.87 / 5.56 | 9.55 / 4.83 | 5.58 | 6.04 | 0 |
-| etcd (key-value, linearizable reads) | 20 | 10.2 / 13.4 | 5.57 / 7.52 | 10.1 / 5.54 | 5.10 | 5.23 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 1 | 0.04 / 0.05 | 0.20 / 0.22 | 0.04 / 0.20 | 0.29 | 0.06 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 5 | 0.06 / 0.15 | 1.60 / 1.90 | 0.06 / 1.59 | 1.84 | 0.04 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 10 | 0.09 / 0.28 | 1.80 / 2.32 | 0.09 / 1.80 | 1.78 | 0.04 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 20 | 0.14 / 1.06 | 2.26 / 4.23 | 0.14 / 2.26 | 1.72 | 0.04 | 0 |
+| sqlite_bkrepl | 1 | 0.04 / 0.05 | 0.25 / 0.34 | 0.04 / 0.25 | 0.38 | 0.06 | 0 |
+| sqlite_bkrepl | 5 | 0.07 / 0.21 | 1.51 / 2.00 | 0.07 / 1.51 | 1.52 | 0.04 | 0 |
+| sqlite_bkrepl | 10 | 0.13 / 0.82 | 2.13 / 3.54 | 0.13 / 2.13 | 1.54 | 0.04 | 0 |
+| sqlite_bkrepl | 20 | 0.26 / 3.63 | 3.96 / 9.54 | 0.26 / 3.96 | 1.77 | 0.04 | 0 |
+| rqlite (weak reads, the default) | 1 | 0.07 / 0.12 | 0.40 / 0.68 | 0.07 / 0.40 | 0.61 | 0.10 | 0 |
+| rqlite (weak reads, the default) | 5 | 0.66 / 0.90 | 2.11 / 2.82 | 0.13 / 1.78 | 2.29 | 0.73 | 0 |
+| rqlite (weak reads, the default) | 10 | 0.77 / 1.28 | 2.55 / 3.77 | 0.73 / 2.45 | 2.20 | 0.74 | 0 |
+| rqlite (weak reads, the default) | 20 | 1.01 / 3.50 | 3.47 / 7.36 | 0.98 / 3.42 | 2.23 | 0.75 | 0 |
+| dqlite | 1 | 0.04 / 0.05 | 0.26 / 0.29 | 0.04 / 0.26 | 0.30 | 0.04 | 0 |
+| dqlite | 5 | 0.57 / 1.51 | 2.62 / 15.6 | 0.04 / 1.53 | 1.65 | 0.78 | 0 |
+| dqlite | 10 | 0.60 / 2.32 | 6.24 / 55.8 | 0.56 / 4.49 | 1.62 | 0.78 | 0 |
+| dqlite | 20 | 0.79 / 6.58 | 23.9 / 205 | 0.72 / 19.6 | 1.72 | 0.77 | 0 |
+| LiteFS (Consul lease, async replicas) | 1 | 0.14 / 0.24 | 1.01 / 1.15 | 0.14 / 1.01 | 1.20 | 0.15 | 0 |
+| LiteFS (Consul lease, async replicas) | 5 | 0.30 / 2.44 | 2.79 / 21.8 | 0.29 / 2.77 | 2.09 | 0.16 | 0 |
+| LiteFS (Consul lease, async replicas) | 10 | 0.35 / 3.85 | 5.41 / 126 | 0.35 / 5.41 | 2.49 | 0.16 | 0 |
+| LiteFS (Consul lease, async replicas) | 20 | 0.37 / 6.95 | 15.8 / 962 | 0.36 / 15.6 | 2.92 | 0.16 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 1 | 0.29 / 0.38 | 0.60 / 0.72 | 0.29 / 0.60 | 0.61 | 0.30 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 5 | 0.53 / 1.04 | 2.68 / 4.94 | 0.53 / 2.66 | 2.40 | 0.31 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 10 | 0.92 / 2.57 | 3.87 / 9.03 | 0.92 / 3.86 | 2.59 | 0.31 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 20 | 2.23 / 8.53 | 7.60 / 17.4 | 2.22 / 7.61 | 2.82 | 0.32 | 0 |
+| Bedrock (async commit) | 1 | 0.10 / 0.12 | 0.13 / 0.16 | 0.10 / 0.13 | 0.13 | 0.10 | 0 |
+| Bedrock (async commit) | 5 | 0.14 / 0.34 | 0.85 / 1.19 | 0.14 / 0.84 | 1.23 | 0.19 | 0 |
+| Bedrock (async commit) | 10 | 0.24 / 1.02 | 1.10 / 2.37 | 0.24 / 1.09 | 1.20 | 0.16 | 0 |
+| Bedrock (async commit) | 20 | 0.47 / 3.30 | 2.08 / 7.02 | 0.47 / 2.08 | 1.05 | 0.13 | 0 |
+| etcd (key-value, linearizable reads) | 1 | 0.15 / 0.33 | 0.31 / 0.55 | 0.15 / 0.31 | 0.31 | 0.16 | 0 |
+| etcd (key-value, linearizable reads) | 5 | 1.40 / 1.78 | 1.66 / 1.99 | 1.38 / 1.63 | 1.67 | 1.66 | 0 |
+| etcd (key-value, linearizable reads) | 10 | 1.80 / 2.72 | 2.10 / 2.93 | 1.78 / 2.08 | 1.76 | 1.60 | 0 |
+| etcd (key-value, linearizable reads) | 20 | 3.70 / 7.32 | 3.57 / 6.46 | 3.67 / 3.56 | 1.89 | 1.57 | 0 |
 
 
 
@@ -161,38 +161,38 @@
 
 | system | nodes | read p50 / p99 (ms) | write p50 / p99 (ms) | pooled read / write p50 (ms) | idle write from a follower (ms) | idle read (ms) | errors |
 |---|---|---|---|---|---|---|---|
-| PostgreSQL (3 Patroni + async replicas) | 1 | 0.04 / 0.05 | 0.05 / 0.06 | 0.04 / 0.05 | 0.11 | 0.07 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 5 | 0.05 / 0.14 | 4.20 / 4.64 | 0.05 / 4.19 | 5.02 | 0.08 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 10 | 0.10 / 0.30 | 4.33 / 4.83 | 0.10 / 4.32 | 4.64 | 0.06 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 20 | 0.16 / 1.36 | 4.79 / 7.53 | 0.16 / 4.77 | 4.78 | 0.05 | 0 |
-| sqlite_bkrepl | 1 | 0.04 / 0.05 | 0.10 / 0.12 | 0.04 / 0.10 | 0.27 | 0.08 | 0 |
-| sqlite_bkrepl | 5 | 0.08 / 0.49 | 3.70 / 4.51 | 0.08 / 3.71 | 3.96 | 0.08 | 0 |
-| sqlite_bkrepl | 10 | 0.12 / 2.84 | 6.33 / 11.7 | 0.12 / 6.23 | 3.79 | 0.05 | 0 |
-| sqlite_bkrepl | 20 | 0.16 / 7.87 | 14.9 / 33.8 | 0.15 / 14.7 | 3.58 | 0.04 | 0 |
-| rqlite (weak reads, the default) | 1 | 0.07 / 0.16 | 0.10 / 0.41 | 0.07 / 0.10 | 0.27 | 0.13 | 0 |
-| rqlite (weak reads, the default) | 5 | 2.18 / 2.48 | 4.52 / 6.27 | 0.11 / 2.94 | 5.15 | 2.59 | 0 |
-| rqlite (weak reads, the default) | 10 | 2.29 / 2.90 | 4.98 / 6.53 | 2.23 / 4.66 | 5.09 | 2.51 | 0 |
-| rqlite (weak reads, the default) | 20 | 3.01 / 7.44 | 6.60 / 12.4 | 2.88 / 6.41 | 4.75 | 2.39 | 0 |
-| dqlite | 1 | 0.04 / 0.04 | 0.10 / 0.11 | 0.04 / 0.10 | 0.08 | 0.02 | 0 |
-| dqlite | 5 | 2.12 / 4.83 | 25.2 / 286 | 0.04 / 7.84 | 4.90 | 2.35 | 0 |
-| dqlite | 10 | 2.17 / 6.76 | 56.2 / 482 | 2.05 / 20.6 | 5.05 | 2.45 | 0 |
-| dqlite | 20 | 2.38 / 13.0 | 181 / 1402 | 2.09 / 49.6 | 6.14 | 2.44 | 0 |
-| LiteFS (Consul lease, async replicas) | 1 | 0.14 / 0.24 | 0.41 / 0.56 | 0.14 / 0.41 | 0.69 | 0.14 | 0 |
-| LiteFS (Consul lease, async replicas) | 5 | 0.32 / 1.85 | 4.22 / 85.4 | 0.32 / 4.20 | 3.04 | 0.15 | 0 |
-| LiteFS (Consul lease, async replicas) | 10 | 0.38 / 3.29 | 7.75 / 361 | 0.38 / 7.75 | 3.17 | 0.15 | 0 |
-| LiteFS (Consul lease, async replicas) | 20 | 0.42 / 53.0 | 58.9 / 614 | 0.41 / 58.9 | 3.14 | 0.15 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 1 | 0.29 / 0.38 | 0.31 / 0.41 | 0.29 / 0.31 | 0.33 | 0.29 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 5 | 0.76 / 1.69 | 5.80 / 10.8 | 0.76 / 5.72 | 5.82 | 0.37 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 10 | 1.41 / 4.88 | 11.3 / 22.8 | 1.41 / 11.2 | 6.22 | 0.38 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 20 | 5.56 / 16.4 | 17.5 / 37.4 | 5.55 / 17.5 | 6.18 | 0.37 | 0 |
-| Bedrock (async commit) | 1 | 0.10 / 0.13 | 0.12 / 0.16 | 0.10 / 0.12 | 0.12 | 0.10 | 0 |
-| Bedrock (async commit) | 5 | 0.20 / 0.64 | 2.46 / 3.13 | 0.20 / 2.42 | 3.17 | 0.23 | 0 |
-| Bedrock (async commit) | 10 | 0.40 / 2.12 | 3.17 / 5.88 | 0.41 / 3.13 | 2.83 | 0.17 | 0 |
-| Bedrock (async commit) | 20 | 0.86 / 9.63 | 7.00 / 34.4 | 0.86 / 6.98 | 2.94 | 0.15 | 0 |
-| etcd (key-value, linearizable reads) | 1 | 0.15 / 0.30 | 0.15 / 0.36 | 0.15 / 0.15 | 0.15 | 0.15 | 0 |
-| etcd (key-value, linearizable reads) | 5 | 9.73 / 10.7 | 4.94 / 5.56 | 9.43 / 4.85 | 5.27 | 6.16 | 0 |
-| etcd (key-value, linearizable reads) | 10 | 9.14 / 10.5 | 4.77 / 5.47 | 8.96 / 4.74 | 5.35 | 6.19 | 0 |
-| etcd (key-value, linearizable reads) | 20 | 10.8 / 14.2 | 5.82 / 7.88 | 10.8 / 5.78 | 5.10 | 5.23 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 1 | 0.04 / 0.05 | 0.20 / 0.22 | 0.04 / 0.20 | 0.29 | 0.06 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 5 | 0.06 / 0.16 | 1.60 / 1.91 | 0.06 / 1.59 | 1.84 | 0.04 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 10 | 0.10 / 0.30 | 1.85 / 2.36 | 0.10 / 1.84 | 1.78 | 0.04 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 20 | 0.16 / 1.25 | 2.36 / 4.66 | 0.16 / 2.35 | 1.72 | 0.04 | 0 |
+| sqlite_bkrepl | 1 | 0.04 / 0.05 | 0.25 / 0.31 | 0.04 / 0.25 | 0.41 | 0.06 | 0 |
+| sqlite_bkrepl | 5 | 0.07 / 0.22 | 1.55 / 2.04 | 0.07 / 1.55 | 1.45 | 0.04 | 0 |
+| sqlite_bkrepl | 10 | 0.14 / 1.24 | 2.33 / 4.06 | 0.14 / 2.32 | 1.54 | 0.04 | 0 |
+| sqlite_bkrepl | 20 | 0.29 / 4.83 | 4.85 / 12.3 | 0.29 / 4.85 | 1.75 | 0.04 | 0 |
+| rqlite (weak reads, the default) | 1 | 0.07 / 0.11 | 0.40 / 0.69 | 0.07 / 0.40 | 0.61 | 0.10 | 0 |
+| rqlite (weak reads, the default) | 5 | 0.67 / 0.94 | 2.17 / 3.07 | 0.63 / 2.02 | 2.31 | 0.74 | 0 |
+| rqlite (weak reads, the default) | 10 | 0.80 / 1.43 | 2.79 / 4.47 | 0.77 / 2.70 | 2.20 | 0.74 | 0 |
+| rqlite (weak reads, the default) | 20 | 1.14 / 4.45 | 4.05 / 8.68 | 1.10 / 4.01 | 2.23 | 0.75 | 0 |
+| dqlite | 1 | 0.04 / 0.05 | 0.25 / 0.28 | 0.04 / 0.25 | 0.29 | 0.04 | 0 |
+| dqlite | 5 | 0.59 / 1.57 | 3.55 / 30.6 | 0.05 / 1.92 | 1.63 | 0.77 | 0 |
+| dqlite | 10 | 0.61 / 2.58 | 9.57 / 78.7 | 0.58 / 6.80 | 1.58 | 0.77 | 0 |
+| dqlite | 20 | 0.80 / 7.00 | 33.8 / 302 | 0.71 / 26.2 | 1.73 | 0.77 | 0 |
+| LiteFS (Consul lease, async replicas) | 1 | 0.15 / 0.24 | 1.00 / 1.13 | 0.15 / 1.00 | 1.16 | 0.15 | 0 |
+| LiteFS (Consul lease, async replicas) | 5 | 0.29 / 2.44 | 3.08 / 39.3 | 0.29 / 3.08 | 2.08 | 0.15 | 0 |
+| LiteFS (Consul lease, async replicas) | 10 | 0.36 / 3.18 | 5.23 / 194 | 0.36 / 5.24 | 2.49 | 0.16 | 0 |
+| LiteFS (Consul lease, async replicas) | 20 | 0.39 / 10.3 | 17.3 / 975 | 0.38 / 17.2 | 3.01 | 0.16 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 1 | 0.29 / 0.39 | 0.60 / 0.70 | 0.29 / 0.60 | 0.61 | 0.30 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 5 | 0.56 / 1.11 | 2.77 / 6.45 | 0.55 / 2.75 | 2.35 | 0.30 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 10 | 0.90 / 3.03 | 6.74 / 14.4 | 0.90 / 6.71 | 2.57 | 0.31 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 20 | 2.60 / 11.5 | 13.5 / 32.2 | 2.59 / 13.5 | 2.80 | 0.32 | 0 |
+| Bedrock (async commit) | 1 | 0.10 / 0.12 | 0.13 / 0.17 | 0.10 / 0.13 | 0.13 | 0.10 | 0 |
+| Bedrock (async commit) | 5 | 0.15 / 0.41 | 0.86 / 1.29 | 0.15 / 0.85 | 1.33 | 0.20 | 0 |
+| Bedrock (async commit) | 10 | 0.28 / 1.41 | 1.19 / 2.90 | 0.28 / 1.19 | 1.20 | 0.16 | 0 |
+| Bedrock (async commit) | 20 | 0.53 / 4.72 | 2.64 / 10.3 | 0.53 / 2.63 | 1.08 | 0.12 | 0 |
+| etcd (key-value, linearizable reads) | 1 | 0.15 / 0.32 | 0.31 / 0.47 | 0.15 / 0.31 | 0.31 | 0.16 | 0 |
+| etcd (key-value, linearizable reads) | 5 | 1.41 / 1.89 | 1.67 / 2.19 | 1.39 / 1.64 | 1.66 | 1.65 | 0 |
+| etcd (key-value, linearizable reads) | 10 | 1.88 / 2.91 | 2.13 / 3.10 | 1.85 / 2.11 | 1.76 | 1.60 | 0 |
+| etcd (key-value, linearizable reads) | 20 | 4.05 / 7.92 | 3.77 / 6.32 | 4.02 / 3.75 | 1.89 | 1.57 | 0 |
 
 
 
@@ -200,38 +200,38 @@
 
 | system | nodes | read p50 / p99 (ms) | write p50 / p99 (ms) | pooled read / write p50 (ms) | idle write from a follower (ms) | idle read (ms) | errors |
 |---|---|---|---|---|---|---|---|
-| PostgreSQL (3 Patroni + async replicas) | 1 | 0.04 / 0.05 | 0.05 / 0.06 | 0.04 / 0.05 | 0.11 | 0.07 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 5 | 0.07 / 0.20 | 4.26 / 4.89 | 0.07 / 4.23 | 4.71 | 0.06 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 10 | 0.10 / 0.27 | 4.28 / 5.08 | 0.09 / 4.27 | 5.14 | 0.07 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 20 | 0.21 / 0.97 | 4.69 / 6.51 | 0.21 / 4.67 | 4.78 | 0.05 | 0 |
-| sqlite_bkrepl | 1 | 0.04 / 0.05 | 0.09 / 0.12 | 0.04 / 0.09 | 0.28 | 0.07 | 0 |
-| sqlite_bkrepl | 5 | 0.07 / 0.56 | 3.67 / 4.42 | 0.07 / 3.67 | 3.96 | 0.08 | 0 |
-| sqlite_bkrepl | 10 | 0.13 / 2.89 | 6.38 / 11.9 | 0.12 / 6.33 | 3.79 | 0.05 | 0 |
-| sqlite_bkrepl | 20 | 0.23 / 7.64 | 15.4 / 32.5 | 0.22 / 15.3 | 3.58 | 0.04 | 0 |
-| rqlite (weak reads, the default) | 1 | 0.07 / 0.21 | 0.11 / 0.38 | 0.07 / 0.11 | 0.27 | 0.13 | 0 |
-| rqlite (weak reads, the default) | 5 | 2.27 / 2.69 | 4.97 / 7.20 | 2.22 / 4.72 | 5.15 | 2.59 | 0 |
-| rqlite (weak reads, the default) | 10 | 2.35 / 3.69 | 5.29 / 7.52 | 2.33 / 5.21 | 4.98 | 2.45 | 0 |
-| rqlite (weak reads, the default) | 20 | 3.50 / 10.2 | 8.06 / 16.1 | 3.42 / 7.97 | 4.75 | 2.39 | 0 |
-| dqlite | 1 | 0.04 / 0.05 | 0.10 / 0.12 | 0.04 / 0.10 | 0.15 | 0.04 | 0 |
-| dqlite | 5 | 2.20 / 4.86 | 38.8 / 384 | 0.05 / 7.45 | 4.94 | 2.46 | 0 |
-| dqlite | 10 | 2.19 / 6.81 | 71.7 / 661 | 2.06 / 21.3 | 5.05 | 2.45 | 0 |
-| dqlite | 20 | 2.61 / 19.5 | 228 / 1708 | 2.15 / 59.1 | 5.97 | 2.66 | 0 |
-| LiteFS (Consul lease, async replicas) | 1 | 0.18 / 0.26 | 0.44 / 0.59 | 0.18 / 0.44 | 0.69 | 0.14 | 0 |
-| LiteFS (Consul lease, async replicas) | 5 | 0.35 / 1.45 | 3.68 / 108 | 0.35 / 3.53 | 3.25 | 0.15 | 0 |
-| LiteFS (Consul lease, async replicas) | 10 | 0.50 / 4.26 | 6.17 / 340 | 0.50 / 6.13 | 3.16 | 0.15 | 0 |
-| LiteFS (Consul lease, async replicas) | 20 | 0.63 / 47.3 | 50.7 / 499 | 0.62 / 50.7 | 3.14 | 0.15 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 1 | 0.29 / 0.41 | 0.30 / 0.42 | 0.29 / 0.30 | 0.31 | 0.29 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 5 | 0.74 / 1.68 | 12.4 / 15.6 | 0.74 / 12.2 | 5.95 | 0.38 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 10 | 0.49 / 1.37 | 24.1 / 36.1 | 0.50 / 24.0 | 6.22 | 0.38 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 20 | 1.37 / 6.36 | 52.9 / 94.3 | 1.38 / 52.9 | 6.18 | 0.37 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 1 | 0.05 / 0.06 | 0.20 / 0.22 | 0.05 / 0.20 | 0.29 | 0.06 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 5 | 0.07 / 0.16 | 1.58 / 1.89 | 0.07 / 1.57 | 1.84 | 0.04 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 10 | 0.11 / 0.33 | 1.88 / 2.38 | 0.11 / 1.87 | 1.78 | 0.04 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 20 | 0.21 / 1.21 | 2.38 / 4.14 | 0.21 / 2.37 | 1.72 | 0.04 | 0 |
+| sqlite_bkrepl | 1 | 0.04 / 0.05 | 0.25 / 0.38 | 0.04 / 0.25 | 0.39 | 0.06 | 0 |
+| sqlite_bkrepl | 5 | 0.08 / 0.25 | 1.59 / 2.16 | 0.08 / 1.59 | 1.52 | 0.04 | 0 |
+| sqlite_bkrepl | 10 | 0.17 / 1.74 | 2.61 / 4.99 | 0.17 / 2.60 | 1.54 | 0.04 | 0 |
+| sqlite_bkrepl | 20 | 0.43 / 8.29 | 6.54 / 17.2 | 0.43 / 6.53 | 1.75 | 0.04 | 0 |
+| rqlite (weak reads, the default) | 1 | 0.07 / 0.11 | 0.40 / 0.62 | 0.07 / 0.40 | 0.61 | 0.10 | 0 |
+| rqlite (weak reads, the default) | 5 | 0.69 / 0.97 | 2.41 / 3.44 | 0.68 / 2.36 | 2.29 | 0.73 | 0 |
+| rqlite (weak reads, the default) | 10 | 0.84 / 1.72 | 3.28 / 5.39 | 0.84 / 3.25 | 2.18 | 0.74 | 0 |
+| rqlite (weak reads, the default) | 20 | 1.21 / 5.69 | 4.85 / 10.4 | 1.19 / 4.83 | 2.23 | 0.75 | 0 |
+| dqlite | 1 | 0.04 / 0.05 | 0.25 / 0.29 | 0.04 / 0.25 | 0.30 | 0.04 | 0 |
+| dqlite | 5 | 0.62 / 1.67 | 9.15 / 143 | 0.04 / 1.15 | 1.62 | 0.78 | 0 |
+| dqlite | 10 | 0.65 / 2.84 | 18.2 / 182 | 0.09 / 3.54 | 1.58 | 0.77 | 0 |
+| dqlite | 20 | 1.16 / 9.42 | 51.1 / 435 | 0.76 / 27.8 | 1.72 | 0.77 | 0 |
+| LiteFS (Consul lease, async replicas) | 1 | 0.20 / 0.28 | 1.03 / 1.17 | 0.20 / 1.03 | 1.16 | 0.15 | 0 |
+| LiteFS (Consul lease, async replicas) | 5 | 0.51 / 1.85 | 3.19 / 82.3 | 0.47 / 3.18 | 2.10 | 0.16 | 0 |
+| LiteFS (Consul lease, async replicas) | 10 | 0.56 / 2.19 | 5.57 / 241 | 0.56 / 5.58 | 2.34 | 0.16 | 0 |
+| LiteFS (Consul lease, async replicas) | 20 | 0.62 / 12.7 | 17.9 / 774 | 0.62 / 17.9 | 3.01 | 0.16 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 1 | 0.30 / 0.41 | 0.60 / 0.72 | 0.30 / 0.60 | 0.63 | 0.30 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 5 | 0.40 / 0.67 | 6.88 / 8.78 | 0.40 / 6.83 | 2.40 | 0.31 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 10 | 0.59 / 1.10 | 14.6 / 18.0 | 0.59 / 14.6 | 2.55 | 0.31 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 20 | 1.07 / 2.88 | 31.8 / 50.6 | 1.07 / 31.8 | 2.82 | 0.32 | 0 |
 | Bedrock (async commit) | 1 | 0.10 / 0.13 | 0.12 / 0.16 | 0.10 / 0.12 | 0.13 | 0.10 | 0 |
-| Bedrock (async commit) | 5 | 0.22 / 0.96 | 2.52 / 3.57 | 0.22 / 0.46 | 3.17 | 0.23 | 0 |
-| Bedrock (async commit) | 10 | 0.47 / 2.96 | 3.85 / 8.15 | 0.48 / 3.66 | 2.83 | 0.17 | 0 |
-| Bedrock (async commit) | 20 | 0.66 / 7.95 | 12.0 / 49.0 | 0.66 / 11.8 | 2.98 | 0.15 | 0 |
-| etcd (key-value, linearizable reads) | 1 | 0.15 / 0.33 | 0.14 / 0.31 | 0.15 / 0.14 | 0.15 | 0.15 | 0 |
-| etcd (key-value, linearizable reads) | 5 | 5.06 / 10.6 | 4.79 / 5.53 | 4.97 / 4.65 | 5.27 | 6.16 | 0 |
-| etcd (key-value, linearizable reads) | 10 | 4.95 / 9.74 | 4.73 / 5.72 | 4.89 / 4.70 | 5.35 | 6.19 | 0 |
-| etcd (key-value, linearizable reads) | 20 | 8.95 / 17.8 | 6.69 / 9.99 | 8.74 / 6.65 | 5.14 | 5.24 | 0 |
+| Bedrock (async commit) | 5 | 0.18 / 0.66 | 0.91 / 1.56 | 0.18 / 0.85 | 1.33 | 0.20 | 0 |
+| Bedrock (async commit) | 10 | 0.34 / 2.06 | 1.49 / 3.88 | 0.34 / 1.44 | 1.20 | 0.16 | 0 |
+| Bedrock (async commit) | 20 | 0.60 / 7.01 | 4.71 / 20.0 | 0.60 / 4.64 | 1.08 | 0.12 | 0 |
+| etcd (key-value, linearizable reads) | 1 | 0.15 / 0.35 | 0.31 / 0.51 | 0.15 / 0.31 | 0.31 | 0.16 | 0 |
+| etcd (key-value, linearizable reads) | 5 | 1.56 / 2.20 | 1.77 / 2.38 | 1.52 / 1.74 | 1.66 | 1.65 | 0 |
+| etcd (key-value, linearizable reads) | 10 | 2.31 / 3.72 | 2.44 / 3.72 | 2.29 / 2.41 | 1.75 | 1.60 | 0 |
+| etcd (key-value, linearizable reads) | 20 | 4.79 / 9.26 | 4.47 / 8.12 | 4.77 / 4.45 | 1.89 | 1.57 | 0 |
 
 
 
@@ -239,38 +239,38 @@
 
 | system | nodes | read p50 / p99 (ms) | write p50 / p99 (ms) | pooled read / write p50 (ms) | idle write from a follower (ms) | idle read (ms) | errors |
 |---|---|---|---|---|---|---|---|
-| PostgreSQL (3 Patroni + async replicas) | 1 | 0.05 / 0.06 | 0.05 / 0.06 | 0.05 / 0.05 | 0.11 | 0.07 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 5 | 0.15 / 0.33 | 4.42 / 4.97 | 0.14 / 4.37 | 4.71 | 0.06 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 10 | 0.15 / 0.35 | 4.34 / 4.95 | 0.15 / 4.33 | 4.69 | 0.06 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 20 | 0.26 / 0.98 | 4.67 / 6.57 | 0.26 / 4.66 | 4.78 | 0.05 | 0 |
-| sqlite_bkrepl | 1 | 0.04 / 0.06 | 0.09 / 0.12 | 0.04 / 0.09 | 0.28 | 0.07 | 0 |
-| sqlite_bkrepl | 5 | 0.08 / 0.58 | 3.66 / 4.45 | 0.08 / 3.66 | 3.96 | 0.08 | 0 |
-| sqlite_bkrepl | 10 | 0.14 / 2.87 | 6.23 / 11.6 | 0.13 / 6.19 | 3.79 | 0.05 | 0 |
-| sqlite_bkrepl | 20 | 0.33 / 10.9 | 16.5 / 68.4 | 0.33 / 16.4 | 3.70 | 0.04 | 0 |
-| rqlite (weak reads, the default) | 1 | 0.08 / 0.21 | 0.11 / 0.38 | 0.08 / 0.11 | 0.23 | 0.12 | 0 |
-| rqlite (weak reads, the default) | 5 | 2.31 / 2.81 | 5.54 / 7.23 | 2.29 / 5.10 | 5.15 | 2.59 | 0 |
-| rqlite (weak reads, the default) | 10 | 2.37 / 4.08 | 5.34 / 7.61 | 2.36 / 5.29 | 4.98 | 2.45 | 0 |
-| rqlite (weak reads, the default) | 20 | 3.77 / 10.9 | 8.96 / 17.8 | 3.74 / 8.89 | 4.75 | 2.39 | 0 |
-| dqlite | 1 | 0.04 / 0.05 | 0.10 / 0.12 | 0.04 / 0.10 | 0.15 | 0.04 | 0 |
-| dqlite | 5 | 2.45 / 22.9 | 42.8 / 399 | 0.06 / 3.11 | 4.94 | 2.46 | 0 |
-| dqlite | 10 | 2.23 / 15.6 | 84.0 / 621 | 2.09 / 17.0 | 5.05 | 2.45 | 0 |
-| dqlite | 20 | 2.82 / 22.3 | 215 / 1698 | 2.49 / 59.7 | 5.97 | 2.66 | 0 |
-| LiteFS (Consul lease, async replicas) | 1 | 0.22 / 0.28 | 0.48 / 0.61 | 0.22 / 0.48 | 0.64 | 0.14 | 0 |
-| LiteFS (Consul lease, async replicas) | 5 | 0.45 / 1.72 | 3.26 / 107 | 0.45 / 3.20 | 3.04 | 0.15 | 0 |
-| LiteFS (Consul lease, async replicas) | 10 | 0.63 / 4.26 | 6.11 / 247 | 0.62 / 6.13 | 3.16 | 0.15 | 0 |
-| LiteFS (Consul lease, async replicas) | 20 | 0.84 / 44.1 | 47.3 / 494 | 0.83 / 47.3 | 3.14 | 0.15 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 1 | 0.29 / 0.43 | 0.30 / 0.42 | 0.29 / 0.30 | 0.31 | 0.29 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 5 | 0.49 / 0.89 | 13.6 / 15.8 | 0.49 / 13.5 | 5.82 | 0.37 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 10 | 0.48 / 1.64 | 25.1 / 37.1 | 0.48 / 25.0 | 6.22 | 0.38 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 20 | 1.19 / 6.31 | 53.2 / 91.7 | 1.18 / 53.2 | 6.18 | 0.37 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 1 | 0.05 / 0.06 | 0.20 / 0.22 | 0.05 / 0.20 | 0.20 | 0.04 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 5 | 0.09 / 0.19 | 1.58 / 1.88 | 0.08 / 1.57 | 1.84 | 0.04 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 10 | 0.16 / 0.37 | 1.91 / 2.45 | 0.16 / 1.90 | 1.78 | 0.04 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 20 | 0.29 / 1.33 | 2.37 / 3.94 | 0.29 / 2.36 | 1.72 | 0.04 | 0 |
+| sqlite_bkrepl | 1 | 0.04 / 0.06 | 0.25 / 0.30 | 0.04 / 0.25 | 0.41 | 0.06 | 0 |
+| sqlite_bkrepl | 5 | 0.09 / 0.27 | 1.61 / 2.17 | 0.09 / 1.61 | 1.45 | 0.04 | 0 |
+| sqlite_bkrepl | 10 | 0.18 / 1.78 | 2.67 / 5.21 | 0.18 / 2.66 | 1.53 | 0.04 | 0 |
+| sqlite_bkrepl | 20 | 0.67 / 11.3 | 6.99 / 18.6 | 0.67 / 6.98 | 1.75 | 0.04 | 0 |
+| rqlite (weak reads, the default) | 1 | 0.08 / 0.10 | 0.40 / 0.50 | 0.08 / 0.40 | 0.61 | 0.10 | 0 |
+| rqlite (weak reads, the default) | 5 | 0.71 / 1.02 | 2.48 / 3.54 | 0.70 / 2.46 | 2.24 | 0.74 | 0 |
+| rqlite (weak reads, the default) | 10 | 0.88 / 1.95 | 3.35 / 5.37 | 0.87 / 3.33 | 2.18 | 0.74 | 0 |
+| rqlite (weak reads, the default) | 20 | 1.28 / 6.12 | 5.13 / 11.6 | 1.28 / 5.11 | 2.20 | 0.75 | 0 |
+| dqlite | 1 | 0.04 / 0.05 | 0.25 / 0.28 | 0.04 / 0.25 | 0.30 | 0.04 | 0 |
+| dqlite | 5 | 0.66 / 1.77 | 12.1 / 208 | 0.05 / 1.12 | 1.65 | 0.78 | 0 |
+| dqlite | 10 | 0.75 / 2.89 | 22.7 / 169 | 0.13 / 2.80 | 1.61 | 0.76 | 0 |
+| dqlite | 20 | 1.71 / 7.60 | 54.1 / 488 | 1.22 / 27.0 | 1.72 | 0.77 | 0 |
+| LiteFS (Consul lease, async replicas) | 1 | 0.23 / 0.28 | 1.05 / 1.18 | 0.23 / 1.05 | 1.17 | 0.15 | 0 |
+| LiteFS (Consul lease, async replicas) | 5 | 1.00 / 1.67 | 3.43 / 85.2 | 0.98 / 3.41 | 2.09 | 0.16 | 0 |
+| LiteFS (Consul lease, async replicas) | 10 | 1.13 / 2.88 | 5.51 / 244 | 1.12 / 5.34 | 2.49 | 0.16 | 0 |
+| LiteFS (Consul lease, async replicas) | 20 | 1.18 / 16.4 | 18.6 / 867 | 1.18 / 18.5 | 3.01 | 0.16 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 1 | 0.30 / 0.42 | 0.59 / 0.70 | 0.30 / 0.59 | 0.63 | 0.30 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 5 | 0.42 / 0.63 | 7.13 / 8.88 | 0.42 / 7.12 | 2.40 | 0.32 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 10 | 0.58 / 0.99 | 14.8 / 16.9 | 0.58 / 14.8 | 2.57 | 0.31 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 20 | 0.83 / 1.92 | 31.8 / 53.6 | 0.84 / 31.8 | 2.82 | 0.32 | 0 |
 | Bedrock (async commit) | 1 | 0.10 / 0.13 | 0.12 / 0.16 | 0.10 / 0.12 | 0.13 | 0.10 | 0 |
-| Bedrock (async commit) | 5 | 0.25 / 1.17 | 2.58 / 3.84 | 0.24 / 0.41 | 3.17 | 0.23 | 0 |
-| Bedrock (async commit) | 10 | 0.49 / 3.11 | 4.33 / 9.47 | 0.51 / 4.04 | 2.83 | 0.17 | 0 |
-| Bedrock (async commit) | 20 | 0.65 / 7.70 | 13.0 / 47.1 | 0.65 / 12.8 | 2.98 | 0.15 | 0 |
-| etcd (key-value, linearizable reads) | 1 | 0.15 / 0.35 | 0.14 / 0.29 | 0.15 / 0.14 | 0.15 | 0.15 | 0 |
-| etcd (key-value, linearizable reads) | 5 | 4.74 / 9.98 | 4.70 / 5.51 | 4.63 / 4.58 | 6.15 | 6.24 | 0 |
-| etcd (key-value, linearizable reads) | 10 | 4.79 / 9.17 | 4.74 / 5.70 | 4.76 / 4.71 | 5.66 | 5.95 | 0 |
-| etcd (key-value, linearizable reads) | 20 | 7.42 / 15.3 | 6.89 / 10.7 | 7.37 / 6.85 | 5.10 | 5.23 | 0 |
+| Bedrock (async commit) | 5 | 0.21 / 0.90 | 0.96 / 1.85 | 0.21 / 0.82 | 1.23 | 0.19 | 0 |
+| Bedrock (async commit) | 10 | 0.39 / 2.31 | 1.70 / 4.50 | 0.39 / 1.61 | 1.26 | 0.17 | 0 |
+| Bedrock (async commit) | 20 | 0.60 / 6.54 | 5.25 / 22.4 | 0.60 / 5.16 | 1.08 | 0.12 | 0 |
+| etcd (key-value, linearizable reads) | 1 | 0.15 / 0.29 | 0.31 / 0.47 | 0.15 / 0.31 | 0.32 | 0.15 | 0 |
+| etcd (key-value, linearizable reads) | 5 | 1.75 / 2.47 | 1.91 / 2.59 | 1.71 / 1.87 | 1.66 | 1.65 | 0 |
+| etcd (key-value, linearizable reads) | 10 | 2.52 / 3.96 | 2.60 / 3.94 | 2.49 / 2.57 | 1.76 | 1.60 | 0 |
+| etcd (key-value, linearizable reads) | 20 | 4.47 / 8.57 | 4.37 / 8.24 | 4.44 / 4.35 | 1.89 | 1.57 | 0 |
 
 
 
@@ -278,77 +278,77 @@
 
 | system | nodes | read p50 / p99 (ms) | write p50 / p99 (ms) | pooled read / write p50 (ms) | idle write from a follower (ms) | idle read (ms) | errors |
 |---|---|---|---|---|---|---|---|
-| PostgreSQL (3 Patroni + async replicas) | 1 | 0.00 / 0.00 | 0.05 / 0.06 | — | 0.11 | 0.07 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 5 | 0.00 / 0.00 | 4.47 / 5.00 | — | 4.71 | 0.06 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 10 | 0.00 / 0.00 | 4.41 / 6.64 | — | 4.69 | 0.06 | 0 |
-| PostgreSQL (3 Patroni + async replicas) | 20 | 0.00 / 0.00 | 4.67 / 6.73 | — | 4.78 | 0.05 | 0 |
-| sqlite_bkrepl | 1 | 0.00 / 0.00 | 0.09 / 0.11 | — | 0.27 | 0.08 | 0 |
-| sqlite_bkrepl | 5 | 0.00 / 0.00 | 3.66 / 4.41 | — | 3.96 | 0.08 | 0 |
-| sqlite_bkrepl | 10 | 0.00 / 0.00 | 6.15 / 11.3 | — | 3.79 | 0.05 | 0 |
-| sqlite_bkrepl | 20 | 0.00 / 0.00 | 15.6 / 33.8 | — | 3.70 | 0.04 | 0 |
-| rqlite (weak reads, the default) | 1 | 0.00 / 0.00 | 0.12 / 0.53 | — | 0.27 | 0.13 | 0 |
-| rqlite (weak reads, the default) | 5 | 0.00 / 0.00 | 5.57 / 7.25 | — | 5.15 | 2.59 | 0 |
-| rqlite (weak reads, the default) | 10 | 0.00 / 0.00 | 5.48 / 8.35 | — | 4.98 | 2.45 | 0 |
-| rqlite (weak reads, the default) | 20 | 0.00 / 0.00 | 9.42 / 19.8 | — | 4.75 | 2.39 | 0 |
-| dqlite | 1 | 0.00 / 0.00 | 0.10 / 0.12 | — | 0.15 | 0.04 | 0 |
-| dqlite | 5 | 0.00 / 0.00 | 44.6 / 393 | — | 4.94 | 2.46 | 0 |
-| dqlite | 10 | 0.00 / 0.00 | 95.4 / 1017 | — | 5.53 | 2.68 | 0 |
-| dqlite | 20 | 0.00 / 0.00 | 234 / 1780 | — | 5.97 | 2.66 | 0 |
-| LiteFS (Consul lease, async replicas) | 1 | 0.00 / 0.00 | 0.48 / 0.62 | — | 0.69 | 0.14 | 0 |
-| LiteFS (Consul lease, async replicas) | 5 | 0.00 / 0.00 | 3.15 / 86.7 | — | 3.04 | 0.15 | 0 |
-| LiteFS (Consul lease, async replicas) | 10 | 0.00 / 0.00 | 6.16 / 243 | — | 3.16 | 0.15 | 0 |
-| LiteFS (Consul lease, async replicas) | 20 | 0.00 / 0.00 | 47.7 / 495 | — | 3.14 | 0.15 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 1 | 0.00 / 0.00 | 0.30 / 0.42 | — | 0.31 | 0.29 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 5 | 0.00 / 0.00 | 13.7 / 16.2 | — | 5.82 | 0.37 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 10 | 0.00 / 0.00 | 25.3 / 35.7 | — | 6.29 | 0.41 | 0 |
-| libSQL sqld (fixed primary, async replicas) | 20 | 0.00 / 0.00 | 53.1 / 91.3 | — | 6.67 | 0.41 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 1 | 0.00 / 0.00 | 0.20 / 0.22 | — | 0.29 | 0.06 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 5 | 0.00 / 0.00 | 1.57 / 1.86 | — | 1.84 | 0.04 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 10 | 0.00 / 0.00 | 1.92 / 2.44 | — | 1.70 | 0.04 | 0 |
+| PostgreSQL (3 Patroni + async replicas) | 20 | 0.00 / 0.00 | 2.36 / 3.82 | — | 1.72 | 0.04 | 0 |
+| sqlite_bkrepl | 1 | 0.00 / 0.00 | 0.25 / 0.29 | — | 0.39 | 0.06 | 0 |
+| sqlite_bkrepl | 5 | 0.00 / 0.00 | 1.67 / 2.30 | — | 1.52 | 0.04 | 0 |
+| sqlite_bkrepl | 10 | 0.00 / 0.00 | 2.66 / 5.53 | — | 1.54 | 0.04 | 0 |
+| sqlite_bkrepl | 20 | 0.00 / 0.00 | 7.09 / 18.9 | — | 1.75 | 0.04 | 0 |
+| rqlite (weak reads, the default) | 1 | 0.00 / 0.00 | 0.40 / 0.54 | — | 0.61 | 0.10 | 0 |
+| rqlite (weak reads, the default) | 5 | 0.00 / 0.00 | 2.51 / 3.59 | — | 2.29 | 0.73 | 0 |
+| rqlite (weak reads, the default) | 10 | 0.00 / 0.00 | 3.37 / 5.58 | — | 2.18 | 0.74 | 0 |
+| rqlite (weak reads, the default) | 20 | 0.00 / 0.00 | 5.52 / 12.2 | — | 2.23 | 0.75 | 0 |
+| dqlite | 1 | 0.00 / 0.00 | 0.25 / 0.29 | — | 0.30 | 0.04 | 0 |
+| dqlite | 5 | 0.00 / 0.00 | 14.0 / 183 | — | 1.63 | 0.77 | 0 |
+| dqlite | 10 | 0.00 / 0.00 | 23.2 / 173 | — | 1.61 | 0.76 | 0 |
+| dqlite | 20 | 0.00 / 0.00 | 59.9 / 511 | — | 1.72 | 0.77 | 0 |
+| LiteFS (Consul lease, async replicas) | 1 | 0.00 / 0.00 | 1.05 / 1.18 | — | 1.17 | 0.15 | 0 |
+| LiteFS (Consul lease, async replicas) | 5 | 0.00 / 0.00 | 3.52 / 84.5 | — | 2.08 | 0.15 | 0 |
+| LiteFS (Consul lease, async replicas) | 10 | 0.00 / 0.00 | 5.99 / 238 | — | 2.33 | 0.16 | 0 |
+| LiteFS (Consul lease, async replicas) | 20 | 0.00 / 0.00 | 18.7 / 699 | — | 3.01 | 0.16 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 1 | 0.00 / 0.00 | 0.59 / 0.72 | — | 0.63 | 0.30 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 5 | 0.00 / 0.00 | 7.17 / 8.89 | — | 2.35 | 0.30 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 10 | 0.00 / 0.00 | 14.9 / 17.1 | — | 2.57 | 0.31 | 0 |
+| libSQL sqld (fixed primary, async replicas) | 20 | 0.00 / 0.00 | 33.4 / 54.6 | — | 2.80 | 0.32 | 0 |
 | Bedrock (async commit) | 1 | 0.00 / 0.00 | 0.12 / 0.15 | — | 0.13 | 0.10 | 0 |
-| Bedrock (async commit) | 5 | 0.00 / 0.00 | 2.60 / 3.87 | — | 3.17 | 0.23 | 0 |
-| Bedrock (async commit) | 10 | 0.00 / 0.00 | 4.41 / 10.2 | — | 3.04 | 0.21 | 0 |
-| Bedrock (async commit) | 20 | 0.00 / 0.00 | 13.1 / 47.1 | — | 2.94 | 0.15 | 0 |
-| etcd (key-value, linearizable reads) | 1 | 0.00 / 0.00 | 0.14 / 0.25 | — | 0.15 | 0.15 | 0 |
-| etcd (key-value, linearizable reads) | 5 | 0.00 / 0.00 | 4.71 / 5.52 | — | 5.27 | 6.16 | 0 |
-| etcd (key-value, linearizable reads) | 10 | 0.00 / 0.00 | 4.75 / 5.71 | — | 5.66 | 5.95 | 0 |
-| etcd (key-value, linearizable reads) | 20 | 0.00 / 0.00 | 6.87 / 10.9 | — | 5.14 | 5.24 | 0 |
+| Bedrock (async commit) | 5 | 0.00 / 0.00 | 0.98 / 1.86 | — | 1.33 | 0.20 | 0 |
+| Bedrock (async commit) | 10 | 0.00 / 0.00 | 1.76 / 4.71 | — | 1.26 | 0.17 | 0 |
+| Bedrock (async commit) | 20 | 0.00 / 0.00 | 5.56 / 23.2 | — | 1.05 | 0.13 | 0 |
+| etcd (key-value, linearizable reads) | 1 | 0.00 / 0.00 | 0.31 / 0.46 | — | 0.32 | 0.15 | 0 |
+| etcd (key-value, linearizable reads) | 5 | 0.00 / 0.00 | 1.94 / 2.64 | — | 1.66 | 1.65 | 0 |
+| etcd (key-value, linearizable reads) | 10 | 0.00 / 0.00 | 2.64 / 4.08 | — | 1.75 | 1.60 | 0 |
+| etcd (key-value, linearizable reads) | 20 | 0.00 / 0.00 | 4.26 / 8.10 | — | 1.89 | 1.57 | 0 |
 
 
 
-## Replication bandwidth
+## Network overhead
 
-| system | nodes | node↔node bytes per write | per read | all cross-host bytes per write | peak replication traffic |
+| system | nodes | network bytes per read | per write | of which node↔node, per write | peak node↔node traffic |
 |---|---|---|---|---|---|
-| PostgreSQL (3 Patroni + async replicas) | 1 | 0 B | 0 B | 0 B | 0.0 MB/s |
-| PostgreSQL (3 Patroni + async replicas) | 5 | 2.1 KB | 19 B | 2.3 KB | 5.8 MB/s |
-| PostgreSQL (3 Patroni + async replicas) | 10 | 4.3 KB | 47 B | 4.5 KB | 22.4 MB/s |
-| PostgreSQL (3 Patroni + async replicas) | 20 | 6.4 KB | 33 B | 6.6 KB | 57.1 MB/s |
+| PostgreSQL (3 Patroni + async replicas) | 1 | 0 B | 1 B | 0 B | 0.0 MB/s |
+| PostgreSQL (3 Patroni + async replicas) | 5 | 0 B | 2.7 KB | 2.5 KB | 8.9 MB/s |
+| PostgreSQL (3 Patroni + async replicas) | 10 | 32 B | 4.4 KB | 4.2 KB | 22.6 MB/s |
+| PostgreSQL (3 Patroni + async replicas) | 20 | 79 B | 6.1 KB | 5.9 KB | 49.7 MB/s |
 | sqlite_bkrepl | 1 | 0 B | 0 B | 0 B | 0.0 MB/s |
-| sqlite_bkrepl | 5 | 2.3 KB | 15 B | 2.3 KB | 6.3 MB/s |
-| sqlite_bkrepl | 10 | 4.2 KB | 57 B | 4.2 KB | 12.9 MB/s |
-| sqlite_bkrepl | 20 | 8.3 KB | 70 B | 8.3 KB | 20.8 MB/s |
+| sqlite_bkrepl | 5 | 2 B | 2.4 KB | 2.4 KB | 7.5 MB/s |
+| sqlite_bkrepl | 10 | 19 B | 5.4 KB | 5.4 KB | 19.2 MB/s |
+| sqlite_bkrepl | 20 | 75 B | 12 KB | 12 KB | 30.6 MB/s |
 | rqlite (weak reads, the default) | 1 | 0 B | 0 B | 0 B | 0.0 MB/s |
-| rqlite (weak reads, the default) | 5 | 1.5 KB | 144 B | 1.5 KB | 3.0 MB/s |
-| rqlite (weak reads, the default) | 10 | 2.5 KB | 275 B | 2.5 KB | 9.2 MB/s |
-| rqlite (weak reads, the default) | 20 | 4.2 KB | 465 B | 4.2 KB | 17.3 MB/s |
+| rqlite (weak reads, the default) | 5 | 182 B | 2.1 KB | 2.1 KB | 4.2 MB/s |
+| rqlite (weak reads, the default) | 10 | 358 B | 3.3 KB | 3.3 KB | 9.5 MB/s |
+| rqlite (weak reads, the default) | 20 | 528 B | 5.0 KB | 5.0 KB | 17.5 MB/s |
 | dqlite | 1 | 0 B | 0 B | 0 B | 0.0 MB/s |
-| dqlite | 5 | 21 KB | 5 B | 22 KB | 6.9 MB/s |
-| dqlite | 10 | 52 KB | 0 B | 57 KB | 15.6 MB/s |
-| dqlite | 20 | 185 KB | 0 B | 195 KB | 35.8 MB/s |
-| LiteFS (Consul lease, async replicas) | 1 | 0 B | 0 B | 3 B | 0.0 MB/s |
-| LiteFS (Consul lease, async replicas) | 5 | 17 KB | 0 B | 17 KB | 20.9 MB/s |
-| LiteFS (Consul lease, async replicas) | 10 | 37 KB | 3 B | 38 KB | 35.7 MB/s |
-| LiteFS (Consul lease, async replicas) | 20 | 78 KB | 0 B | 79 KB | 44.7 MB/s |
+| dqlite | 5 | 79 B | 20 KB | 19 KB | 15.9 MB/s |
+| dqlite | 10 | 125 B | 47 KB | 44 KB | 26.1 MB/s |
+| dqlite | 20 | 0 B | 122 KB | 116 KB | 38.9 MB/s |
+| LiteFS (Consul lease, async replicas) | 1 | 1 B | 6 B | 0 B | 0.0 MB/s |
+| LiteFS (Consul lease, async replicas) | 5 | 0 B | 17 KB | 16 KB | 10.6 MB/s |
+| LiteFS (Consul lease, async replicas) | 10 | 0 B | 38 KB | 37 KB | 18.6 MB/s |
+| LiteFS (Consul lease, async replicas) | 20 | 0 B | 79 KB | 79 KB | 28.1 MB/s |
 | libSQL sqld (fixed primary, async replicas) | 1 | 0 B | 0 B | 0 B | 0.0 MB/s |
-| libSQL sqld (fixed primary, async replicas) | 5 | 18 KB | 6 B | 18 KB | 14.5 MB/s |
-| libSQL sqld (fixed primary, async replicas) | 10 | 39 KB | 0 B | 39 KB | 32.3 MB/s |
-| libSQL sqld (fixed primary, async replicas) | 20 | 83 KB | 0 B | 83 KB | 61.8 MB/s |
+| libSQL sqld (fixed primary, async replicas) | 5 | 1 B | 18 KB | 18 KB | 12.3 MB/s |
+| libSQL sqld (fixed primary, async replicas) | 10 | 0 B | 39 KB | 39 KB | 26.4 MB/s |
+| libSQL sqld (fixed primary, async replicas) | 20 | 0 B | 82 KB | 82 KB | 48.8 MB/s |
 | Bedrock (async commit) | 1 | 0 B | 0 B | 0 B | 0.0 MB/s |
-| Bedrock (async commit) | 5 | 1.9 KB | 11 B | 1.9 KB | 16.6 MB/s |
-| Bedrock (async commit) | 10 | 4.4 KB | 0 B | 4.4 KB | 20.9 MB/s |
-| Bedrock (async commit) | 20 | 8.9 KB | 0 B | 8.9 KB | 25.3 MB/s |
+| Bedrock (async commit) | 5 | 7 B | 2.0 KB | 2.0 KB | 15.1 MB/s |
+| Bedrock (async commit) | 10 | 0 B | 4.4 KB | 4.4 KB | 24.6 MB/s |
+| Bedrock (async commit) | 20 | 0 B | 9.0 KB | 9.0 KB | 27.4 MB/s |
 | etcd (key-value, linearizable reads) | 1 | 0 B | 0 B | 0 B | 0.0 MB/s |
-| etcd (key-value, linearizable reads) | 5 | 1.7 KB | 1.3 KB | 1.7 KB | 4.1 MB/s |
-| etcd (key-value, linearizable reads) | 10 | 4.2 KB | 2.8 KB | 4.2 KB | 17.5 MB/s |
-| etcd (key-value, linearizable reads) | 20 | 4.4 KB | 6.0 KB | 4.4 KB | 28.1 MB/s |
+| etcd (key-value, linearizable reads) | 5 | 1.5 KB | 2.2 KB | 2.2 KB | 6.7 MB/s |
+| etcd (key-value, linearizable reads) | 10 | 2.9 KB | 3.4 KB | 3.4 KB | 16.6 MB/s |
+| etcd (key-value, linearizable reads) | 20 | 4.9 KB | 4.4 KB | 4.4 KB | 25.6 MB/s |
 
 
 

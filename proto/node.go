@@ -25,6 +25,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"sort"
 	"sync"
 	"time"
 
@@ -165,6 +166,7 @@ type Node struct {
 	bcastPend map[string]Entry
 	oacks     map[uint64]map[string]uint64 // idx -> acker -> term of the delivering leader
 	digests   map[uint64]string
+	digOrder  []uint64 // indexes in digests, ascending (applied order), so sends find new ones fast
 	expected  map[uint64]string
 	diverged  map[string]any
 	dropped   map[string]bool
@@ -701,17 +703,19 @@ func (n *Node) sendAppend(p string) {
 		}
 		es = append(es, e)
 	}
+	// Digests applied since the last send to p. Scanning the whole digest map for each peer
+	// cost the leader a core on 20 nodes and held n.mu while it did, so every write queued
+	// behind it; digOrder is in index order, so search for the first new one instead.
 	var digs map[uint64]string
-	for i, d := range n.digests {
-		if i > n.digSent[p] {
+	k := sort.Search(len(n.digOrder), func(k int) bool { return n.digOrder[k] > n.digSent[p] })
+	for _, i := range n.digOrder[k:] {
+		if d, ok := n.digests[i]; ok {
 			if digs == nil {
 				digs = map[uint64]string{}
 			}
 			digs[i] = d
+			n.digSent[p] = i
 		}
-	}
-	for i := range digs {
-		n.digSent[p] = max(n.digSent[p], i)
 	}
 	lease := n.leaseValid()
 	if lease {
@@ -1022,6 +1026,10 @@ func (n *Node) applyLoop() {
 				if len(e.Req) < 5 || e.Req[:5] != "noop-" {
 					n.digests[j] = res.Digest
 					delete(n.digests, j-5000)
+					n.digOrder = append(n.digOrder, j)
+					if len(n.digOrder) > 10000 { // keep about the 5000 the map keeps
+						n.digOrder = append(n.digOrder[:0], n.digOrder[len(n.digOrder)-5000:]...)
+					}
 					if x, ok := n.expected[j]; ok {
 						delete(n.expected, j)
 						n.verify(j, x)

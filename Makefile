@@ -16,7 +16,7 @@ JAVA        ?= eclipse-temurin:21-jre
 TLA_VERSION ?= v1.7.4
 TLA_JAR     := tla/tools/tla2tools.jar
 RUNS        ?= matrix matrix-b matrix-c
-MATRIX_ARGS ?=
+MATRIX_ARGS ?= -fsync 100us
 FAULT_ARGS  ?=
 
 # Images a run builds or pulls (the Dockerfile's build stages and the images it copies binaries from).

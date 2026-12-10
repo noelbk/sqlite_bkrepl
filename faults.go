@@ -677,6 +677,7 @@ func runFaults(args []string) {
 	delay := fs.Duration("delay", time.Millisecond, "one-way delay")
 	out := fs.String("out", "results/faults.json", "results file (merged by system)")
 	scen := fs.String("scenarios", "", "comma-separated scenarios to run (default all)")
+	simDiskFlags(fs)
 	fs.Parse(args)
 	only := map[string]bool{}
 	for _, s := range strings.Split(*scen, ",") {

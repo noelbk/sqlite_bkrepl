@@ -158,7 +158,8 @@ lease:
 		log.Fatalf("litefs n%d: FUSE mount did not appear", i)
 	}
 	self, _ := os.Executable()
-	s.p.spawn(litefsProcSQL+i, nodeUID(i), filepath.Join(s.dir, fmt.Sprintf("sql%d.log", i)), self, "sqlserve",
+	// The application's syncs go through FUSE to litefs, whose own syncs pay the simulated disk.
+	s.p.spawnBare(litefsProcSQL+i, nodeUID(i), filepath.Join(s.dir, fmt.Sprintf("sql%d.log", i)), self, "sqlserve",
 		"-db", filepath.Join(mnt, "db"), "-addr", hostport(i, litefsSQLPort))
 }
 

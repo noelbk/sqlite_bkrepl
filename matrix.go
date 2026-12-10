@@ -22,16 +22,17 @@ import (
 )
 
 type MatrixResult struct {
-	System       string  `json:"system"`
-	ReadMode     string  `json:"read_mode"`
-	Nodes        int     `json:"nodes"`
-	WriteFrac    float64 `json:"write_frac"`
-	Clients      int     `json:"clients"`
-	DelayMs      float64 `json:"delay_ms"`
-	DurS         float64 `json:"dur_s"`
-	OpsPerSec    float64 `json:"ops_per_s"`
-	ReadsPerSec  float64 `json:"reads_per_s"`
-	WritesPerSec float64 `json:"writes_per_s"`
+	System       string   `json:"system"`
+	ReadMode     string   `json:"read_mode"`
+	Nodes        int      `json:"nodes"`
+	WriteFrac    float64  `json:"write_frac"`
+	Clients      int      `json:"clients"`
+	DelayMs      float64  `json:"delay_ms"`
+	FsyncUs      *float64 `json:"fsync_us,omitempty"` // simulated disk flush time; absent: tmpfs, no flush cost
+	DurS         float64  `json:"dur_s"`
+	OpsPerSec    float64  `json:"ops_per_s"`
+	ReadsPerSec  float64  `json:"reads_per_s"`
+	WritesPerSec float64  `json:"writes_per_s"`
 	// Percentiles weight every client equally: each sample counts 1/(that client's sample count).
 	// Closed-loop clients with fast requests (e.g. on the leader's node) would otherwise supply
 	// most of the samples and pull the pooled percentiles towards their latency.
@@ -64,12 +65,13 @@ func runMatrix(args []string) {
 	systems := fs.String("systems", "proto-bcast-lease,rqlite-weak,dqlite,postgres,litefs,sqld,bedrock,etcd", "systems")
 	sizes := fs.String("sizes", "1,5,10,20", "cluster sizes")
 	writes := fs.String("writes", "0,0.05,0.1,0.5,0.9,1", "write fractions")
-	perNode := fs.Int("clients-per-node", 2, "closed-loop clients per node (a single node gets one client)")
+	perNode := fs.Int("clients-per-node", 1, "closed-loop clients per node (a single node gets one client)")
 	dur := fs.Duration("dur", 10*time.Second, "measured duration per cell")
 	warm := fs.Duration("warm", 2*time.Second, "warm-up per cell")
-	delay := fs.Duration("delay", time.Millisecond, "one-way delay between hosts")
+	delay := fs.Duration("delay", 250*time.Microsecond, "one-way delay between hosts")
 	out := fs.String("out", "results/matrix.json", "results file (merged by system/nodes/write_frac)")
 	diag := fs.Bool("diag", false, "print per-node lease diagnostics after each cell (prototype only)")
+	simDiskFlags(fs)
 	fs.Parse(args)
 
 	all := loadMatrix(*out)
@@ -108,6 +110,10 @@ func runMatrix(args []string) {
 				}
 				r := loadCell(sys, wf, clients, *warm, *dur)
 				r.Nodes, r.DelayMs, r.IdleWriteP50, r.IdleReadP50 = n, float64(delay.Microseconds())/1000, iw, ir
+				if fsyncDelay >= 0 {
+					us := float64(fsyncDelay.Microseconds())
+					r.FsyncUs = &us
+				}
 				fmt.Printf("%-18s n=%-3d w=%3.0f%%  %7.0f ops/s (%6.0f r/s %6.0f w/s)  r p50/p99 %.2f/%.2f  w p50/p99 %.2f/%.2f ms  idle w/r %.2f/%.2f  cpu=%.0f%%  err=%d %s\n",
 					name, n, wf*100, r.OpsPerSec, r.ReadsPerSec, r.WritesPerSec, r.ReadP50, r.ReadP99, r.WriteP50, r.WriteP99, iw, ir, r.CPUBusy*100, r.Errors, r.ErrSample)
 				if ps, ok := sys.(*protoSys); ok && *diag {

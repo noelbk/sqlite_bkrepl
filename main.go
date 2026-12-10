@@ -7,6 +7,8 @@
 //	dqbench matrix [-systems ...] [-sizes 5,10,20] [-writes 0.05,0.1,0.5,0.9]   throughput matrix
 //	dqbench faults [-systems ...]              failure-mode tests for every system
 //	dqbench sqlserve -db F -addr A             SQLite over HTTP (the application on a LiteFS node)
+//	dqbench fsyncwrap [-delay 100us] -- prog   run prog with a simulated disk (see fsyncwrap.go)
+//	dqbench fsyncprobe [-threads 1]            time fsync calls
 //
 // All commands except proto/dqnode must run as root in a privileged Linux container: they
 // set up per-node addresses, link delay and partitions with tc/iptables (see netsim.go).
@@ -18,6 +20,8 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"path/filepath"
+	"runtime/pprof"
 	"strconv"
 	"strings"
 	"syscall"
@@ -35,7 +39,7 @@ func main() {
 		os.Exit(2)
 	}
 	cmd, args := os.Args[1], os.Args[2:]
-	if cmd != "dqnode" {
+	if cmd != "dqnode" && cmd != "fsyncwrap" {
 		// go-dqlite's init() puts SQLite into single-thread mode (no internal mutexes) for the
 		// whole process. Only libdqlite wants that; the prototype (writer + reader pool) and
 		// the harness use SQLite from several threads, so switch back to multi-thread mode
@@ -57,6 +61,10 @@ func main() {
 		runFaults(args)
 	case "sqlserve":
 		runSQLServe(args)
+	case "fsyncwrap":
+		runFsyncWrap(args)
+	case "fsyncprobe":
+		runFsyncProbe(args)
 	default:
 		log.Fatalf("unknown command %s", cmd)
 	}
@@ -84,6 +92,22 @@ func runProtoCmd(args []string) {
 		ClientAdr: hostport(*i, protoClientPort), Peers: peers, Dir: *dir, Bcast: *bcast, HB: *hb, LeaseReads: *leaseReads, LeaderReads: *leaderReads})
 	if err != nil {
 		log.Fatal(err)
+	}
+	// DQBENCH_CPUPROFILE=<dir>: write a CPU profile of seconds 3-9 after start to
+	// <dir>/n<i>.prof, to see where a node spends its time under load.
+	if d := os.Getenv("DQBENCH_CPUPROFILE"); d != "" {
+		go func() {
+			time.Sleep(3 * time.Second)
+			f, err := os.Create(filepath.Join(d, fmt.Sprintf("n%d.prof", *i)))
+			if err != nil {
+				log.Print(err)
+				return
+			}
+			pprof.StartCPUProfile(f)
+			time.Sleep(6 * time.Second)
+			pprof.StopCPUProfile()
+			f.Close()
+		}()
 	}
 	waitSignal()
 }

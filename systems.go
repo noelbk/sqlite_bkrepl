@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"log"
@@ -150,13 +151,57 @@ type procs struct {
 	m  map[int]*exec.Cmd
 }
 
+// simDisk: when fsyncDelay >= 0, every node process runs under `dqbench fsyncwrap`, which
+// makes its sync calls wait for a simulated flush of that long (see fsyncwrap.go); -1 leaves
+// node data on the bare tmpfs, where fsync is free. fsyncLog reports which sync calls happen.
+var (
+	fsyncDelay time.Duration = -1
+	fsyncLog   bool
+)
+
+// simDiskFlags adds -fsync and -fsync-log to a command's flags.
+func simDiskFlags(fs *flag.FlagSet) {
+	fs.DurationVar(&fsyncDelay, "fsync", -1, "simulated disk: each node's syncs wait for a flush of this long (-1: none, tmpfs)")
+	fs.BoolVar(&fsyncLog, "fsync-log", false, "log the kinds of sync calls each node process makes (implies -fsync 0 if unset)")
+}
+
 func (p *procs) spawn(i int, uid int, logf string, name string, args ...string) {
+	if fsyncDelay >= 0 || fsyncLog {
+		wa := []string{"fsyncwrap", "-delay", max(fsyncDelay, 0).String()}
+		if fsyncLog {
+			wa = append(wa, "-log")
+			if v := os.Getenv("DQBENCH_FSYNC_LOGNR"); v != "" {
+				wa = append(wa, "-lognr", v)
+			}
+		}
+		if len(args) > 0 && args[0] == "dqnode" { // libraft writes its log through O_DSYNC files
+			wa = append(wa, "-dsync")
+		}
+		if uid > 0 { // the wrapper runs as root and drops to uid for the node (see fsyncwrap.go)
+			wa = append(wa, "-uid", fmt.Sprint(uid))
+		}
+		args = append(append(wa, "--", name), args...)
+		p.start(i, 0, uid > 0, logf, self(), args...)
+		return
+	}
+	p.spawnBare(i, uid, logf, name, args...)
+}
+
+// spawnBare starts a process without the simulated disk: for processes whose files are on
+// another node process's filesystem (the application on a LiteFS FUSE mount).
+func (p *procs) spawnBare(i int, uid int, logf string, name string, args ...string) {
+	p.start(i, uid, uid > 0, logf, name, args...)
+}
+
+func (p *procs) start(i int, uid int, nodeEnv bool, logf string, name string, args ...string) {
 	f, _ := os.OpenFile(logf, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
 	cmd := exec.Command(name, args...)
 	cmd.Stdout, cmd.Stderr = f, f
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	if uid > 0 {
 		cmd.SysProcAttr.Credential = &syscall.Credential{Uid: uint32(uid), Gid: uint32(uid)}
+	}
+	if nodeEnv {
 		cmd.Env = append(os.Environ(), "HOME=/tmp")
 	}
 	if err := cmd.Start(); err != nil {
@@ -923,21 +968,17 @@ func (s *pgSys) Start() {
 	if s.n > s.pm() {
 		// One at a time: concurrent pg_basebackups each force a checkpoint and WAL switch,
 		// and every clone then carries all the WAL written during the others (~200 MB each).
-		// Start each right after its clone, before the primary recycles the WAL it needs.
+		// Start each right after its clone, and wait for it to stream before the next clone's
+		// WAL switch: with a slow simulated disk a replica takes about a second to start, and
+		// meanwhile the next clones would make the primary recycle the WAL it needs.
 		for i := s.pm(); i < s.n; i++ {
 			s.cloneReplica(i)
 			s.startReplica(i)
-		}
-		ok = waitFor(120*time.Second, func() bool {
-			c, err := s.dialNode(clientHost(3), s.Leader())
-			if err != nil {
-				return false
+			if !waitFor(60*time.Second, func() bool { return s.streaming() >= i }) {
+				log.Fatalf("postgres: replica n%d did not start streaming from the primary", i)
 			}
-			defer c.Close()
-			n, err := c.QueryInt("SELECT count(*) FROM pg_stat_replication WHERE state = 'streaming'")
-			return err == nil && n == int64(s.n-1)
-		})
-		if !ok {
+		}
+		if !waitFor(120*time.Second, func() bool { return s.streaming() == s.n-1 }) {
 			log.Fatalf("postgres: read replicas did not start streaming from the primary")
 		}
 	}
@@ -1028,6 +1069,20 @@ recovery_target_timeline = 'latest'
 		os.WriteFile(p, []byte(c), 0o600)
 		os.Chown(p, nodeUID(i), nodeUID(i))
 	}
+}
+
+// streaming is how many standbys are streaming from the primary (-1 if it can't tell).
+func (s *pgSys) streaming() int {
+	c, err := s.dialNode(clientHost(3), s.Leader())
+	if err != nil {
+		return -1
+	}
+	defer c.Close()
+	n, err := c.QueryInt("SELECT count(*) FROM pg_stat_replication WHERE state = 'streaming'")
+	if err != nil {
+		return -1
+	}
+	return int(n)
 }
 
 func (s *pgSys) startReplica(i int) {

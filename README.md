@@ -9,13 +9,13 @@ it to other replicated SQLite systems, PostgreSQL, and etcd.  I tested
 latency (speed) of reads and writes, how they handled faults, and
 network overhead.
 
-Here's a summary at 10 nodes, 10% writes and 90% reads, 1 ms one-way
+Here's a summary at 10 nodes, 10% writes and 90% reads, 250 µs one-way
 delay between nodes. The full report, with the contenders, method,
 caveats, detailed results and conclusions, is published at
 [burton-krahn.com/20261206-replicated-sqlite](https://burton-krahn.com/20261206-replicated-sqlite); its source is
 [article/distributed-sqlite.md](article/distributed-sqlite.md).
 
-![Read and write latency, failover time and replication overhead on 10 nodes at 10% writes](article/fig-summary.svg)
+![Read and write latency, failover time and network overhead on 10 nodes at 10% writes](article/fig-summary.svg)
 
 ## This repository
 
@@ -24,7 +24,7 @@ benchmark harness that compares it with [rqlite](https://rqlite.io), [dqlite](ht
 [LiteFS](https://fly.io/docs/litefs/), [libSQL's sqld](https://github.com/tursodatabase/libsql),
 [Bedrock](https://bedrockdb.com), [etcd](https://etcd.io) and PostgreSQL 16 with
 [Patroni](https://patroni.readthedocs.io). The harness measures throughput
-and latency at 0–100% writes on 1–20 nodes, replication bytes per write, and what each system does
+and latency at 0–100% writes on 1–20 nodes, network bytes per read and per write, and what each system does
 under crashes and partitions.
 
 Everything runs in Docker. You need only `docker` and `make`:
@@ -101,9 +101,21 @@ project's official Docker image (etcd 3.6.6, Consul 1.21.5, LiteFS 0.5.11, sqld 
 - **Nodes.** Every node is a separate process with its own loopback address (127.0.1.i+1) and OS
   user (uid 2000+i). Node data goes on a tmpfs, so one node's fsync can't stall another's, as it
   would on a shared disk.
-- **Network.** `tc netem` adds 1 ms of one-way delay between nodes; `iptables` cuts links for
+- **Simulated disk.** `make matrix` passes `-fsync 100us` (`MATRIX_ARGS`), which gives each node
+  its own simulated disk: every node process runs under `dqbench fsyncwrap`, a seccomp
+  user-notification filter that makes each sync call (fsync, fdatasync, durable
+  `sync_file_range`/`msync`, and writes to `O_DSYNC` files, which is how dqlite's libraft makes its
+  log durable) wait for a simulated flush. A flush covers every sync queued before it starts, as a
+  device cache flush does; the trap adds about 40 µs per sync. io_uring is refused so that syncs
+  can't bypass the filter. `-fsync-log` reports which kinds of sync each process makes. See
+  [fsyncwrap.go](fsyncwrap.go). The results in `results/` use a 100 µs flush; a run with 1 ms
+  flushes is in `results/fsync-1ms/`
+  (`make matrix RUNS="fsync-1ms/matrix fsync-1ms/matrix-b fsync-1ms/matrix-c" MATRIX_ARGS="-fsync 1ms"`).
+  Without `-fsync`, node data sits on tmpfs and a sync costs nothing.
+- **Network.** `tc netem` adds 250 µs of one-way delay between nodes (`-delay`; the fault
+  tests use 1 ms); `iptables` cuts links for
   partitions (including established connections) and counts the bytes each node sends.
-- **Workload.** Closed-loop clients, two per node (one on a single node), run point reads and
+- **Workload.** One closed-loop client per node (`-clients-per-node`) runs point reads and
   single-row updates on a 1,000-row table at 0, 5, 10, 50, 90 and 100% writes, 10 s per cell.
   Each client talks to its own node; PostgreSQL clients send writes to the primary and reads to
   their own standby.

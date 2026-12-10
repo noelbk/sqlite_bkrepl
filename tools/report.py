@@ -110,17 +110,17 @@ class Report:
         return max(W, 0), max(R, 0)
 
     def bandwidth(self, rows):
-        out = ["| system | nodes | node↔node bytes per write | per read | all cross-host bytes per write | peak replication traffic |",
+        out = ["| system | nodes | network bytes per read | per write | of which node↔node, per write | peak node↔node traffic |",
                "|---|---|---|---|---|---|"]
         for s in self.sysorder(r["system"] for r in rows):
             for n in sorted({r["nodes"] for r in rows if r["system"] == s}):
                 sub = [r for r in rows if r["system"] == s and r["nodes"] == n and "repl_bytes_per_op" in r]
                 if len(sub) < 2:
                     continue
-                W, R = self.fit([(r["write_frac"], r["repl_bytes_per_op"]) for r in sub])
-                NW, _ = self.fit([(r["write_frac"], r["net_bytes_per_op"]) for r in sub])
+                W, _ = self.fit([(r["write_frac"], r["repl_bytes_per_op"]) for r in sub])
+                NW, NR = self.fit([(r["write_frac"], r["net_bytes_per_op"]) for r in sub])
                 peak = max(r["repl_mb_per_s"] for r in sub)
-                out.append(f"| {self.label[s]} | {n} | {fbytes(W)} | {fbytes(R)} | {fbytes(NW)} | {peak:.1f} MB/s |")
+                out.append(f"| {self.label[s]} | {n} | {fbytes(NR)} | {fbytes(NW)} | {fbytes(W)} | {peak:.1f} MB/s |")
         return "\n".join(out)
 
     def faults_table(self, reports):
@@ -182,7 +182,7 @@ def main():
         parts += ["## Throughput", rep.throughput_tables(rows)]
         for wf in sorted({r["write_frac"] for r in rows}):
             parts += [f"## Latency under load, {wf*100:.0f}% writes", rep.latency_table(rows, wf), ""]
-        parts += ["## Replication bandwidth", rep.bandwidth(rows), ""]
+        parts += ["## Network overhead", rep.bandwidth(rows), ""]
     fpath = os.path.join(src, "faults.json")
     if os.path.exists(fpath):
         reps = json.load(open(fpath))
