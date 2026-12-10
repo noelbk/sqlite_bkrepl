@@ -5,7 +5,7 @@
 | system | 1 nodes | 5 nodes | 10 nodes | 20 nodes |
 |---|---|---|---|---|
 | PostgreSQL (3 Patroni + async replicas) | 22k (22k · 0) <small>[22k–23k]</small> | 76k (76k · 0) <small>[76k–77k]</small> | 109k (109k · 0) <small>[108k–110k]</small> | 192k (192k · 0) <small>[180k–203k]</small> |
-| sqlite_bkrepl | 26k (26k · 0) <small>[26k–26k]</small> | 67k (67k · 0) <small>[67k–68k]</small> | 88k (88k · 0) <small>[88k–100k]</small> | 160k (160k · 0) <small>[157k–161k]</small> |
+| sqlite_bkrepl | 26k (26k · 0) <small>[25k–26k]</small> | 67k (67k · 0) <small>[67k–67k]</small> | 92k (92k · 0) <small>[87k–94k]</small> | 165k (165k · 0) <small>[146k–169k]</small> |
 | rqlite (weak reads, the default) | 15k (15k · 0) <small>[14k–15k]</small> | 19k (19k · 0) <small>[19k–19k]</small> | 21k (21k · 0) <small>[21k–21k]</small> | 26k (26k · 0) <small>[24k–26k]</small> |
 | dqlite | 28k (28k · 0) <small>[28k–28k]</small> | 37k (37k · 0) <small>[36k–37k]</small> | 45k (45k · 0) <small>[45k–46k]</small> | 61k (61k · 0) <small>[61k–61k]</small> |
 | LiteFS (Consul lease, async replicas) | 6.9k (6.9k · 0) <small>[6.9k–6.9k]</small> | 17k (17k · 0) <small>[17k–17k]</small> | 34k (34k · 0) <small>[33k–34k]</small> | 64k (64k · 0) <small>[62k–64k]</small> |
@@ -18,7 +18,7 @@
 | system | 1 nodes | 5 nodes | 10 nodes | 20 nodes |
 |---|---|---|---|---|
 | PostgreSQL (3 Patroni + async replicas) | 19k (18k · 974) <small>[19k–19k]</small> | 36k (35k · 1.8k) <small>[36k–37k]</small> | 54k (51k · 2.7k) <small>[53k–55k]</small> | 64k (61k · 3.2k) <small>[60k–73k]</small> |
-| sqlite_bkrepl | 20k (19k · 982) <small>[20k–20k]</small> | 33k (31k · 1.6k) <small>[33k–33k]</small> | 36k (35k · 1.8k) <small>[36k–43k]</small> | 29k (27k · 1.4k) <small>[29k–29k]</small> |
+| sqlite_bkrepl | 20k (19k · 992) <small>[20k–20k]</small> | 28k (27k · 1.4k) <small>[28k–29k]</small> | 32k (30k · 1.6k) <small>[28k–33k]</small> | 32k (31k · 1.6k) <small>[29k–33k]</small> |
 | rqlite (weak reads, the default) | 11k (11k · 574) <small>[11k–12k]</small> | 12k (11k · 582) <small>[11k–12k]</small> | 14k (14k · 708) <small>[14k–14k]</small> | 16k (15k · 830) <small>[14k–17k]</small> |
 | dqlite | 21k (20k · 1.1k) <small>[21k–21k]</small> | 13k (12k · 652) <small>[13k–13k]</small> | 12k (11k · 572) <small>[11k–12k]</small> | 6.8k (6.5k · 343) <small>[6.6k–6.9k]</small> |
 | LiteFS (Consul lease, async replicas) | 5.2k (4.9k · 257) <small>[5.1k–5.2k]</small> | 8.0k (7.6k · 398) <small>[7.9k–8.0k]</small> | 7.8k (7.4k · 392) <small>[7.8k–7.9k]</small> | 5.5k (5.3k · 270) <small>[5.5k–5.7k]</small> |
@@ -31,7 +31,7 @@
 | system | 1 nodes | 5 nodes | 10 nodes | 20 nodes |
 |---|---|---|---|---|
 | PostgreSQL (3 Patroni + async replicas) | 17k (15k · 1.7k) <small>[17k–17k]</small> | 24k (21k · 2.4k) <small>[23k–24k]</small> | 36k (32k · 3.5k) <small>[35k–36k]</small> | 43k (39k · 4.3k) <small>[42k–49k]</small> |
-| sqlite_bkrepl | 16k (15k · 1.6k) <small>[16k–16k]</small> | 22k (20k · 2.2k) <small>[22k–22k]</small> | 23k (21k · 2.3k) <small>[23k–28k]</small> | 18k (16k · 1.8k) <small>[18k–18k]</small> |
+| sqlite_bkrepl | 16k (15k · 1.6k) <small>[16k–16k]</small> | 20k (18k · 2.0k) <small>[20k–21k]</small> | 21k (19k · 2.1k) <small>[19k–24k]</small> | 20k (18k · 2.0k) <small>[19k–22k]</small> |
 | rqlite (weak reads, the default) | 9.5k (8.5k · 985) <small>[9.5k–9.6k]</small> | 8.8k (7.9k · 877) <small>[8.8k–8.8k]</small> | 11k (10k · 1.1k) <small>[11k–11k]</small> | 12k (11k · 1.2k) <small>[12k–13k]</small> |
 | dqlite | 17k (15k · 1.7k) <small>[17k–17k]</small> | 7.4k (6.6k · 732) <small>[7.2k–7.5k]</small> | 5.7k (5.1k · 569) <small>[5.5k–5.7k]</small> | 3.3k (2.9k · 336) <small>[3.2k–3.5k]</small> |
 | LiteFS (Consul lease, async replicas) | 4.1k (3.7k · 415) <small>[4.1k–4.1k]</small> | 5.1k (4.6k · 511) <small>[5.1k–5.2k]</small> | 4.5k (4.0k · 439) <small>[4.3k–4.5k]</small> | 2.9k (2.6k · 295) <small>[2.9k–2.9k]</small> |
@@ -44,7 +44,7 @@
 | system | 1 nodes | 5 nodes | 10 nodes | 20 nodes |
 |---|---|---|---|---|
 | PostgreSQL (3 Patroni + async replicas) | 8.2k (4.1k · 4.1k) <small>[8.2k–8.3k]</small> | 6.4k (3.2k · 3.2k) <small>[6.4k–6.4k]</small> | 10k (5.1k · 5.1k) <small>[10k–10k]</small> | 15k (7.3k · 7.3k) <small>[14k–16k]</small> |
-| sqlite_bkrepl | 6.8k (3.4k · 3.4k) <small>[6.8k–6.9k]</small> | 5.9k (2.9k · 3.0k) <small>[5.9k–5.9k]</small> | 6.6k (3.3k · 3.3k) <small>[6.6k–7.5k]</small> | 4.9k (2.4k · 2.4k) <small>[4.6k–4.9k]</small> |
+| sqlite_bkrepl | 6.9k (3.4k · 3.5k) <small>[6.9k–6.9k]</small> | 6.0k (3.0k · 3.0k) <small>[5.8k–6.1k]</small> | 6.8k (3.4k · 3.4k) <small>[6.5k–7.8k]</small> | 5.9k (3.0k · 3.0k) <small>[5.6k–6.3k]</small> |
 | rqlite (weak reads, the default) | 4.2k (2.1k · 2.1k) <small>[4.1k–4.2k]</small> | 3.5k (1.8k · 1.7k) <small>[3.5k–3.5k]</small> | 4.8k (2.4k · 2.4k) <small>[4.8k–4.9k]</small> | 5.9k (2.9k · 3.0k) <small>[5.4k–6.1k]</small> |
 | dqlite | 6.6k (3.3k · 3.3k) <small>[6.6k–6.7k]</small> | 1.6k (806 · 812) <small>[1.6k–1.6k]</small> | 1.1k (563 · 578) <small>[1.1k–1.2k]</small> | 630 (313 · 317) <small>[621–680]</small> |
 | LiteFS (Consul lease, async replicas) | 1.6k (813 · 817) <small>[1.6k–1.6k]</small> | 1.3k (659 · 648) <small>[1.3k–1.3k]</small> | 1.0k (520 · 496) <small>[1.0k–1.0k]</small> | 701 (351 · 350) <small>[669–720]</small> |
@@ -57,7 +57,7 @@
 | system | 1 nodes | 5 nodes | 10 nodes | 20 nodes |
 |---|---|---|---|---|
 | PostgreSQL (3 Patroni + async replicas) | 5.5k (553 · 4.9k) <small>[5.4k–5.5k]</small> | 3.7k (380 · 3.3k) <small>[3.7k–3.7k]</small> | 5.9k (602 · 5.3k) <small>[5.8k–5.9k]</small> | 9.0k (912 · 8.1k) <small>[8.9k–9.6k]</small> |
-| sqlite_bkrepl | 4.4k (424 · 3.9k) <small>[4.4k–4.4k]</small> | 3.4k (342 · 3.1k) <small>[3.2k–3.4k]</small> | 3.9k (405 · 3.5k) <small>[3.9k–4.3k]</small> | 2.8k (278 · 2.6k) <small>[2.7k–2.9k]</small> |
+| sqlite_bkrepl | 4.4k (439 · 3.9k) <small>[4.4k–4.4k]</small> | 3.5k (344 · 3.1k) <small>[3.3k–3.5k]</small> | 4.1k (418 · 3.7k) <small>[4.1k–4.6k]</small> | 3.4k (339 · 3.1k) <small>[3.3k–3.6k]</small> |
 | rqlite (weak reads, the default) | 2.7k (263 · 2.4k) <small>[2.7k–2.7k]</small> | 2.2k (223 · 2.0k) <small>[2.2k–2.2k]</small> | 3.2k (318 · 2.9k) <small>[3.1k–3.2k]</small> | 3.9k (385 · 3.5k) <small>[3.6k–4.0k]</small> |
 | dqlite | 4.1k (400 · 3.7k) <small>[4.1k–4.1k]</small> | 935 (92 · 842) <small>[930–948]</small> | 655 (64 · 590) <small>[641–664]</small> | 345 (37 · 308) <small>[330–387]</small> |
 | LiteFS (Consul lease, async replicas) | 1.0k (107 · 931) <small>[1.0k–1.0k]</small> | 699 (68 · 631) <small>[693–711]</small> | 527 (53 · 474) <small>[524–552]</small> | 387 (36 · 351) <small>[385–407]</small> |
@@ -70,7 +70,7 @@
 | system | 1 nodes | 5 nodes | 10 nodes | 20 nodes |
 |---|---|---|---|---|
 | PostgreSQL (3 Patroni + async replicas) | 5.1k (0 · 5.1k) <small>[5.0k–5.1k]</small> | 3.4k (0 · 3.4k) <small>[3.4k–3.4k]</small> | 5.3k (0 · 5.3k) <small>[5.3k–5.4k]</small> | 8.3k (0 · 8.3k) <small>[8.2k–8.8k]</small> |
-| sqlite_bkrepl | 4.0k (0 · 4.0k) <small>[4.0k–4.0k]</small> | 3.0k (0 · 3.0k) <small>[3.0k–3.1k]</small> | 3.6k (0 · 3.6k) <small>[3.6k–3.8k]</small> | 2.6k (0 · 2.6k) <small>[2.5k–2.6k]</small> |
+| sqlite_bkrepl | 4.0k (0 · 4.0k) <small>[4.0k–4.0k]</small> | 3.1k (0 · 3.1k) <small>[2.9k–3.1k]</small> | 3.8k (0 · 3.8k) <small>[3.6k–4.1k]</small> | 3.1k (0 · 3.1k) <small>[2.9k–3.4k]</small> |
 | rqlite (weak reads, the default) | 2.5k (0 · 2.5k) <small>[2.5k–2.5k]</small> | 2.0k (0 · 2.0k) <small>[2.0k–2.0k]</small> | 2.9k (0 · 2.9k) <small>[2.8k–3.0k]</small> | 3.4k (0 · 3.4k) <small>[3.3k–3.6k]</small> |
 | dqlite | 3.8k (0 · 3.8k) <small>[3.8k–3.8k]</small> | 851 (0 · 851) <small>[851–852]</small> | 592 (0 · 592) <small>[579–600]</small> | 297 (0 · 297) <small>[288–330]</small> |
 | LiteFS (Consul lease, async replicas) | 949 (0 · 949) <small>[949–949]</small> | 608 (0 · 608) <small>[603–614]</small> | 491 (0 · 491) <small>[484–497]</small> | 355 (0 · 355) <small>[347–363]</small> |
@@ -87,10 +87,10 @@
 | PostgreSQL (3 Patroni + async replicas) | 5 | 0.06 / 0.13 | 0.00 / 0.00 | 0.06 / 0.00 | 1.84 | 0.04 | 0 |
 | PostgreSQL (3 Patroni + async replicas) | 10 | 0.09 / 0.21 | 0.00 / 0.00 | 0.09 / 0.00 | 1.78 | 0.04 | 0 |
 | PostgreSQL (3 Patroni + async replicas) | 20 | 0.09 / 0.33 | 0.00 / 0.00 | 0.09 / 0.00 | 1.70 | 0.01 | 0 |
-| sqlite_bkrepl | 1 | 0.04 / 0.05 | 0.00 / 0.00 | 0.04 / 0.00 | 0.38 | 0.06 | 0 |
-| sqlite_bkrepl | 5 | 0.07 / 0.16 | 0.00 / 0.00 | 0.07 / 0.00 | 1.45 | 0.04 | 0 |
-| sqlite_bkrepl | 10 | 0.10 / 0.28 | 0.00 / 0.00 | 0.10 / 0.00 | 1.53 | 0.04 | 0 |
-| sqlite_bkrepl | 20 | 0.09 / 0.57 | 0.00 / 0.00 | 0.09 / 0.00 | 1.76 | 0.04 | 0 |
+| sqlite_bkrepl | 1 | 0.04 / 0.05 | 0.00 / 0.00 | 0.04 / 0.00 | 0.41 | 0.06 | 0 |
+| sqlite_bkrepl | 5 | 0.07 / 0.16 | 0.00 / 0.00 | 0.07 / 0.00 | 1.46 | 0.04 | 0 |
+| sqlite_bkrepl | 10 | 0.10 / 0.27 | 0.00 / 0.00 | 0.10 / 0.00 | 1.53 | 0.04 | 0 |
+| sqlite_bkrepl | 20 | 0.09 / 0.56 | 0.00 / 0.00 | 0.09 / 0.00 | 1.61 | 0.04 | 0 |
 | rqlite (weak reads, the default) | 1 | 0.07 / 0.11 | 0.00 / 0.00 | 0.07 / 0.00 | 0.61 | 0.10 | 0 |
 | rqlite (weak reads, the default) | 5 | 0.65 / 0.81 | 0.00 / 0.00 | 0.08 / 0.00 | 2.24 | 0.74 | 0 |
 | rqlite (weak reads, the default) | 10 | 0.72 / 1.02 | 0.00 / 0.00 | 0.67 / 0.00 | 2.18 | 0.74 | 0 |
@@ -126,10 +126,10 @@
 | PostgreSQL (3 Patroni + async replicas) | 5 | 0.06 / 0.15 | 1.60 / 1.90 | 0.06 / 1.59 | 1.84 | 0.04 | 0 |
 | PostgreSQL (3 Patroni + async replicas) | 10 | 0.09 / 0.28 | 1.80 / 2.32 | 0.09 / 1.80 | 1.78 | 0.04 | 0 |
 | PostgreSQL (3 Patroni + async replicas) | 20 | 0.14 / 1.06 | 2.26 / 4.23 | 0.14 / 2.26 | 1.72 | 0.04 | 0 |
-| sqlite_bkrepl | 1 | 0.04 / 0.05 | 0.25 / 0.34 | 0.04 / 0.25 | 0.38 | 0.06 | 0 |
-| sqlite_bkrepl | 5 | 0.07 / 0.21 | 1.51 / 2.00 | 0.07 / 1.51 | 1.52 | 0.04 | 0 |
-| sqlite_bkrepl | 10 | 0.13 / 0.82 | 2.13 / 3.54 | 0.13 / 2.13 | 1.54 | 0.04 | 0 |
-| sqlite_bkrepl | 20 | 0.26 / 3.63 | 3.96 / 9.54 | 0.26 / 3.96 | 1.77 | 0.04 | 0 |
+| sqlite_bkrepl | 1 | 0.04 / 0.05 | 0.25 / 0.30 | 0.04 / 0.25 | 0.41 | 0.06 | 0 |
+| sqlite_bkrepl | 5 | 0.06 / 1.48 | 1.47 / 1.93 | 0.06 / 1.45 | 1.45 | 0.04 | 0 |
+| sqlite_bkrepl | 10 | 0.11 / 2.60 | 1.91 / 2.86 | 0.11 / 1.89 | 1.50 | 0.04 | 0 |
+| sqlite_bkrepl | 20 | 0.19 / 3.93 | 3.15 / 7.30 | 0.19 / 3.14 | 1.54 | 0.04 | 0 |
 | rqlite (weak reads, the default) | 1 | 0.07 / 0.12 | 0.40 / 0.68 | 0.07 / 0.40 | 0.61 | 0.10 | 0 |
 | rqlite (weak reads, the default) | 5 | 0.66 / 0.90 | 2.11 / 2.82 | 0.13 / 1.78 | 2.29 | 0.73 | 0 |
 | rqlite (weak reads, the default) | 10 | 0.77 / 1.28 | 2.55 / 3.77 | 0.73 / 2.45 | 2.20 | 0.74 | 0 |
@@ -165,10 +165,10 @@
 | PostgreSQL (3 Patroni + async replicas) | 5 | 0.06 / 0.16 | 1.60 / 1.91 | 0.06 / 1.59 | 1.84 | 0.04 | 0 |
 | PostgreSQL (3 Patroni + async replicas) | 10 | 0.10 / 0.30 | 1.85 / 2.36 | 0.10 / 1.84 | 1.78 | 0.04 | 0 |
 | PostgreSQL (3 Patroni + async replicas) | 20 | 0.16 / 1.25 | 2.36 / 4.66 | 0.16 / 2.35 | 1.72 | 0.04 | 0 |
-| sqlite_bkrepl | 1 | 0.04 / 0.05 | 0.25 / 0.31 | 0.04 / 0.25 | 0.41 | 0.06 | 0 |
-| sqlite_bkrepl | 5 | 0.07 / 0.22 | 1.55 / 2.04 | 0.07 / 1.55 | 1.45 | 0.04 | 0 |
-| sqlite_bkrepl | 10 | 0.14 / 1.24 | 2.33 / 4.06 | 0.14 / 2.32 | 1.54 | 0.04 | 0 |
-| sqlite_bkrepl | 20 | 0.29 / 4.83 | 4.85 / 12.3 | 0.29 / 4.85 | 1.75 | 0.04 | 0 |
+| sqlite_bkrepl | 1 | 0.04 / 0.05 | 0.24 / 0.30 | 0.04 / 0.24 | 0.41 | 0.06 | 0 |
+| sqlite_bkrepl | 5 | 0.06 / 1.37 | 1.49 / 2.00 | 0.06 / 1.48 | 1.47 | 0.04 | 0 |
+| sqlite_bkrepl | 10 | 0.13 / 2.81 | 2.10 / 3.63 | 0.13 / 2.09 | 1.50 | 0.04 | 0 |
+| sqlite_bkrepl | 20 | 0.23 / 5.23 | 3.81 / 10.3 | 0.23 / 3.81 | 1.54 | 0.04 | 0 |
 | rqlite (weak reads, the default) | 1 | 0.07 / 0.11 | 0.40 / 0.69 | 0.07 / 0.40 | 0.61 | 0.10 | 0 |
 | rqlite (weak reads, the default) | 5 | 0.67 / 0.94 | 2.17 / 3.07 | 0.63 / 2.02 | 2.31 | 0.74 | 0 |
 | rqlite (weak reads, the default) | 10 | 0.80 / 1.43 | 2.79 / 4.47 | 0.77 / 2.70 | 2.20 | 0.74 | 0 |
@@ -204,10 +204,10 @@
 | PostgreSQL (3 Patroni + async replicas) | 5 | 0.07 / 0.16 | 1.58 / 1.89 | 0.07 / 1.57 | 1.84 | 0.04 | 0 |
 | PostgreSQL (3 Patroni + async replicas) | 10 | 0.11 / 0.33 | 1.88 / 2.38 | 0.11 / 1.87 | 1.78 | 0.04 | 0 |
 | PostgreSQL (3 Patroni + async replicas) | 20 | 0.21 / 1.21 | 2.38 / 4.14 | 0.21 / 2.37 | 1.72 | 0.04 | 0 |
-| sqlite_bkrepl | 1 | 0.04 / 0.05 | 0.25 / 0.38 | 0.04 / 0.25 | 0.39 | 0.06 | 0 |
-| sqlite_bkrepl | 5 | 0.08 / 0.25 | 1.59 / 2.16 | 0.08 / 1.59 | 1.52 | 0.04 | 0 |
-| sqlite_bkrepl | 10 | 0.17 / 1.74 | 2.61 / 4.99 | 0.17 / 2.60 | 1.54 | 0.04 | 0 |
-| sqlite_bkrepl | 20 | 0.43 / 8.29 | 6.54 / 17.2 | 0.43 / 6.53 | 1.75 | 0.04 | 0 |
+| sqlite_bkrepl | 1 | 0.04 / 0.05 | 0.24 / 0.30 | 0.04 / 0.24 | 0.41 | 0.06 | 0 |
+| sqlite_bkrepl | 5 | 0.07 / 0.27 | 1.57 / 2.15 | 0.07 / 1.56 | 1.47 | 0.04 | 0 |
+| sqlite_bkrepl | 10 | 0.15 / 3.52 | 2.49 / 4.58 | 0.15 / 2.48 | 1.50 | 0.04 | 0 |
+| sqlite_bkrepl | 20 | 0.31 / 8.97 | 5.24 / 13.9 | 0.31 / 5.23 | 1.54 | 0.04 | 0 |
 | rqlite (weak reads, the default) | 1 | 0.07 / 0.11 | 0.40 / 0.62 | 0.07 / 0.40 | 0.61 | 0.10 | 0 |
 | rqlite (weak reads, the default) | 5 | 0.69 / 0.97 | 2.41 / 3.44 | 0.68 / 2.36 | 2.29 | 0.73 | 0 |
 | rqlite (weak reads, the default) | 10 | 0.84 / 1.72 | 3.28 / 5.39 | 0.84 / 3.25 | 2.18 | 0.74 | 0 |
@@ -243,10 +243,10 @@
 | PostgreSQL (3 Patroni + async replicas) | 5 | 0.09 / 0.19 | 1.58 / 1.88 | 0.08 / 1.57 | 1.84 | 0.04 | 0 |
 | PostgreSQL (3 Patroni + async replicas) | 10 | 0.16 / 0.37 | 1.91 / 2.45 | 0.16 / 1.90 | 1.78 | 0.04 | 0 |
 | PostgreSQL (3 Patroni + async replicas) | 20 | 0.29 / 1.33 | 2.37 / 3.94 | 0.29 / 2.36 | 1.72 | 0.04 | 0 |
-| sqlite_bkrepl | 1 | 0.04 / 0.06 | 0.25 / 0.30 | 0.04 / 0.25 | 0.41 | 0.06 | 0 |
-| sqlite_bkrepl | 5 | 0.09 / 0.27 | 1.61 / 2.17 | 0.09 / 1.61 | 1.45 | 0.04 | 0 |
-| sqlite_bkrepl | 10 | 0.18 / 1.78 | 2.67 / 5.21 | 0.18 / 2.66 | 1.53 | 0.04 | 0 |
-| sqlite_bkrepl | 20 | 0.67 / 11.3 | 6.99 / 18.6 | 0.67 / 6.98 | 1.75 | 0.04 | 0 |
+| sqlite_bkrepl | 1 | 0.04 / 0.06 | 0.24 / 0.32 | 0.04 / 0.24 | 0.41 | 0.06 | 0 |
+| sqlite_bkrepl | 5 | 0.08 / 0.24 | 1.58 / 2.21 | 0.08 / 1.58 | 1.47 | 0.04 | 0 |
+| sqlite_bkrepl | 10 | 0.16 / 3.51 | 2.56 / 4.70 | 0.16 / 2.55 | 1.43 | 0.04 | 0 |
+| sqlite_bkrepl | 20 | 0.47 / 11.9 | 5.68 / 15.9 | 0.47 / 5.67 | 1.54 | 0.04 | 0 |
 | rqlite (weak reads, the default) | 1 | 0.08 / 0.10 | 0.40 / 0.50 | 0.08 / 0.40 | 0.61 | 0.10 | 0 |
 | rqlite (weak reads, the default) | 5 | 0.71 / 1.02 | 2.48 / 3.54 | 0.70 / 2.46 | 2.24 | 0.74 | 0 |
 | rqlite (weak reads, the default) | 10 | 0.88 / 1.95 | 3.35 / 5.37 | 0.87 / 3.33 | 2.18 | 0.74 | 0 |
@@ -282,10 +282,10 @@
 | PostgreSQL (3 Patroni + async replicas) | 5 | 0.00 / 0.00 | 1.57 / 1.86 | — | 1.84 | 0.04 | 0 |
 | PostgreSQL (3 Patroni + async replicas) | 10 | 0.00 / 0.00 | 1.92 / 2.44 | — | 1.70 | 0.04 | 0 |
 | PostgreSQL (3 Patroni + async replicas) | 20 | 0.00 / 0.00 | 2.36 / 3.82 | — | 1.72 | 0.04 | 0 |
-| sqlite_bkrepl | 1 | 0.00 / 0.00 | 0.25 / 0.29 | — | 0.39 | 0.06 | 0 |
-| sqlite_bkrepl | 5 | 0.00 / 0.00 | 1.67 / 2.30 | — | 1.52 | 0.04 | 0 |
-| sqlite_bkrepl | 10 | 0.00 / 0.00 | 2.66 / 5.53 | — | 1.54 | 0.04 | 0 |
-| sqlite_bkrepl | 20 | 0.00 / 0.00 | 7.09 / 18.9 | — | 1.75 | 0.04 | 0 |
+| sqlite_bkrepl | 1 | 0.00 / 0.00 | 0.24 / 0.31 | — | 0.41 | 0.06 | 0 |
+| sqlite_bkrepl | 5 | 0.00 / 0.00 | 1.61 / 2.27 | — | 1.46 | 0.04 | 0 |
+| sqlite_bkrepl | 10 | 0.00 / 0.00 | 2.53 / 4.60 | — | 1.43 | 0.04 | 0 |
+| sqlite_bkrepl | 20 | 0.00 / 0.00 | 5.75 / 17.0 | — | 1.54 | 0.04 | 0 |
 | rqlite (weak reads, the default) | 1 | 0.00 / 0.00 | 0.40 / 0.54 | — | 0.61 | 0.10 | 0 |
 | rqlite (weak reads, the default) | 5 | 0.00 / 0.00 | 2.51 / 3.59 | — | 2.29 | 0.73 | 0 |
 | rqlite (weak reads, the default) | 10 | 0.00 / 0.00 | 3.37 / 5.58 | — | 2.18 | 0.74 | 0 |
@@ -322,9 +322,9 @@
 | PostgreSQL (3 Patroni + async replicas) | 10 | 32 B | 4.4 KB | 4.2 KB | 22.6 MB/s |
 | PostgreSQL (3 Patroni + async replicas) | 20 | 79 B | 6.1 KB | 5.9 KB | 49.7 MB/s |
 | sqlite_bkrepl | 1 | 0 B | 0 B | 0 B | 0.0 MB/s |
-| sqlite_bkrepl | 5 | 2 B | 2.4 KB | 2.4 KB | 7.5 MB/s |
-| sqlite_bkrepl | 10 | 19 B | 5.4 KB | 5.4 KB | 19.2 MB/s |
-| sqlite_bkrepl | 20 | 75 B | 12 KB | 12 KB | 30.6 MB/s |
+| sqlite_bkrepl | 5 | 3 B | 2.1 KB | 2.1 KB | 6.7 MB/s |
+| sqlite_bkrepl | 10 | 38 B | 3.9 KB | 3.9 KB | 14.9 MB/s |
+| sqlite_bkrepl | 20 | 73 B | 6.7 KB | 6.7 KB | 20.7 MB/s |
 | rqlite (weak reads, the default) | 1 | 0 B | 0 B | 0 B | 0.0 MB/s |
 | rqlite (weak reads, the default) | 5 | 182 B | 2.1 KB | 2.1 KB | 4.2 MB/s |
 | rqlite (weak reads, the default) | 10 | 358 B | 3.3 KB | 3.3 KB | 9.5 MB/s |
@@ -428,37 +428,37 @@
 
 **sqlite_bkrepl** (5 nodes; reads: local read under leader lease (bounded staleness ≤ 2 heartbeats))
 
-- `PASS` concurrent-writes / writes acknowledged: acked=2349 attempted=2349 errors=map[]
-- `PASS` concurrent-writes / replicas identical: map[0:2261b7afe069 1:2261b7afe069 2:2261b7afe069 3:2261b7afe069 4:2261b7afe069]
-- `PASS` concurrent-writes / no acknowledged write lost: acked=2349 lost=0 [] (attempted=2349, rows=2349)
+- `PASS` concurrent-writes / writes acknowledged: acked=2407 attempted=2407 errors=map[]
+- `PASS` concurrent-writes / replicas identical: map[0:3c1c1b2dcaaf 1:3c1c1b2dcaaf 2:3c1c1b2dcaaf 3:3c1c1b2dcaaf 4:3c1c1b2dcaaf]
+- `PASS` concurrent-writes / no acknowledged write lost: acked=2407 lost=0 [] (attempted=2407, rows=2407)
 - `PASS` concurrent-writes / no phantom rows: phantoms=0
-- `PASS` concurrent-writes / counter within acknowledged bounds: counter=2349 expected in [2349, 2349]
-- `PASS` stale-reads-healthy / read after acknowledged write (other nodes): reads=400 stale=400 max-lag=3ms errors=0 (claim: bounded)
-- `PASS` leader-kill / new leader elected: n0 -> n2; longest write outage 604ms
-- `PASS` leader-kill / replicas identical: map[0:93eaa1872c4a 1:93eaa1872c4a 2:93eaa1872c4a 3:93eaa1872c4a 4:93eaa1872c4a]
-- `PASS` leader-kill / no acknowledged write lost: acked=1847 lost=0 [] (attempted=1848, rows=4197)
+- `PASS` concurrent-writes / counter within acknowledged bounds: counter=2407 expected in [2407, 2407]
+- `PASS` stale-reads-healthy / read after acknowledged write (other nodes): reads=400 stale=400 max-lag=4ms errors=0 (claim: bounded)
+- `PASS` leader-kill / new leader elected: n1 -> n4; longest write outage 603ms
+- `PASS` leader-kill / replicas identical: map[0:f9545a40ecc3 1:f9545a40ecc3 2:f9545a40ecc3 3:f9545a40ecc3 4:f9545a40ecc3]
+- `PASS` leader-kill / no acknowledged write lost: acked=1970 lost=0 [] (attempted=1970, rows=4377)
 - `PASS` leader-kill / no phantom rows: phantoms=0
-- `PASS` leader-kill / counter within acknowledged bounds: counter=4196 expected in [4196, 4196]
-- `PASS` partition-leader-minority / majority side elects a leader: n2 -> n4 after 526ms
-- `PASS` partition-leader-minority / minority-side reads after the majority moved on: served=8 (of which >300ms after cut: 0) refused=5
+- `PASS` leader-kill / counter within acknowledged bounds: counter=4376 expected in [4376, 4377]
+- `PASS` partition-leader-minority / majority side elects a leader: n4 -> n3 after 332ms
+- `PASS` partition-leader-minority / minority-side reads after the majority moved on: served=7 (of which >300ms after cut: 0) refused=5
 - `PASS` partition-leader-minority / minority side acknowledges no writes: acks from minority-side clients during the partition: 0
-- `PASS` partition-leader-minority / replicas identical: map[0:6b68f1e36bb6 1:6b68f1e36bb6 2:6b68f1e36bb6 3:6b68f1e36bb6 4:6b68f1e36bb6]
-- `PASS` partition-leader-minority / no acknowledged write lost: acked=5324 lost=0 [] (attempted=5326, rows=9521)
+- `PASS` partition-leader-minority / replicas identical: map[0:ca6639481e51 1:ca6639481e51 2:ca6639481e51 3:ca6639481e51 4:ca6639481e51]
+- `PASS` partition-leader-minority / no acknowledged write lost: acked=5724 lost=0 [] (attempted=5725, rows=10101)
 - `PASS` partition-leader-minority / no phantom rows: phantoms=0
-- `PASS` partition-leader-minority / counter within acknowledged bounds: counter=9520 expected in [9520, 9520]
-- `PASS` isolated-server / isolated node's reads: served=5 (started >300ms after isolation: 0; last served read started 82ms after) refused=4; cut took 28ms to install
+- `PASS` partition-leader-minority / counter within acknowledged bounds: counter=10099 expected in [10099, 10100]
+- `PASS` isolated-server / isolated node's reads: served=5 (started >300ms after isolation: 0; last served read started 83ms after) refused=4; cut took 33ms to install
 - `PASS` isolated-server / isolated node acknowledges no writes: acks: 0
-- `PASS` isolated-server / rest of cluster keeps writing: longest write outage 8ms
-- `PASS` isolated-server / replicas identical: map[0:3c90bef46bef 1:3c90bef46bef 2:3c90bef46bef 3:3c90bef46bef 4:3c90bef46bef]
-- `PASS` isolated-server / no acknowledged write lost: acked=4232 lost=0 [] (attempted=4233, rows=13754)
+- `PASS` isolated-server / rest of cluster keeps writing: longest write outage 5ms
+- `PASS` isolated-server / replicas identical: map[0:a54ea6b1ca6f 1:a54ea6b1ca6f 2:a54ea6b1ca6f 3:a54ea6b1ca6f 4:a54ea6b1ca6f]
+- `PASS` isolated-server / no acknowledged write lost: acked=4450 lost=0 [] (attempted=4450, rows=14551)
 - `PASS` isolated-server / no phantom rows: phantoms=0
-- `PASS` isolated-server / counter within acknowledged bounds: counter=13752 expected in [13752, 13752]
+- `PASS` isolated-server / counter within acknowledged bounds: counter=14549 expected in [14548, 14549]
 - `PASS` isolated-client / cut-off client gets no acknowledgements: acks while isolated: 0
-- `PASS` isolated-client / client recovers after heal: acks after heal: 332; acked=1507 attempted=1507 errors=map[]
-- `PASS` isolated-client / replicas identical: map[0:1b74d9426bd1 1:1b74d9426bd1 2:1b74d9426bd1 3:1b74d9426bd1 4:1b74d9426bd1]
-- `PASS` isolated-client / no acknowledged write lost: acked=1507 lost=0 [] (attempted=1507, rows=15261)
+- `PASS` isolated-client / client recovers after heal: acks after heal: 333; acked=1506 attempted=1506 errors=map[]
+- `PASS` isolated-client / replicas identical: map[0:f1eb558ee601 1:f1eb558ee601 2:f1eb558ee601 3:f1eb558ee601 4:f1eb558ee601]
+- `PASS` isolated-client / no acknowledged write lost: acked=1506 lost=0 [] (attempted=1506, rows=16057)
 - `PASS` isolated-client / no phantom rows: phantoms=0
-- `PASS` isolated-client / counter within acknowledged bounds: counter=15259 expected in [15259, 15259]
+- `PASS` isolated-client / counter within acknowledged bounds: counter=16055 expected in [16055, 16055]
 
 **rqlite (weak reads, the default)** (5 nodes; reads: read on the leader after a local leadership check (default))
 

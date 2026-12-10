@@ -9,19 +9,19 @@
     "scenario": "concurrent-writes",
     "name": "writes acknowledged",
     "outcome": "PASS",
-    "detail": "acked=2349 attempted=2349 errors=map[]"
+    "detail": "acked=2407 attempted=2407 errors=map[]"
    },
    {
     "scenario": "concurrent-writes",
     "name": "replicas identical",
     "outcome": "PASS",
-    "detail": "map[0:2261b7afe069 1:2261b7afe069 2:2261b7afe069 3:2261b7afe069 4:2261b7afe069]"
+    "detail": "map[0:3c1c1b2dcaaf 1:3c1c1b2dcaaf 2:3c1c1b2dcaaf 3:3c1c1b2dcaaf 4:3c1c1b2dcaaf]"
    },
    {
     "scenario": "concurrent-writes",
     "name": "no acknowledged write lost",
     "outcome": "PASS",
-    "detail": "acked=2349 lost=0 [] (attempted=2349, rows=2349)"
+    "detail": "acked=2407 lost=0 [] (attempted=2407, rows=2407)"
    },
    {
     "scenario": "concurrent-writes",
@@ -33,31 +33,31 @@
     "scenario": "concurrent-writes",
     "name": "counter within acknowledged bounds",
     "outcome": "PASS",
-    "detail": "counter=2349 expected in [2349, 2349]"
+    "detail": "counter=2407 expected in [2407, 2407]"
    },
    {
     "scenario": "stale-reads-healthy",
     "name": "read after acknowledged write (other nodes)",
     "outcome": "PASS",
-    "detail": "reads=400 stale=400 max-lag=3ms errors=0 (claim: bounded)"
+    "detail": "reads=400 stale=400 max-lag=4ms errors=0 (claim: bounded)"
    },
    {
     "scenario": "leader-kill",
     "name": "new leader elected",
     "outcome": "PASS",
-    "detail": "n0 -\u003e n2; longest write outage 604ms"
+    "detail": "n1 -\u003e n4; longest write outage 603ms"
    },
    {
     "scenario": "leader-kill",
     "name": "replicas identical",
     "outcome": "PASS",
-    "detail": "map[0:93eaa1872c4a 1:93eaa1872c4a 2:93eaa1872c4a 3:93eaa1872c4a 4:93eaa1872c4a]"
+    "detail": "map[0:f9545a40ecc3 1:f9545a40ecc3 2:f9545a40ecc3 3:f9545a40ecc3 4:f9545a40ecc3]"
    },
    {
     "scenario": "leader-kill",
     "name": "no acknowledged write lost",
     "outcome": "PASS",
-    "detail": "acked=1847 lost=0 [] (attempted=1848, rows=4197)"
+    "detail": "acked=1970 lost=0 [] (attempted=1970, rows=4377)"
    },
    {
     "scenario": "leader-kill",
@@ -69,19 +69,19 @@
     "scenario": "leader-kill",
     "name": "counter within acknowledged bounds",
     "outcome": "PASS",
-    "detail": "counter=4196 expected in [4196, 4196]"
+    "detail": "counter=4376 expected in [4376, 4377]"
    },
    {
     "scenario": "partition-leader-minority",
     "name": "majority side elects a leader",
     "outcome": "PASS",
-    "detail": "n2 -\u003e n4 after 526ms"
+    "detail": "n4 -\u003e n3 after 332ms"
    },
    {
     "scenario": "partition-leader-minority",
     "name": "minority-side reads after the majority moved on",
     "outcome": "PASS",
-    "detail": "served=8 (of which \u003e300ms after cut: 0) refused=5"
+    "detail": "served=7 (of which \u003e300ms after cut: 0) refused=5"
    },
    {
     "scenario": "partition-leader-minority",
@@ -93,13 +93,13 @@
     "scenario": "partition-leader-minority",
     "name": "replicas identical",
     "outcome": "PASS",
-    "detail": "map[0:6b68f1e36bb6 1:6b68f1e36bb6 2:6b68f1e36bb6 3:6b68f1e36bb6 4:6b68f1e36bb6]"
+    "detail": "map[0:ca6639481e51 1:ca6639481e51 2:ca6639481e51 3:ca6639481e51 4:ca6639481e51]"
    },
    {
     "scenario": "partition-leader-minority",
     "name": "no acknowledged write lost",
     "outcome": "PASS",
-    "detail": "acked=5324 lost=0 [] (attempted=5326, rows=9521)"
+    "detail": "acked=5724 lost=0 [] (attempted=5725, rows=10101)"
    },
    {
     "scenario": "partition-leader-minority",
@@ -111,13 +111,13 @@
     "scenario": "partition-leader-minority",
     "name": "counter within acknowledged bounds",
     "outcome": "PASS",
-    "detail": "counter=9520 expected in [9520, 9520]"
+    "detail": "counter=10099 expected in [10099, 10100]"
    },
    {
     "scenario": "isolated-server",
     "name": "isolated node's reads",
     "outcome": "PASS",
-    "detail": "served=5 (started \u003e300ms after isolation: 0; last served read started 82ms after) refused=4; cut took 28ms to install"
+    "detail": "served=5 (started \u003e300ms after isolation: 0; last served read started 83ms after) refused=4; cut took 33ms to install"
    },
    {
     "scenario": "isolated-server",
@@ -129,19 +129,19 @@
     "scenario": "isolated-server",
     "name": "rest of cluster keeps writing",
     "outcome": "PASS",
-    "detail": "longest write outage 8ms"
+    "detail": "longest write outage 5ms"
    },
    {
     "scenario": "isolated-server",
     "name": "replicas identical",
     "outcome": "PASS",
-    "detail": "map[0:3c90bef46bef 1:3c90bef46bef 2:3c90bef46bef 3:3c90bef46bef 4:3c90bef46bef]"
+    "detail": "map[0:a54ea6b1ca6f 1:a54ea6b1ca6f 2:a54ea6b1ca6f 3:a54ea6b1ca6f 4:a54ea6b1ca6f]"
    },
    {
     "scenario": "isolated-server",
     "name": "no acknowledged write lost",
     "outcome": "PASS",
-    "detail": "acked=4232 lost=0 [] (attempted=4233, rows=13754)"
+    "detail": "acked=4450 lost=0 [] (attempted=4450, rows=14551)"
    },
    {
     "scenario": "isolated-server",
@@ -153,7 +153,7 @@
     "scenario": "isolated-server",
     "name": "counter within acknowledged bounds",
     "outcome": "PASS",
-    "detail": "counter=13752 expected in [13752, 13752]"
+    "detail": "counter=14549 expected in [14548, 14549]"
    },
    {
     "scenario": "isolated-client",
@@ -165,19 +165,19 @@
     "scenario": "isolated-client",
     "name": "client recovers after heal",
     "outcome": "PASS",
-    "detail": "acks after heal: 332; acked=1507 attempted=1507 errors=map[]"
+    "detail": "acks after heal: 333; acked=1506 attempted=1506 errors=map[]"
    },
    {
     "scenario": "isolated-client",
     "name": "replicas identical",
     "outcome": "PASS",
-    "detail": "map[0:1b74d9426bd1 1:1b74d9426bd1 2:1b74d9426bd1 3:1b74d9426bd1 4:1b74d9426bd1]"
+    "detail": "map[0:f1eb558ee601 1:f1eb558ee601 2:f1eb558ee601 3:f1eb558ee601 4:f1eb558ee601]"
    },
    {
     "scenario": "isolated-client",
     "name": "no acknowledged write lost",
     "outcome": "PASS",
-    "detail": "acked=1507 lost=0 [] (attempted=1507, rows=15261)"
+    "detail": "acked=1506 lost=0 [] (attempted=1506, rows=16057)"
    },
    {
     "scenario": "isolated-client",
@@ -189,7 +189,7 @@
     "scenario": "isolated-client",
     "name": "counter within acknowledged bounds",
     "outcome": "PASS",
-    "detail": "counter=15259 expected in [15259, 15259]"
+    "detail": "counter=16055 expected in [16055, 16055]"
    }
   ]
  },

@@ -78,6 +78,7 @@ func runProtoCmd(args []string) {
 	n := fs.Int("n", 5, "cluster size")
 	dir := fs.String("dir", "", "data dir")
 	bcast := fs.Bool("bcast", false, "broadcast commit path")
+	bcastPayload := fs.Bool("bcast-payload", false, "with -bcast: the receiver broadcasts the payload (original variant)")
 	leaderReads := fs.Bool("leader-reads", false, "leader-local serializable reads (dqlite comparison)")
 	leaseReads := fs.Bool("lease-reads", false, "experimental bounded-delay local reads")
 	hb := fs.Duration("hb", 50*time.Millisecond, "heartbeat")
@@ -89,7 +90,7 @@ func runProtoCmd(args []string) {
 		}
 	}
 	_, err := proto.Start(proto.Config{ID: fmt.Sprintf("n%d", *i), PeerListen: hostport(*i, protoPeerPort),
-		ClientAdr: hostport(*i, protoClientPort), Peers: peers, Dir: *dir, Bcast: *bcast, HB: *hb, LeaseReads: *leaseReads, LeaderReads: *leaderReads})
+		ClientAdr: hostport(*i, protoClientPort), Peers: peers, Dir: *dir, Bcast: *bcast || *bcastPayload, BcastPayload: *bcastPayload, HB: *hb, LeaseReads: *leaseReads, LeaderReads: *leaderReads})
 	if err != nil {
 		log.Fatal(err)
 	}

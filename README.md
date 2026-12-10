@@ -45,11 +45,15 @@ the downloaded TLA+ tools and the Docker images the run built or pulled. `make h
 
 [`proto/`](proto/) is the replica (Go, with a small cgo binding to SQLite in [`sqlite/`](sqlite/)).
 
-- **Writes (broadcast commit).** The node that receives a write broadcasts it to every node. The
-  leader assigns its log position and sends followers only a reference. Each follower, once the
-  entry is on its disk, confirms the position straight to the receiving node, which commits on a
-  majority, answers the client and tells every node the committed (index, term). About 1.5 round
-  trips instead of Raft's 2.
+- **Writes (direct acks).** The node that receives a write forwards it to the leader, which
+  assigns its log position and sends it to every follower, batching writes that arrive together.
+  Each follower, once the entry is on its disk, confirms the position straight to the receiving
+  node, which commits on a majority, answers the client and tells the leader the committed
+  (index, term); the leader passes the commit index on in its next append. About 1.5 round trips
+  instead of Raft's 2, and about 3 messages per follower per write. `-bcast-payload` (system
+  `proto-bcastpay-lease`) runs the original variant, in which the receiver broadcasts the write
+  to every node, the leader sends only a reference, and the receiver tells every node about the
+  commit: the same round trips, but about 4 messages per follower per write, none batched.
 - **Reads (leader lease).** Every node answers reads from its local SQLite. The leader's
   heartbeats carry a lease flag while a majority has acknowledged it within the last two
   heartbeats; a follower may read for two heartbeats (100 ms) after receiving one. Followers answer
@@ -73,7 +77,10 @@ memory before it is on disk), crashes that lose what was not yet written, order-
 receiving node and the leader, and commit notices. [`tla/LeaseRead.tla`](tla/LeaseRead.tla) is a timed model of the
 read lease. `make tla` runs TLC (in a Java container) on the configurations listed in the
 [`Makefile`](Makefile): the safe ones must pass, and each "bug" configuration must find the violation it
-documents.
+documents. The model already matches the leader-forwarding path: a client's write message is
+consumed only by the leader, followers get the payload inside the append, and commit notices to
+nodes other than the leader may be dropped like any message, which is the same as sending them to
+the leader alone.
 
 | configuration | what it checks | result |
 |---|---|---|

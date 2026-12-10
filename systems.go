@@ -331,6 +331,7 @@ func newProto(name string, n int) System {
 	flags := map[string][]string{
 		"proto-raft": nil, "proto-bcast": {"-bcast"},
 		"proto-raft-lease": {"-lease-reads"}, "proto-bcast-lease": {"-bcast", "-lease-reads"},
+		"proto-bcastpay-lease": {"-bcast-payload", "-lease-reads"}, // the original payload-broadcast variant
 	}[name]
 	mode := "read barrier via leader commit index (linearizable)"
 	if strings.HasSuffix(name, "-lease") {
@@ -1350,7 +1351,7 @@ func (p *pgSession) Close() {
 // ---------------------------------------------------------------- registry
 
 var systemFactories = map[string]func(name string, n int) System{
-	"proto-raft": newProto, "proto-bcast": newProto, "proto-raft-lease": newProto, "proto-bcast-lease": newProto,
+	"proto-raft": newProto, "proto-bcast": newProto, "proto-raft-lease": newProto, "proto-bcast-lease": newProto, "proto-bcastpay-lease": newProto,
 	"dqlite": newDqlite, "rqlite-none": newRqlite, "rqlite-weak": newRqlite, "rqlite-linearizable": newRqlite,
 	"postgres": newPG, "etcd": newEtcd, "sqld": newSqld, "litefs": newLitefs, "bedrock": newBedrock,
 }

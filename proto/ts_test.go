@@ -33,9 +33,9 @@ func TestLeaderTimestampsNeverGoBack(t *testing.T) {
 // strictly increasing timestamps, and CURRENT_TIMESTAMP / 'now' must never go backwards in
 // commit order, identically on every replica.
 func TestTimestampsFollowLogOrder(t *testing.T) {
-	for _, bcast := range []bool{false, true} {
-		t.Run(fmt.Sprintf("bcast=%v", bcast), func(t *testing.T) {
-			cfg, cmds := startCluster(t, 3, Config{Bcast: bcast, LeaseReads: true})
+	for _, mode := range []struct{ bcast, payload bool }{{false, false}, {true, false}, {true, true}} {
+		t.Run(fmt.Sprintf("bcast=%v/payload=%v", mode.bcast, mode.payload), func(t *testing.T) {
+			cfg, cmds := startCluster(t, 3, Config{Bcast: mode.bcast, BcastPayload: mode.payload, LeaseReads: true})
 			q := func(i int, s string) Result { return callNode(cfg[i].ClientAdr, ClientReq{Op: "q", SQL: s}) }
 			var setup Result
 			for deadline := time.Now().Add(12 * time.Second); time.Now().Before(deadline); {

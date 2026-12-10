@@ -45,7 +45,7 @@ type FaultReport struct {
 // "bounded": stale by at most a lease interval. "none": no promise.
 var readClaim = map[string]string{
 	"proto-raft": "linearizable", "proto-bcast": "linearizable",
-	"proto-raft-lease": "bounded", "proto-bcast-lease": "bounded",
+	"proto-raft-lease": "bounded", "proto-bcast-lease": "bounded", "proto-bcastpay-lease": "bounded",
 	"dqlite": "linearizable", "rqlite-linearizable": "linearizable", "rqlite-weak": "weak",
 	"rqlite-none": "none", "postgres": "none",
 }

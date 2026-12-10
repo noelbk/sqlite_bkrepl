@@ -135,10 +135,11 @@ func callNode(addr string, req ClientReq) Result {
 }
 
 func TestBarrierCluster(t *testing.T) {
-	for _, mode := range []struct{ bcast, leader bool }{{false, false}, {true, false}, {false, true}, {true, true}} {
+	for _, mode := range []struct{ bcast, payload, leader bool }{
+		{false, false, false}, {true, false, false}, {true, true, false}, {false, false, true}, {true, false, true}} {
 		bcast := mode.bcast
-		t.Run(fmt.Sprintf("bcast=%v/leader=%v", bcast, mode.leader), func(t *testing.T) {
-			cfg, cmds := startCluster(t, 3, Config{Bcast: bcast, LeaderReads: mode.leader})
+		t.Run(fmt.Sprintf("bcast=%v/payload=%v/leader=%v", bcast, mode.payload, mode.leader), func(t *testing.T) {
+			cfg, cmds := startCluster(t, 3, Config{Bcast: bcast, BcastPayload: mode.payload, LeaderReads: mode.leader})
 			var setup Result
 			for deadline := time.Now().Add(12 * time.Second); time.Now().Before(deadline); {
 				setup = callNode(cfg[0].ClientAdr, ClientReq{Op: "q", SQL: "CREATE TABLE t(v INTEGER)"})

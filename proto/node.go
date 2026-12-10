@@ -4,12 +4,16 @@
 //
 //	raft:  receiver -> leader (propose); leader -> followers (append); followers -> leader
 //	       (ack); leader -> everyone (commit index pushed immediately).          ~2 RTT
-//	bcast: receiver -> all nodes (payload); leader assigns the position and sends a small
-//	       append carrying only a reference; followers ack the position straight to the
-//	       receiver (the leader included), which commits on a majority of acks and tells
-//	       every node the committed (index, term).                               ~1.5 RTT
+//	bcast: receiver -> leader (propose); leader -> followers (append, batched); followers
+//	       ack the position straight to the receiver (the leader included), which commits
+//	       on a majority of acks and tells the leader the committed (index, term); the leader
+//	       pushes the commit index to everyone on its next append.               ~1.5 RTT
 //	       Followers answer the leader only every HB/4 (that keeps its read lease) and at once
 //	       when an append doesn't fit their log (a gap or conflict).
+//	       With BcastPayload (the original variant), the receiver broadcasts the payload to
+//	       every node, the leader's append carries only a reference to it, and the receiver
+//	       sends its commit notice to every node: about 4 messages per follower per write
+//	       instead of about 3, and none of them batched by the leader.
 //
 // Safety in bcast mode: the receiver only counts an ack for an entry of term T if it was
 // delivered by the leader of term T (Raft's rule that a leader only commits entries of its
@@ -33,15 +37,18 @@ import (
 )
 
 type Config struct {
-	ID          string
-	PeerListen  string            // address peers connect to
-	ClientAdr   string            // address clients connect to
-	Peers       map[string]string // peer id -> address to dial
-	Dir         string
-	Bcast       bool // commit path: false = raft, true = bcast
-	LeaderReads bool // leader-local serializable reads, matching dqlite documented semantics
-	LeaseReads  bool // experimental bounded-delay local reads; default uses committed barriers
-	HB          time.Duration
+	ID         string
+	PeerListen string            // address peers connect to
+	ClientAdr  string            // address clients connect to
+	Peers      map[string]string // peer id -> address to dial
+	Dir        string
+	Bcast      bool // commit path: false = raft, true = bcast
+	// BcastPayload (bcast only): the receiver broadcasts each write's payload itself and the
+	// leader's append carries a reference to it, rather than forwarding the write to the leader.
+	BcastPayload bool
+	LeaderReads  bool // leader-local serializable reads, matching dqlite documented semantics
+	LeaseReads   bool // experimental bounded-delay local reads; default uses committed barriers
+	HB           time.Duration
 }
 
 type Entry struct {
@@ -698,7 +705,7 @@ func (n *Node) sendAppend(p string) {
 	var es []Entry
 	for j := ni; j <= end && end >= ni; j++ {
 		e := n.log[j]
-		if n.cfg.Bcast && j > n.fullUpTo[p] && e.Origin != n.id {
+		if n.cfg.BcastPayload && j > n.fullUpTo[p] && e.Origin != n.id {
 			e = Entry{Term: e.Term, Req: e.Req, Origin: e.Origin, TS: e.TS, Ref: true}
 		}
 		es = append(es, e)
@@ -894,6 +901,9 @@ func (n *Node) onCommitNotice(idx, term uint64) {
 	if idx < uint64(len(n.log)) && n.log[idx].Term == term {
 		n.commit = idx
 		n.signalApply()
+		if n.role == "leader" && !n.cfg.BcastPayload {
+			n.kick() // followers learn the commit index from the leader's appends
+		}
 		return
 	}
 	if idx > n.pendCmt {
@@ -965,11 +975,21 @@ func (n *Node) recordOack(idx uint64, from string, deliveredTerm uint64) {
 // flushCommitNotice tells every node the highest entry of ours committed since the last
 // notice. A notice covers everything before it (log matching), so one per batch of acks is
 // enough. Called with n.mu held, after handling a peer message or a durable log write.
+//
+// Without BcastPayload only the leader is told, and it passes the commit index on in its
+// appends, batched with whatever it sends next; a leader that is the receiver just sends.
 func (n *Node) flushCommitNotice() {
 	if n.cmtIdx == 0 {
 		return
 	}
-	n.sendAll(&Msg{T: "cmt", Term: n.term, Idx: n.cmtIdx, ETerm: n.cmtTerm})
+	switch {
+	case n.cfg.BcastPayload:
+		n.sendAll(&Msg{T: "cmt", Term: n.term, Idx: n.cmtIdx, ETerm: n.cmtTerm})
+	case n.role == "leader":
+		n.kick()
+	case n.leader != "":
+		n.send(n.leader, &Msg{T: "cmt", Term: n.term, Idx: n.cmtIdx, ETerm: n.cmtTerm})
+	}
 	n.cmtIdx = 0
 }
 
@@ -1240,7 +1260,7 @@ func (n *Node) readAfterBarrier(sql string) Result {
 }
 
 func (n *Node) submit(e Entry) {
-	if n.cfg.Bcast && n.role != "leader" { // the leader ships its own writes in full
+	if n.cfg.BcastPayload && n.role != "leader" { // the leader ships its own writes in full
 		n.bcastPend[e.Req] = e
 		n.sendAll(&Msg{T: "bcast", E: &e})
 		return

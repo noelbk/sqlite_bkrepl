@@ -1,5 +1,6 @@
 ---
 title: Comparing Replicated SQLite
+author: Noel Burton-Krahn
 date: 2026-12-06
 tags: [sqlite, raft, distributed-systems, databases, benchmarks]
 description: "Comparison of distributed SQLite systems, including etcd, PostgreSQL, and my own sqlite_bkrepl: latency, behaviour under failures, and network overhead."
@@ -24,32 +25,83 @@ writes and 90% reads, 250 µs one-way delay between nodes and a 100 µs disk flu
 GitHub: [sqlite_bkrepl](https://github.com/noelbk/sqlite_bkrepl)<br/>
 Posted: [Comparing Replicated SQLite](https://burton-krahn.com/20261206-replicated-sqlite)
 
-## The Contenders
+## Methodology
 
-These replicated SQLite systems synchronize multiple instances each
-with their own local storage.  They must choose:
+- **One host, shared CPUs.** Tested on a MacBook Air M4 (10 cores, 24 GB). Each node is its own
+  process with its own loopback address, and every node and client runs in one Docker container
+  that shares the host's 10 CPUs.
+- **Network: 250 µs one-way delay.** That's a 0.5 ms round trip, about
+  what you see between zones of one cloud region. `tc netem` adds the
+  delay.  `iptables` cuts links for partitions and counts bytes. The fault tests ran with 1 ms
+  of one-way delay and no simulated disk.
+- **Disk: 100 µs per flush.** Node data sits on tmpfs, and each node runs under a small wrapper
+  that uses seccomp to trap its sync calls (`fsync`, `fdatasync` and the like) and hold each one
+  for a simulated 100 µs flush, about what a fast NVMe drive takes. Each node has its own
+  simulated disk, and like a real drive one flush covers every sync that arrived before it
+  started. Trapping a call adds about 40 µs. dqlite writes its log with Linux AIO to files opened
+  with `O_DSYNC` and never calls fsync, so the wrapper delays those writes too.
+- **Host CPU.** The harness records how busy the host's CPUs are during every run. At 10% writes
+  it stays under 55% on 5 nodes and under 80% on 10, so those numbers measure the systems, not
+  the host. On 20 nodes it reaches 71–96%, so 20-node numbers partly measure the host.
+- **Workload.** One client per node runs point reads and single-row
+  updates on a 1,000-row table. Each client waits for an answer before
+  sending the next query.  Figures show 10% writes unless they say
+  otherwise; the latency figure shows 5–90% writes, and
+  [tables.md](tables.md) has every write mix from 0% to 100%.
+- **Medians per client.** A client next to the leader gets answers faster and so sends many more
+  queries; pooling every sample would let those few clients set the median. Each client counts
+  equally instead.
+- **Three runs.** Each combination of system, cluster size and write mix ran for 10 s, three
+  times, and the figures show the median run.
+- **Images.** etcd, Consul, LiteFS and libSQL run from their official Docker images; rqlite and
+  Bedrock are built from pinned sources.
 
-1. How are reads and writes synchronized?  Serve reads from local
-   storage, or always ask the leader?
-2. What is synchronized?  SQL statements or the stored results on
+### Caveats
+
+- **One machine.** A `kill -9` on one host is kinder than a real machine failure: the dead
+  process's connections reset at once.
+- **A model disk.** The simulated disk charges for each sync, but it has no write bandwidth
+  limit, and every node's disk is equally fast.
+- **Default settings and light load.** Every system ran with its defaults, and one client per
+  node measures latency, not peak throughput. LiteFS ran behind a small HTTP front end of mine,
+  and etcd's "SQL" is the harness's mapping onto keys.
+- **sqlite_bkrepl is a prototype.** It has no snapshots, log compaction or membership changes
+  yet, and adding them could reduce its performance.
+
+## Evaluated systems
+
+Replicated SQLite systems synchronize multiple instances, each with
+its own local storage.  They must choose design trade-offs like:
+
+1. What is synchronized?  SQL statements or the stored results on
    disk?  If SQL statements, how do you handle functions like
    `random()` and the current time, which give different results on
    different hosts?
+2. How are reads and writes synchronized?  Serve reads from local
+   storage, or always ask the leader?
 3. How is leadership determined and failures handled?
 
-- **[sqlite_bkrepl](https://github.com/noelbk/sqlite_bkrepl)** (my own prototype) replicates SQL
-  statements, using Raft to elect a single leader, and broadcasting updates.
-  - **Reads are local, under a leader lease.** Every node answers reads from its own SQLite as
-    long as it has heard from the leader within the last two heartbeats (100 ms). Reads are fast
-    on every node, at the cost of being slightly stale: at most about 100 ms, and 3 ms in
-    practice on a healthy cluster. A node cut off from the leader stops serving reads when its
-    lease runs out.
-  - **Writes wait for a majority.** The node that receives a write broadcasts it to every node,
-    so a write commits in about 1.5 round trips instead of Raft's 2. An acknowledged write
-    survives as long as a majority of nodes does.
-  - **Statements must be deterministic,** so the receiving node fixes `random()` and the leader
-    fixes the time for each write, and followers verify a checksum. In exchange, each write costs
-    a few hundred bytes per follower. The commit path and the lease are model-checked in TLA+.
+### [sqlite_bkrepl](https://github.com/noelbk/sqlite_bkrepl) – a prototype
+
+- **Replicates SQL statements**, using Raft to elect a single leader, with
+  followers acknowledging writes straight to the node that received
+  them.
+- **Reads are local, under a leader lease.** Every node answers reads from its own SQLite as
+  long as it has heard from the leader within the last two heartbeats (100 ms). Reads are fast
+  on every node, at the cost of being slightly stale: at most about 100 ms, and 4 ms in
+  practice on a healthy cluster. A node cut off from the leader stops serving reads when its
+  lease runs out.
+- **Writes wait for a majority.** The node that receives a write forwards it to the leader,
+  which sends it to every follower, batching writes that arrive together. Each follower
+  acknowledges straight to the receiving node rather than back through the leader, so a write
+  commits in about 1.5 round trips instead of Raft's 2. An acknowledged write survives as long
+  as a majority of nodes does.
+- **Statements must be deterministic,** so the receiving node fixes `random()` and the leader
+  fixes the time for each write, and followers verify a checksum. In exchange, a write costs
+  only a few hundred bytes per follower, not whole pages. The commit path and the lease are model-checked in TLA+.
+
+### Other systems
+
 - **[rqlite](https://github.com/rqlite/rqlite)** replicates SQL statements over Raft
   (hashicorp/raft), with an HTTP API. By default reads go to the leader, which checks that it
   still believes it is leader before answering, so every read from another node costs a round
@@ -83,45 +135,6 @@ with their own local storage.  They must choose:
   It streams SQLite's WAL to object storage as a backup, with no replicas serving traffic and no
   failover.
 
-## Methodology
-
-- **One host, virtual nodes.** Tested on my MacBook Air M4: 10 cores,
-  24 GB.  Every node is its own process with its own loopback address,
-  in one Docker container with 10 CPUs.
-- **Network: 250 µs one-way delay.** `tc netem` adds 250 µs between nodes, a 0.5 ms round trip,
-  about what you see between zones of one cloud region. `iptables` cuts links for partitions and
-  counts bytes.
-- **Disk: 100 µs per flush.** Node data sits on tmpfs, and each node runs under a small wrapper
-  that uses seccomp to trap its sync calls (`fsync`, `fdatasync` and the like) and hold each one
-  for a simulated 100 µs flush, about what a fast NVMe drive takes. Each node has its own
-  simulated disk, and like a real drive one flush covers every sync that arrived before it
-  started. Trapping a call adds about 40 µs. dqlite writes its log with Linux AIO to files opened
-  with `O_DSYNC` and never calls fsync, so the wrapper delays those writes too.
-- **Host CPU.** The harness records how busy the host's CPUs are during every run. At 10% writes
-  it stays under 55% on 5 nodes and under 80% on 10, so those numbers measure the systems, not
-  the host. On 20 nodes it reaches 71–96%, so 20-node numbers partly measure the host.
-- **Workload.** One client per node runs point reads and single-row updates on a 1,000-row
-  table, talking to its own node. Each client waits for an answer before sending the next
-  query. The latency figure shows 5–90% writes and the others 10%; [tables.md](tables.md) has
-  0–100%.
-- **Medians per client.** A client next to the leader gets answers faster and so sends many more
-  queries; pooling every sample would let those few clients set the median. Each client counts
-  equally instead.
-- **Three runs.** Each cell ran for 10 s, three times, and the figures show the median run.
-- **Images.** etcd, Consul, LiteFS and libSQL run from their official Docker images; rqlite and
-  Bedrock are built from pinned sources.
-
-### Caveats
-
-- **One machine.** A `kill -9` on one host is kinder than a real machine failure: the dead
-  process's connections reset at once.
-- **A model disk.** The simulated disk charges for each sync, but it has no write bandwidth
-  limit, and every node's disk is equally fast.
-- **Default settings and light load.** Every system ran with its defaults, and one client per
-  node measures latency, not peak throughput. LiteFS ran behind a small HTTP front end of mine,
-  and etcd's "SQL" is the harness's mapping onto keys.
-- **sqlite_bkrepl is a prototype.** It has no snapshots, log compaction or membership changes
-  yet, and adding them could reduce its performance.
 
 ## Results
 
@@ -131,7 +144,7 @@ with their own local storage.  They must choose:
 
 The numbers below are at 10% writes unless they say otherwise.
 
-- **Local reads stay fast at every size:** sqlite_bkrepl 0.07–0.29 ms, PostgreSQL 0.06–0.16 ms,
+- **Local reads stay fast at every size:** sqlite_bkrepl 0.06–0.23 ms, PostgreSQL 0.06–0.16 ms,
   LiteFS 0.29–0.39 ms, Bedrock 0.15–0.53 ms. libSQL's local reads grow with the cluster, from
   0.56 ms on 5 nodes to 2.6 ms on 20.
 - **Reads on the leader cost a round trip:** rqlite and dqlite take 0.6–1.1 ms. etcd takes
@@ -139,27 +152,24 @@ The numbers below are at 10% writes unless they say otherwise.
   the next confirmation round.
 - **On one node every system writes in 0.13–1 ms.** Replication adds at least one 0.5 ms round
   trip, the follower's disk flush and the work of replicating: on 5 nodes writes take 0.86 ms
-  (Bedrock), then sqlite_bkrepl and PostgreSQL 1.6 ms, etcd 1.7 ms, rqlite 2.2 ms, libSQL 2.8 ms,
+  (Bedrock), then sqlite_bkrepl 1.5 ms, PostgreSQL 1.6 ms, etcd 1.7 ms, rqlite 2.2 ms, libSQL 2.8 ms,
   LiteFS 3.1 ms and dqlite 3.6 ms.
 - **Write latency as the cluster grows to 20 nodes:**
   - PostgreSQL barely moves (1.6 to 2.4 ms). Its extra nodes are asynchronous replicas, so a write
     still waits for just one standby.
-  - Bedrock grows to 2.6 ms, etcd to 3.8 ms and rqlite to 4.1 ms.
-  - sqlite_bkrepl grows to 2.3 ms on 10 nodes and 4.9 ms on 20. Every node handles every write
-    from every other node, and on 20 nodes the shared host's CPU is 93% busy. (An earlier version
-    of this article had 12 ms here. That came from a bug in my prototype: on every send, the
-    leader rescanned its 5,000 most recent checksums once per follower, which held its lock for
-    a whole core on 20 nodes.)
+  - Bedrock grows to 2.6 ms, sqlite_bkrepl to 2.1 ms on 10 nodes and 3.8 ms on 20, etcd to
+    3.8 ms and rqlite to 4.1 ms. Every sqlite_bkrepl node handles every write, and on 20 nodes
+    the shared host's CPU is 90% busy.
   - libSQL grows to 14 ms and LiteFS to 17 ms.
   - dqlite's writes queue behind its single write lock: 9.6 ms on 10 nodes, 34 ms on 20.
     Clients on the leader's node retry a round trip sooner than everyone else and win most of
     the races for the lock.
 - **More writes slow some systems down and leave others alone.** From 10% to 90% writes on 20
   nodes, dqlite goes from 34 to 54 ms, libSQL from 14 to 32 ms, Bedrock from 2.6 to 5.2 ms,
-  sqlite_bkrepl from 4.9 to 7 ms and rqlite from 4.1 to 5.1 ms. PostgreSQL, etcd and LiteFS
+  sqlite_bkrepl from 3.8 to 5.7 ms and rqlite from 4.1 to 5.1 ms. PostgreSQL, etcd and LiteFS
   stay within about 1.3 ms of their 10% numbers.
 
-### Failures
+### Fault handling
 
 Each system ran on 5 nodes (PostgreSQL on its 3 Patroni nodes) with writers on every node,
 through a leader crash (`kill -9`), a partition with the leader on the minority side, a follower
@@ -172,7 +182,7 @@ stale when it misses a write that was acknowledged before the read started. Thes
 reads return.
 
 - **sqlite_bkrepl** passed every check. Writes resumed about 0.6 s after a leader crash, and the
-  majority elected a new leader 0.5 s after a partition. Lease reads were at most 3 ms stale, and
+  majority elected a new leader 0.3 s after a partition. Lease reads were at most 4 ms stale, and
   a node cut off from the leader stopped serving reads within the lease.
 - **etcd** passed every check: 4 s to recover from a crash, 1.9 s from a partition, and no stale
   reads.
@@ -207,10 +217,12 @@ clients together. It grows with the cluster, since every follower has to receive
 **Replicating pages costs about 10× the bandwidth of replicating statements.** On 10 nodes, a
 one-row update costs 38 KB in LiteFS, 39 KB in libSQL and 47 KB in dqlite, which ship whole 4 KB
 pages to every follower. The statement-based systems (sqlite_bkrepl, rqlite, Bedrock), etcd and
-PostgreSQL send 3.3–5.4 KB. sqlite_bkrepl costs 1.2–2.4× rqlite on 5–20 nodes, because the
-receiving node sends the write and the commit notice to every node and every follower acks it:
-about four messages per follower for each write, where rqlite's leader batches many writes into
-each message.
+PostgreSQL send 3.3–4.4 KB. sqlite_bkrepl costs 1.0–1.35× rqlite on 5–20 nodes. A write takes
+about three messages per follower: the leader's append, the follower's acknowledgement to the
+receiving node, and the commit index, which rides on the leader's next append. Under load the
+leader packs many writes into each append, as rqlite's leader does. An earlier version, in which
+the receiving node broadcast each write and its commit notice itself, sent four messages per
+follower per write and cost 1.2–2.4× rqlite.
 
 **Reads are nearly free unless they go to the leader.** Systems that read locally send under
 100 bytes per read, mostly background traffic such as heartbeats. rqlite forwards reads to the
@@ -235,8 +247,8 @@ for this setup's 0.5 ms round trip and 100 µs disk flush:
   node takes 0.4 ms here, against 0.25 ms for sqlite_bkrepl and dqlite), so a slow disk costs it
   more than the others.
 - **The [LiteFS FAQ](https://fly.io/docs/litefs/faq)** puts LiteFS's write limit at about 100
-  transactions per second, because of FUSE. Here LiteFS reached 360–610 writes per second with
-  only writers.
+  transactions per second, because of FUSE. Here LiteFS reached 360–610 writes per second at
+  100% writes.
 - **PostgreSQL's synchronous replication** costs about one extra round trip per commit, in
   [EDB's measurements](https://enterprisedb.com/blog/the-varying-cost-synchronous-replication)
   and in a [PGConf.DE 2025 talk by a Patroni maintainer](https://www.postgresql.eu/events/pgconfde2025/sessions/session/6559/slides/663/Myths%20and%20Truths%20about%20Synchronous%20Replication%20in%20PostgreSQL.pdf).
@@ -272,7 +284,7 @@ for this setup's 0.5 ms round trip and 100 µs disk flush:
   to lose acknowledged writes.
 - **Failover time ranges from a fraction of a second to never.** After a leader crash, Bedrock
   took over in 0.1 s but lost writes, and it took 30 s in a partition. sqlite_bkrepl recovered in
-  0.5–0.6 s, rqlite in 1.4–2.3 s, etcd in 1.9–4 s and dqlite in 5.6–9 s. PostgreSQL with Patroni
+  0.3–0.6 s, rqlite in 1.4–2.3 s, etcd in 1.9–4 s and dqlite in 5.6–9 s. PostgreSQL with Patroni
   and LiteFS took 16–26 s, LiteFS didn't fail over in a partition, and libSQL has no failover at
   all.
 - **Replicating SQL statements sends about a tenth of the bytes of replicating pages, but every
@@ -280,6 +292,16 @@ for this setup's 0.5 ms round trip and 100 µs disk flush:
   one-row update. Statement replication has to handle values that differ from node to node,
   such as `current_timestamp`, `random()` and `last_insert_rowid()`: the system has to pin
   them for every replica, or the application has to avoid them.
-- **sqlite_bkrepl is incomplete.** Its writes slow down as the cluster grows, from 1.6 ms on 5
-  nodes to 4.9 ms on 20, and the snapshots, log compaction and membership changes it still lacks
+- **sqlite_bkrepl is incomplete.** Its writes slow down as the cluster grows, from 1.5 ms on 5
+  nodes to 3.8 ms on 20, and the snapshots, log compaction and membership changes it still lacks
   could cost it performance.
+
+## Changes since first publication
+
+- **Fixed a sqlite_bkrepl bug.** An earlier version of this article had sqlite_bkrepl writing in
+  12 ms on 20 nodes. On every send, the leader rescanned its 5,000 most recent checksums once per
+  follower, which held its lock for a whole core on 20 nodes.
+- **Changed sqlite_bkrepl's write path.** The receiving node used to broadcast each write and its
+  commit notice to every node itself. It now forwards the write to the leader, which batches
+  writes to the followers. That took 20-node writes from 4.9 to 3.8 ms and cut bytes per write
+  from 1.2–2.4× rqlite's to 1.0–1.35×.

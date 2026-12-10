@@ -59,6 +59,23 @@ def nice(v, unit=""):
     return s + unit
 
 
+def wrapped(text, x, y, size=11, width=608, lead=None):
+    """Muted text wrapped to width (an estimate from the font size); returns (svg parts, y after
+    the last line)."""
+    per = int(width / (size * 0.54))
+    lines, cur = [], ""
+    for w in text.split():
+        if cur and len(cur) + 1 + len(w) > per:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = f"{cur} {w}" if cur else w
+    lines.append(cur)
+    lead = lead or size + 4
+    out = [f'<text class="m" style="font-size:{size}px" x="{x}" y="{y + k*lead}">{t}</text>' for k, t in enumerate(lines)]
+    return out, y + (len(lines) - 1) * lead
+
+
 def size_label(n):
     return "1 node" if n == 1 else f"{n} nodes"
 
@@ -161,7 +178,7 @@ def zero_text(f):
 def bandwidth(rows, dst):
     """One butterfly per cluster size: bytes per read growing left, bytes per write growing
     right, on one scale within the panel; each size has its own scale."""
-    W = 760
+    W = 608  # +32 padding = 640 px: the narrowest desktop column on the site, so it is never scaled there (scaling rounds bar edges unevenly)
     sizes = [n for n in SIZES if n > 1]  # a single node sends nothing
     # (reads hi, ticks), (writes hi, ticks): dqlite's 20-node writes would flatten the 5-node panel
     sc = {5: ((2500, [2000]), (25000, [10000, 20000])),
@@ -172,8 +189,10 @@ def bandwidth(rows, dst):
            "write mixes; each cluster size has its own scale")
     note = DQ_NOTE
     body = [f'<text class="t" style="font-size:16px;font-weight:600" x="0" y="20">{title}</text>',
-            f'<text class="m" x="0" y="40">{sub}</text>']
-    y = 50
+            ]
+    parts, y = wrapped(sub, 0, 40, size=12, width=W)
+    body += parts
+    y += 10
     for n in sizes:
         (rh, rt), (wh, wt) = sc[n]
         parts, h = butterfly(y, W, [
@@ -182,8 +201,9 @@ def bandwidth(rows, dst):
             [(f"{n} nodes", n)])
         body += parts
         y += h + 6
-    body.append(f'<text class="m" style="font-size:11px" x="0" y="{y+10}">{note}</text>')
-    open(os.path.join(dst, "fig-bandwidth.svg"), "w").write(svg(W, y + 20, body, f"{title}. {sub}"))
+    parts, y = wrapped(note, 0, y + 10, width=W)
+    body += parts
+    open(os.path.join(dst, "fig-bandwidth.svg"), "w").write(svg(W, y + 10, body, f"{title}. {sub}"))
 
 
 def failover_times(faults):
@@ -310,7 +330,7 @@ def summary(rows, faults, dst, n=10):
     client at 10% writes on n nodes (butterfly), failover after a crash and a partition from the
     5-node fault run (butterfly), and network bytes per read and per write on n nodes (butterfly)."""
     wf = 0.10
-    W = 760
+    W = 608  # +32 padding = 640 px: the narrowest desktop column on the site, so it is never scaled there (scaling rounds bar edges unevenly)
     fo = failover_times(faults)
 
     def lat(f):
@@ -325,32 +345,36 @@ def summary(rows, faults, dst, n=10):
     def nb(kind):
         return zero_text(lambda k, _n: net_bytes(rows, k, n, kind))
 
-    body = [f'<text class="t" style="font-size:16px;font-weight:600" x="0" y="20">At a glance: {n} nodes, 10% writes (lower is better)</text>',
+    body = [f'<text class="t" style="font-size:16px;font-weight:600" x="0" y="20">At a glance: {n} nodes, 10% writes</text>',
             f'<text class="m" x="0" y="40">{clients_note(rows)[0].upper() + clients_note(rows)[1:]}, {delay_note(rows)}; medians of three runs.</text>']
     y = 62
 
     def section(title, note, sides):
         nonlocal y
         body.append(f'<text class="t" style="font-size:14px;font-weight:600" x="0" y="{y+14}">{title}</text>')
-        body.append(f'<text class="m" x="0" y="{y+32}">{note}</text>')
+        if note:  # wrapped; extra lines push the rest down
+            parts, ny = wrapped(note, 0, y + 32, size=12, width=W)
+            body.extend(parts)
+            y = ny - 32
+        else:  # no note: the rule sits under the title
+            y -= 18
         body.append(f'<line class="ax" x1="0" x2="{W}" y1="{y+42}" y2="{y+42}"/>')
         parts, h = butterfly(y + 38, W, sides, [(None, n)])
         body.extend(parts)
         y += 38 + h + 18
 
-    section("Latency", "Median per client: every client weighs the same, however many queries it made.", [
+    section("Median read/write latency (lower is better)", "", [
         ("read", lat("read_p50_ms"), ms, 0, 2, [1, 2], " ms"),
         ("write", lat("write_p50_ms"), ms, 0, 8, [2, 4, 6, 8], " ms")])
-    section("Failover", "Crash: how long writes stopped. Partition: time until the majority elected a leader. 5-node fault tests.", [
+    section("Failover (lower is better)", "Leader crash: time until writes resumed. Partition: time until the majority elected a leader. 5-node fault tests.", [
         ("leader crash", fail("crash", lambda v: "none until restarted"), sec, 0, 20, [10, 20], " s"),
         ("partition", fail("partition", lambda v: f"none in {v:.0f} s"), sec, 0, 30, [10, 20, 30], " s")])
-    section("Network overhead", f"All bytes between hosts per operation, every node and client together, on {n} nodes.", [
+    section("Network overhead (lower is better)", "All bytes between all hosts, per operation.", [
         ("bytes per read", nb("read"), byt, 0, 6000, [5000], " B"),
         ("bytes per write", nb("write"), byt, 0, 60000, [20000, 40000, 60000], " B")])
-    body.append(f'<text class="m" style="font-size:11px" x="0" y="{y-4}">Bedrock\u2019s 0.06 s crash failover lost 3 acknowledged writes; '
-                f'libSQL has no failover by design. Other node counts and write mixes: tables.md.</text>')
-    body.append(f'<text class="m" style="font-size:11px" x="0" y="{y+12}">{DQ_NOTE}</text>')
-    y += 16
+    parts, y = wrapped("Bedrock\u2019s 0.06 s crash failover lost 3 acknowledged writes; libSQL has no failover by "
+                       "design. Other node counts and write mixes: tables.md. " + DQ_NOTE, 0, y - 4, width=W)
+    body += parts
     open(os.path.join(dst, "fig-summary.svg"), "w").write(
         svg(W, y + 10, body, f"Median read and write latency, failover time and network bytes per read and per write, {n} nodes at 10% writes"))
 
