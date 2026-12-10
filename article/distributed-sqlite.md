@@ -28,8 +28,8 @@ Posted: [Comparing Replicated SQLite](https://burton-krahn.com/20261206-replicat
 ## Methodology
 
 - **One host, shared CPUs.** Tested on a MacBook Air M4 (10 cores, 24 GB). Each node is its own
-  process with its own loopback address, and every node and client runs in one Docker container
-  that shares the host's 10 CPUs.
+  process with its own loopback address, and every node and client runs in one Docker container,
+  sharing the host's 10 cores.
 - **Network: 250 µs one-way delay.** That's a 0.5 ms round trip, about
   what you see between zones of one cloud region. `tc netem` adds the
   delay.  `iptables` cuts links for partitions and counts bytes. The fault tests ran with 1 ms
@@ -48,13 +48,10 @@ Posted: [Comparing Replicated SQLite](https://burton-krahn.com/20261206-replicat
   sending the next query.  Figures show 10% writes unless they say
   otherwise; the latency figure shows 5–90% writes, and
   [tables.md](tables.md) has every write mix from 0% to 100%.
-- **Medians per client.** A client next to the leader gets answers faster and so sends many more
-  queries; pooling every sample would let those few clients set the median. Each client counts
-  equally instead.
-- **Three runs.** Each combination of system, cluster size and write mix ran for 10 s, three
-  times, and the figures show the median run.
-- **Images.** etcd, Consul, LiteFS and libSQL run from their official Docker images; rqlite and
-  Bedrock are built from pinned sources.
+- **Medians per client.** Each client counts equally, so the few clients next to the leader,
+  which get answers fastest and send the most queries, don't set the median.
+- **Three runs, 10 s each.** Every combination of system, cluster size and write mix ran three
+  times; the figures show the median run.
 
 ### Caveats
 
@@ -86,6 +83,9 @@ its own local storage.  They must choose design trade-offs like:
 - **Replicates SQL statements**, using Raft to elect a single leader, with
   followers acknowledging writes straight to the node that received
   them.
+- **SQL statements are made deterministic.**  The receiving node fixes `random()` and the leader
+  fixes the time for each write, and followers verify a checksum. In exchange, a write costs
+  only a few hundred bytes per follower, not whole pages.
 - **Reads are local, under a leader lease.** Every node answers reads from its own SQLite as
   long as it has heard from the leader within the last two heartbeats (100 ms). Reads are fast
   on every node, at the cost of being slightly stale: at most about 100 ms, and 4 ms in
@@ -96,9 +96,7 @@ its own local storage.  They must choose design trade-offs like:
   acknowledges straight to the receiving node rather than back through the leader, so a write
   commits in about 1.5 round trips instead of Raft's 2. An acknowledged write survives as long
   as a majority of nodes does.
-- **Statements must be deterministic,** so the receiving node fixes `random()` and the leader
-  fixes the time for each write, and followers verify a checksum. In exchange, a write costs
-  only a few hundred bytes per follower, not whole pages. The commit path and the lease are model-checked in TLA+.
+- **Model-checked.** The commit path and the lease are model-checked in TLA+.
 
 ### Other systems
 
@@ -292,11 +290,12 @@ for this setup's 0.5 ms round trip and 100 µs disk flush:
   one-row update. Statement replication has to handle values that differ from node to node,
   such as `current_timestamp`, `random()` and `last_insert_rowid()`: the system has to pin
   them for every replica, or the application has to avoid them.
-- **sqlite_bkrepl is incomplete.** Its writes slow down as the cluster grows, from 1.5 ms on 5
-  nodes to 3.8 ms on 20, and the snapshots, log compaction and membership changes it still lacks
-  could cost it performance.
+- **sqlite_bkrepl is incomplete.** It still lacks features a production system needs, such as
+  snapshots, log compaction and membership changes, and adding them could cost it performance.
 
-## Changes since first publication
+## Revision history
+
+### Since 2026-12-06
 
 - **Fixed a sqlite_bkrepl bug.** An earlier version of this article had sqlite_bkrepl writing in
   12 ms on 20 nodes. On every send, the leader rescanned its 5,000 most recent checksums once per
